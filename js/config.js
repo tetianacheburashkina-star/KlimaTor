@@ -1,11 +1,11 @@
 const DEFAULT_CONFIG = {
   brandName: "KlimaTor",
-  mode: "demo", // demo | local | cloud
+  mode: "tuya",
   gatewayUrl: "http://192.168.1.50:8123",
   token: "",
   tariff: 0.35,
   lang: "de",
-  pinCode: "1234"
+  pinCode: "7590"
 };
 
 function loadConfig() {
