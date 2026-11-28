@@ -199,4 +199,587 @@
         <input type="range" id="blindSlider" min="0" max="100" step="5" value="35" class="slider" />
 
         <div class="mode-group">
-          <button class="mode-btn" id="blindOpenBtn" data-i18n="open">
+          <button class="mode-btn" id="blindOpenBtn" data-i18n="open">Öffnen (0%)</button>
+          <button class="mode-btn" id="blindHalfBtn">50%</button>
+          <button class="mode-btn" id="blindCloseBtn" data-i18n="close">Schließen (100%)</button>
+        </div>
+      </article>
+
+      <!-- 3. ACCESS & SECURITY -->
+      <article class="card">
+        <div class="card-header">
+          <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
+          <span class="badge-pill secure" id="lockStatusBadge" data-i18n="locked">Verriegelt</span>
+        </div>
+
+        <div class="security-box">
+          <div class="lock-icon" id="lockIcon">🔒</div>
+          <p class="lock-desc" id="lockDesc" data-i18n="lockProtected">Haustür gesichert (PIN erforderlich)</p>
+          <button id="toggleLockBtn" class="primary-btn danger" data-i18n="unlockBtn">Tür entriegeln</button>
+        </div>
+
+        <div class="sensors-row">
+          <div class="sensor-chip">🚪 <span data-i18n="frontDoor">Haustür</span>: <strong id="doorSensor">OK</strong></div>
+          <div class="sensor-chip">🪟 <span data-i18n="bedroomWin">Fenster</span>: <strong id="winSensor">OK</strong></div>
+        </div>
+      </article>
+
+      <!-- 4. LIGHTS & ENERGY (MULTI-LAMP) -->
+      <article class="card">
+        <div class="card-header">
+          <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
+          <label class="switch" title="Все лампы Вкл/Выкл">
+            <input type="checkbox" id="lightToggle" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="energy-metrics">
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="livePower">Aktuelle Leistung</span>
+            <strong class="metric-val" id="powerWatts">340 W</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label" data-i18n="estMonth">Prognose / Monat</span>
+            <strong class="metric-val accent" id="monthlyEuro">85.68 €</strong>
+          </div>
+        </div>
+
+        <!-- Скрытый базовый слайдер для совместимости с app.js -->
+        <div class="dimmer-row" style="display:none;">
+          <span data-i18n="brightness">Helligkeit</span>: <strong id="dimmerVal">75%</strong>
+          <input type="range" id="dimmerSlider" min="10" max="100" step="5" value="75" class="slider" />
+        </div>
+
+        <!-- СПИСОК ВСЕХ ЛАМП -->
+        <div id="lampsListContainer" class="lamps-container"></div>
+      </article>
+    </main>
+
+    <!-- EVENT LOG -->
+    <section class="card log-card">
+      <div class="card-header">
+        <h2>📋 <span data-i18n="eventLog">Ereignisprotokoll</span></h2>
+        <button id="clearLogBtn" class="text-btn" data-i18n="clear">Leeren</button>
+      </div>
+      <ul id="eventLogList" class="log-list"></ul>
+    </section>
+  </div>
+
+  <!-- MODAL: SETTINGS (MODE & GATEWAY) -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">System- & Gateway-Einstellungen</h3>
+        <button class="close-modal" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="projectName">Objekt- / Markenname</label>
+        <input type="text" id="cfgBrandName" value="KlimaTor" />
+      </div>
+
+      <div class="form-group">
+        <label data-i18n="opMode">Betriebsmodus</label>
+        <select id="cfgMode">
+          <option value="demo">Demo / Simulation (Showcase)</option>
+          <option value="local">Local Gateway (Home Assistant REST API)</option>
+          <option value="cloud">Cloud Bridge (Secure WSS / Remote Server)</option>
+          <option value="tuya" selected>Tuya / Smart Life Cloud Bridge</option>
+        </select>
+      </div>
+
+      <div id="gatewayFields" class="gateway-fields hidden">
+        <div class="form-group">
+          <label>Gateway / Bridge URL (HTTPS)</label>
+          <input type="text" id="cfgUrl" placeholder="https://xxxxx.lhr.life" />
+        </div>
+        <div class="form-group">
+          <label>API Token / Auth Key</label>
+          <input type="password" id="cfgToken" placeholder="Bearer token..." />
+        </div>
+      </div>
+
+      <!-- ПОЛЯ ДЛЯ TUYA УСТРОЙСТВ -->
+      <div id="tuyaFields" class="gateway-fields">
+        <div class="form-group">
+          <label>Tuya Bridge URL (VPS Server)</label>
+          <input type="text" id="cfgTuyaUrl" value="https://tuya.chebur.shop" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.8rem; color:#94a3b8;">Автопоиск устройств из Smart Life:</span>
+          <button type="button" id="scanTuyaDevicesBtn" class="mini-btn">🔄 Загрузить из Smart Life</button>
+        </div>
+        <div id="discoveredDevicesBox" class="discovered-box hidden"></div>
+
+        <div class="settings-divider">💡 Освещение (Лампы по комнатам)</div>
+        <div id="cfgLampsList"></div>
+        <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить лампу</button>
+
+        <div class="settings-divider">🏠 Климат, Жалюзи и Замок (Device ID)</div>
+        <div class="form-group">
+          <label>🌡️ Кондиционер / Климат (Device ID)</label>
+          <input type="text" id="cfgTuyaClimateId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+        <div class="form-group">
+          <label>🪟 Жалюзи / Шторы (Device ID)</label>
+          <input type="text" id="cfgTuyaBlindsId" placeholder="Оставьте пустым, если пока не подключены" />
+        </div>
+        <div class="form-group">
+          <label>🛡️ Умный замок (Device ID)</label>
+          <input type="text" id="cfgTuyaLockId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+      </div>
+
+      <div class="settings-divider">🔑 Безопасность</div>
+      <div class="form-group">
+        <label>Новый PIN-код для открытия замка (4–6 цифр)</label>
+        <input type="password" id="cfgPinCode" maxlength="6" placeholder="Оставьте пустым, чтобы не менять" />
+      </div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label data-i18n="tariffLabel">Strompreis (€ / kWh)</label>
+        <input type="number" id="cfgTariff" step="0.01" value="0.35" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveSettingsBtn" class="primary-btn" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN FOR DOOR LOCK -->
+  <div id="pinModal" class="modal hidden">
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h3 data-i18n="enterPin">Sicherheits-PIN eingeben</h3>
+        <button class="close-modal" data-close="pinModal">✕</button>
+      </div>
+      <p class="hint-text">PIN-Code eingeben</p>
+      <input type="password" id="pinInput" maxlength="6" placeholder="••••" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmPinBtn').click();" />
+      <p id="pinError" class="error-text hidden" data-i18n="wrongPin">Falscher PIN-Code!</p>
+      <div class="modal-actions">
+        <button id="confirmPinBtn" class="primary-btn" data-i18n="confirm">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/driver.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- РАСШИРЕННЫЙ ДРАЙВЕР TUYA / SMART LIFE (МУЛЬТИ-УСТРОЙСТВА + VPS + СМЕНА PIN) -->
+  <script>
+    (function () {
+      const DEFAULTS = {
+        mode: "tuya",
+        url: "https://tuya.chebur.shop",
+        lamps: [
+          { name: "Лампа Horoz (Основная)", id: "bfa0a8754f92ba2f4avikk", on: true, brightness: 85 }
+        ],
+        climateId: "",
+        blindsId: "",
+        lockId: ""
+      };
+
+      const cfgMode = document.getElementById("cfgMode");
+      const gatewayFields = document.getElementById("gatewayFields");
+      const tuyaFields = document.getElementById("tuyaFields");
+      const cfgTuyaUrl = document.getElementById("cfgTuyaUrl");
+      const cfgLampsList = document.getElementById("cfgLampsList");
+      const addLampCfgBtn = document.getElementById("addLampCfgBtn");
+      const cfgTuyaClimateId = document.getElementById("cfgTuyaClimateId");
+      const cfgTuyaBlindsId = document.getElementById("cfgTuyaBlindsId");
+      const cfgTuyaLockId = document.getElementById("cfgTuyaLockId");
+      const cfgPinCode = document.getElementById("cfgPinCode");
+      const scanBtn = document.getElementById("scanTuyaDevicesBtn");
+      const discoveredBox = document.getElementById("discoveredDevicesBox");
+      const saveBtn = document.getElementById("saveSettingsBtn");
+
+      const lampsListContainer = document.getElementById("lampsListContainer");
+      const masterLightToggle = document.getElementById("lightToggle");
+      const connBadge = document.getElementById("connectionBadge");
+      const connText = document.getElementById("connectionText");
+      const logList = document.getElementById("eventLogList");
+
+      let state = {
+        mode: DEFAULTS.mode,
+        url: DEFAULTS.url,
+        lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
+        climateId: "",
+        blindsId: "",
+        lockId: ""
+      };
+
+      function addLog(msg) {
+        if (!logList) return;
+        const li = document.createElement("li");
+        const time = new Date().toLocaleTimeString();
+        li.textContent = `[${time}] ${msg}`;
+        logList.prepend(li);
+      }
+
+      function loadState() {
+        const savedMode = localStorage.getItem("kt_custom_mode");
+        const savedUrl = localStorage.getItem("kt_tuya_url");
+        const savedLamps = localStorage.getItem("kt_tuya_lamps");
+        const legacyDev = localStorage.getItem("kt_tuya_dev");
+
+        state.mode = savedMode || DEFAULTS.mode;
+        state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
+
+        if (savedLamps) {
+          try {
+            const parsed = JSON.parse(savedLamps);
+            if (Array.isArray(parsed) && parsed.length > 0) state.lamps = parsed;
+          } catch (e) {}
+        } else if (legacyDev) {
+          state.lamps = [{ name: "Лампа Horoz", id: legacyDev, on: true, brightness: 85 }];
+        }
+
+        state.climateId = localStorage.getItem("kt_tuya_climate") || "";
+        state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
+        state.lockId = localStorage.getItem("kt_tuya_lock") || "";
+      }
+
+      function saveState() {
+        localStorage.setItem("kt_custom_mode", state.mode);
+        localStorage.setItem("kt_tuya_url", state.url);
+        localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
+        localStorage.setItem("kt_tuya_climate", state.climateId);
+        localStorage.setItem("kt_tuya_blinds", state.blindsId);
+        localStorage.setItem("kt_tuya_lock", state.lockId);
+      }
+
+      function syncModeVisibility() {
+        const mode = cfgMode.value;
+        if (mode === "tuya") {
+          gatewayFields.classList.add("hidden");
+          tuyaFields.classList.remove("hidden");
+        } else if (mode === "local" || mode === "cloud") {
+          tuyaFields.classList.add("hidden");
+          gatewayFields.classList.remove("hidden");
+        } else {
+          tuyaFields.classList.add("hidden");
+          gatewayFields.classList.add("hidden");
+        }
+      }
+
+      async function sendTuyaCommand(deviceId, commands, label) {
+        if (state.mode !== "tuya" || !deviceId) return;
+        try {
+          const res = await fetch(`${state.url}/api/tuya/control`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ device_id: deviceId, commands: commands })
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            addLog(`✅ ${label || "Tuya"}: команда выполнена`);
+          } else {
+            addLog(`⚠️ ${label || "Tuya"}: ` + JSON.stringify(data));
+          }
+        } catch (err) {
+          addLog(`❌ Ошибка связи с VPS: ${err.message}`);
+        }
+      }
+
+      function renderDashboardLamps() {
+        if (!lampsListContainer) return;
+        lampsListContainer.innerHTML = "";
+
+        state.lamps.forEach((lamp, idx) => {
+          const item = document.createElement("div");
+          item.className = "lamp-item";
+          item.innerHTML = `
+            <div class="lamp-item-top">
+              <div>
+                <div class="lamp-title">💡 ${lamp.name}</div>
+                <div class="lamp-sub">${lamp.id}</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-lamp-idx="${idx}" class="lamp-switch-cb" ${lamp.on ? "checked" : ""} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="lamp-slider-row">
+              <span>Яркость: <strong id="lampPct_${idx}">${lamp.brightness}%</strong></span>
+              <input type="range" min="10" max="100" step="5" value="${lamp.brightness}" data-lamp-idx="${idx}" class="slider lamp-dim-slider" />
+            </div>
+          `;
+          lampsListContainer.appendChild(item);
+        });
+
+        lampsListContainer.querySelectorAll(".lamp-switch-cb").forEach(cb => {
+          cb.addEventListener("change", (e) => {
+            const i = parseInt(e.target.dataset.lampIdx, 10);
+            state.lamps[i].on = e.target.checked;
+            saveState();
+            updateMasterToggle();
+            sendTuyaCommand(
+              state.lamps[i].id,
+              [{ code: "switch_led", value: e.target.checked }],
+              state.lamps[i].name
+            );
+          });
+        });
+
+        lampsListContainer.querySelectorAll(".lamp-dim-slider").forEach(sl => {
+          const i = parseInt(sl.dataset.lampIdx, 10);
+          const pctLabel = document.getElementById(`lampPct_${i}`);
+          sl.addEventListener("input", () => {
+            if (pctLabel) pctLabel.textContent = `${sl.value}%`;
+          });
+          sl.addEventListener("change", () => {
+            const pct = parseInt(sl.value, 10);
+            state.lamps[i].brightness = pct;
+            saveState();
+            const tuyaVal = Math.round(pct * 10);
+            sendTuyaCommand(
+              state.lamps[i].id,
+              [{ code: "bright_value_v2", value: tuyaVal }],
+              `${state.lamps[i].name} (${pct}%)`
+            );
+          });
+        });
+
+        updateMasterToggle();
+      }
+
+      function updateMasterToggle() {
+        if (!masterLightToggle) return;
+        masterLightToggle.checked = state.lamps.some(l => l.on);
+      }
+
+      if (masterLightToggle) {
+        masterLightToggle.addEventListener("change", () => {
+          const turnOn = masterLightToggle.checked;
+          state.lamps.forEach(lamp => {
+            lamp.on = turnOn;
+            sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
+          });
+          saveState();
+          renderDashboardLamps();
+        });
+      }
+
+      function renderSettingsLamps() {
+        cfgLampsList.innerHTML = "";
+        state.lamps.forEach((lamp) => {
+          const row = document.createElement("div");
+          row.className = "lamp-cfg-row";
+          row.innerHTML = `
+            <input type="text" placeholder="Комната / Имя" value="${lamp.name}" class="cfg-lamp-name" />
+            <input type="text" placeholder="Device ID (bf...)" value="${lamp.id}" class="cfg-lamp-id" />
+            <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => {
+            row.remove();
+          });
+          cfgLampsList.appendChild(row);
+        });
+      }
+
+      function appendSettingsLampRow(name = "", id = "") {
+        const row = document.createElement("div");
+        row.className = "lamp-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Комната / Имя" value="${name}" class="cfg-lamp-name" />
+          <input type="text" placeholder="Device ID (bf...)" value="${id}" class="cfg-lamp-id" />
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgLampsList.appendChild(row);
+      }
+
+      addLampCfgBtn.addEventListener("click", () => appendSettingsLampRow("", ""));
+
+      scanBtn.addEventListener("click", async () => {
+        const url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
+        discoveredBox.classList.remove("hidden");
+        discoveredBox.innerHTML = "⏳ Запрос списка устройств из Smart Life...";
+        try {
+          const res = await fetch(`${url}/api/tuya/devices`);
+          const data = await res.json();
+          if (!data.success || !Array.isArray(data.devices)) {
+            discoveredBox.innerHTML = "⚠️ Не удалось получить список устройств.";
+            return;
+          }
+          if (data.devices.length === 0) {
+            discoveredBox.innerHTML = "Список пуст. Добавьте устройства в приложение Smart Life.";
+            return;
+          }
+          discoveredBox.innerHTML = "";
+          data.devices.forEach(dev => {
+            const div = document.createElement("div");
+            div.className = "discovered-item";
+            div.innerHTML = `
+              <div>
+                <strong>${dev.name || "Без имени"}</strong>
+                <div style="font-size:0.7rem;color:#94a3b8;">ID: ${dev.id} | Кат: ${dev.category || "-"}</div>
+              </div>
+              <button type="button" class="mini-btn">+ В лампы</button>
+            `;
+            div.querySelector("button").addEventListener("click", () => {
+              appendSettingsLampRow(dev.name || "Новая лампа", dev.id);
+            });
+            discoveredBox.appendChild(div);
+          });
+        } catch (err) {
+          discoveredBox.innerHTML = `❌ Ошибка: ${err.message}`;
+        }
+      });
+
+      // Сохранение всех настроек + смена PIN-кода замка
+      saveBtn.addEventListener("click", () => {
+        state.mode = cfgMode.value;
+        state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
+
+        const rows = cfgLampsList.querySelectorAll(".lamp-cfg-row");
+        const updatedLamps = [];
+        rows.forEach((r, idx) => {
+          const name = r.querySelector(".cfg-lamp-name").value.trim() || `Лампа ${idx + 1}`;
+          const id = r.querySelector(".cfg-lamp-id").value.trim();
+          if (id) {
+            const prev = state.lamps.find(l => l.id === id);
+            updatedLamps.push({
+              name,
+              id,
+              on: prev ? prev.on : true,
+              brightness: prev ? prev.brightness : 85
+            });
+          }
+        });
+        if (updatedLamps.length > 0) state.lamps = updatedLamps;
+
+        state.climateId = cfgTuyaClimateId.value.trim();
+        state.blindsId = cfgTuyaBlindsId.value.trim();
+        state.lockId = cfgTuyaLockId.value.trim();
+
+        saveState();
+
+        // Проверка и сохранение нового PIN-кода замка
+        let pinUpdated = false;
+        if (cfgPinCode && cfgPinCode.value.trim().length >= 4) {
+          const newPin = cfgPinCode.value.trim();
+          const mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+          mainCfg.pinCode = newPin;
+          localStorage.setItem("klimator_cfg", JSON.stringify(mainCfg));
+          cfgPinCode.value = "";
+          pinUpdated = true;
+        }
+
+        renderDashboardLamps();
+        updateHeaderStatus();
+        addLog(`Настройки сохранены (Ламп: ${state.lamps.length})`);
+
+        if (pinUpdated) {
+          addLog("🔑 PIN-код замка успешно обновлён!");
+          setTimeout(() => location.reload(), 300);
+        }
+      });
+
+      function bindOtherDevices() {
+        const tempSlider = document.getElementById("tempSlider");
+        if (tempSlider) {
+          tempSlider.addEventListener("change", () => {
+            if (!state.climateId) return;
+            const tempVal = Math.round(parseFloat(tempSlider.value) * 10);
+            sendTuyaCommand(state.climateId, [{ code: "temp_set", value: tempVal }], "Климат");
+          });
+        }
+        document.querySelectorAll("[data-hmode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!state.climateId) return;
+            const mode = btn.dataset.hmode;
+            const tempMap = { eco: 180, comfort: 215, night: 190 };
+            sendTuyaCommand(state.climateId, [{ code: "temp_set", value: tempMap[mode] || 215 }], `Климат (${mode})`);
+          });
+        });
+
+        const blindSlider = document.getElementById("blindSlider");
+        if (blindSlider) {
+          blindSlider.addEventListener("change", () => {
+            if (!state.blindsId) return;
+            const pct = parseInt(blindSlider.value, 10);
+            sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Жалюзи (${pct}%)`);
+          });
+        }
+        const blindOpenBtn = document.getElementById("blindOpenBtn");
+        const blindHalfBtn = document.getElementById("blindHalfBtn");
+        const blindCloseBtn = document.getElementById("blindCloseBtn");
+        if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Жалюзи: Открыть"));
+        if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Жалюзи: 50%"));
+        if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть"));
+
+        const confirmPinBtn = document.getElementById("confirmPinBtn");
+        if (confirmPinBtn) {
+          confirmPinBtn.addEventListener("click", () => {
+            if (!state.lockId) return;
+            sendTuyaCommand(state.lockId, [{ code: "lock_motor_state", value: true }], "Замок: Открытие");
+          });
+        }
+
+        document.querySelectorAll("[data-scene]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const scene = btn.dataset.scene;
+            if (scene === "away") {
+              state.lamps.forEach(l => {
+                l.on = false;
+                sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
+              });
+              saveState();
+              renderDashboardLamps();
+              if (state.blindsId) sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
+            } else if (scene === "home") {
+              if (state.lamps[0]) {
+                state.lamps[0].on = true;
+                saveState();
+                renderDashboardLamps();
+                sendTuyaCommand(state.lamps[0].id, [{ code: "switch_led", value: true }], state.lamps[0].name);
+              }
+            } else if (scene === "night") {
+              state.lamps.forEach(l => {
+                l.on = false;
+                sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
+              });
+              saveState();
+              renderDashboardLamps();
+            }
+          });
+        });
+      }
+
+      function updateHeaderStatus() {
+        if (!connText) return;
+        if (state.mode === "tuya") {
+          connText.textContent = "TUYA LIVE";
+          if (connBadge) {
+            connBadge.classList.remove("demo");
+            connBadge.classList.add("online");
+          }
+        }
+      }
+
+      cfgMode.addEventListener("change", syncModeVisibility);
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        cfgMode.value = state.mode;
+        cfgTuyaUrl.value = state.url;
+        cfgTuyaClimateId.value = state.climateId;
+        cfgTuyaBlindsId.value = state.blindsId;
+        cfgTuyaLockId.value = state.lockId;
+
+        syncModeVisibility();
+        renderSettingsLamps();
+        renderDashboardLamps();
+        bindOtherDevices();
+        setTimeout(updateHeaderStatus, 150);
+      });
+    })();
+  </script>
+</body>
+</html>
