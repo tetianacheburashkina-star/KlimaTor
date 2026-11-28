@@ -10,8 +10,12 @@
   <style>
     .dashboard-grid {
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)) !important;
+      width: 100%;
       max-width: 1150px;
       margin: 0 auto;
+    }
+    .dashboard-grid .card {
+      width: 100%;
     }
     .tier-tag {
       background: rgba(16, 185, 129, 0.18);
@@ -144,7 +148,7 @@
     </header>
 
     <!-- SCENARIOS -->
-    <section class="scenarios-bar" style="max-width:1150px; margin:0 auto 18px;">
+    <section class="scenarios-bar" style="width:100%; max-width:1150px; margin:0 auto 18px;">
       <span class="section-label" data-i18n="scenarios">Szenarien:</span>
       <div class="scenario-buttons">
         <button class="scenario-btn" data-scene="home">🏠 <span data-i18n="sceneHome">Zuhause</span></button>
@@ -215,7 +219,7 @@
     </main>
 
     <!-- EVENT LOG -->
-    <section class="card log-card" style="max-width:1150px; margin:18px auto 0;">
+    <section class="card log-card" style="width:100%; max-width:1150px; margin:18px auto 0;">
       <div class="card-header">
         <h2>📋 <span data-i18n="eventLog">Ereignisprotokoll</span></h2>
         <button id="clearLogBtn" class="text-btn" data-i18n="clear">Leeren</button>
@@ -319,11 +323,31 @@
       const discoveredBox = document.getElementById("discoveredDevicesBox");
       const saveBtn = document.getElementById("saveSettingsBtn");
 
+      // Прямое управление окном настроек (шестерёнка и крестик)
+      const openSettingsBtn = document.getElementById("openSettingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      if (openSettingsBtn && settingsModal) {
+        openSettingsBtn.addEventListener("click", () => {
+          settingsModal.classList.remove("hidden");
+        });
+        settingsModal.querySelectorAll(".close-modal").forEach(btn => {
+          btn.addEventListener("click", () => settingsModal.classList.add("hidden"));
+        });
+        settingsModal.addEventListener("click", (e) => {
+          if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        });
+      }
+
       const lampsListContainer = document.getElementById("lampsListContainer");
       const masterLightToggle = document.getElementById("lightToggle");
       const connBadge = document.getElementById("connectionBadge");
       const connText = document.getElementById("connectionText");
       const logList = document.getElementById("eventLogList");
+      const clearLogBtn = document.getElementById("clearLogBtn");
+
+      if (clearLogBtn && logList) {
+        clearLogBtn.addEventListener("click", () => { logList.innerHTML = ""; });
+      }
 
       let state = {
         mode: DEFAULTS.mode,
@@ -503,6 +527,7 @@
         state.climateId = cfgTuyaClimateId.value.trim();
         saveState();
         renderDashboardLamps();
+        if (settingsModal) settingsModal.classList.add("hidden");
         addLog(`Настройки House & Climate сохранены`);
       });
 
