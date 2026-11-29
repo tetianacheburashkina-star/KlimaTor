@@ -106,7 +106,7 @@
       background: rgba(15, 23, 42, 0.75);
       border: 1px dashed rgba(56, 189, 248, 0.35);
       font-size: 0.8rem;
-      max-height: 160px;
+      max-height: 180px;
       overflow-y: auto;
     }
     .discovered-item {
@@ -238,10 +238,13 @@
       <article class="card">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
-          <label class="switch" title="Все лампы Вкл/Выкл">
-            <input type="checkbox" id="lightToggle" checked />
-            <span class="switch-slider"></span>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="quickSyncHaBtn" class="mini-btn hidden" title="Обновить список из Home Assistant" style="padding:4px 8px;font-size:0.75rem;">↻ HA</button>
+            <label class="switch" title="Все лампы Вкл/Выкл">
+              <input type="checkbox" id="lightToggle" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
         </div>
 
         <div class="energy-metrics">
@@ -300,15 +303,26 @@
         </select>
       </div>
 
+      <!-- ПОЛЯ ДЛЯ HOME ASSISTANT / CLOUD -->
       <div id="gatewayFields" class="gateway-fields hidden">
         <div class="form-group">
           <label>Gateway / Bridge URL (HTTPS)</label>
-          <input type="text" id="cfgUrl" placeholder="https://xxxxx.lhr.life" />
+          <input type="text" id="cfgUrl" placeholder="https://ha.chebur.shop" />
         </div>
         <div class="form-group">
           <label>API Token / Auth Key</label>
           <input type="password" id="cfgToken" placeholder="Bearer token..." />
         </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 8px;">
+          <span style="font-size:0.8rem; color:#94a3b8;">Автопоиск из Home Assistant:</span>
+          <button type="button" id="scanHaDevicesBtn" class="mini-btn">🔄 Загрузить из Home Assistant</button>
+        </div>
+        <div id="discoveredHaBox" class="discovered-box hidden"></div>
+
+        <div class="settings-divider">💡 Освещение и реле Home Assistant (Entity ID)</div>
+        <div id="cfgHaLampsList"></div>
+        <button type="button" id="addHaLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить сущность HA</button>
       </div>
 
       <!-- ПОЛЯ ДЛЯ TUYA УСТРОЙСТВ -->
@@ -398,14 +412,18 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- РАСШИРЕННЫЙ ДРАЙВЕР TUYA + SHELLY LOCAL WI-FI + СМЕНА PIN -->
+  <!-- РАСШИРЕННЫЙ ДРАЙВЕР TUYA + HOME ASSISTANT AUTO-DISCOVERY + SHELLY + СМЕНА PIN -->
   <script>
     (function () {
       const DEFAULTS = {
         mode: "tuya",
         url: "https://tuya.chebur.shop",
+        haUrl: "https://ha.chebur.shop",
         lamps: [
           { name: "Лампа Horoz (Основная)", id: "bfa0a8754f92ba2f4avikk", on: true, brightness: 85 }
+        ],
+        haLamps: [
+          { name: "Спальня Horoscope", entity_id: "light.spalnia_horoscope", on: false, brightness: 85 }
         ],
         shellyLamps: [
           { name: "Свет гостиная (Shelly)", ip: "192.168.178.41", gen: 2, on: true, brightness: 85 }
@@ -420,7 +438,16 @@
       const gatewayFields = document.getElementById("gatewayFields");
       const tuyaFields = document.getElementById("tuyaFields");
       const shellyFields = document.getElementById("shellyFields");
+      const cfgUrl = document.getElementById("cfgUrl");
+      const cfgToken = document.getElementById("cfgToken");
       const cfgTuyaUrl = document.getElementById("cfgTuyaUrl");
+
+      const cfgHaLampsList = document.getElementById("cfgHaLampsList");
+      const addHaLampCfgBtn = document.getElementById("addHaLampCfgBtn");
+      const scanHaDevicesBtn = document.getElementById("scanHaDevicesBtn");
+      const discoveredHaBox = document.getElementById("discoveredHaBox");
+      const quickSyncHaBtn = document.getElementById("quickSyncHaBtn");
+
       const cfgLampsList = document.getElementById("cfgLampsList");
       const addLampCfgBtn = document.getElementById("addLampCfgBtn");
       const cfgShellyLampsList = document.getElementById("cfgShellyLampsList");
@@ -443,7 +470,10 @@
       let state = {
         mode: DEFAULTS.mode,
         url: DEFAULTS.url,
+        haUrl: DEFAULTS.haUrl,
+        haToken: "",
         lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
+        haLamps: JSON.parse(JSON.stringify(DEFAULTS.haLamps)),
         shellyLamps: JSON.parse(JSON.stringify(DEFAULTS.shellyLamps)),
         climateId: "",
         blindsId: "",
@@ -462,12 +492,18 @@
       function loadState() {
         const savedMode = localStorage.getItem("kt_custom_mode");
         const savedUrl = localStorage.getItem("kt_tuya_url");
+        const savedHaUrl = localStorage.getItem("kt_ha_url");
+        const savedHaToken = localStorage.getItem("kt_ha_token");
         const savedLamps = localStorage.getItem("kt_tuya_lamps");
+        const savedHaLamps = localStorage.getItem("kt_ha_lamps");
         const savedShellyLamps = localStorage.getItem("kt_shelly_lamps");
         const legacyDev = localStorage.getItem("kt_tuya_dev");
+        const mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
 
-        state.mode = savedMode || DEFAULTS.mode;
+        state.mode = savedMode || mainCfg.mode || DEFAULTS.mode;
         state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
+        state.haUrl = (savedHaUrl && savedHaUrl.startsWith("http")) ? savedHaUrl : (mainCfg.url || DEFAULTS.haUrl);
+        state.haToken = savedHaToken || mainCfg.token || "";
 
         if (savedLamps) {
           try {
@@ -476,6 +512,13 @@
           } catch (e) {}
         } else if (legacyDev) {
           state.lamps = [{ name: "Лампа Horoz", id: legacyDev, on: true, brightness: 85 }];
+        }
+
+        if (savedHaLamps) {
+          try {
+            const parsedHa = JSON.parse(savedHaLamps);
+            if (Array.isArray(parsedHa) && parsedHa.length > 0) state.haLamps = parsedHa;
+          } catch (e) {}
         }
 
         if (savedShellyLamps) {
@@ -494,12 +537,23 @@
       function saveState() {
         localStorage.setItem("kt_custom_mode", state.mode);
         localStorage.setItem("kt_tuya_url", state.url);
+        localStorage.setItem("kt_ha_url", state.haUrl);
+        localStorage.setItem("kt_ha_token", state.haToken);
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
+        localStorage.setItem("kt_ha_lamps", JSON.stringify(state.haLamps));
         localStorage.setItem("kt_shelly_lamps", JSON.stringify(state.shellyLamps));
         localStorage.setItem("kt_tuya_climate", state.climateId);
         localStorage.setItem("kt_tuya_blinds", state.blindsId);
         localStorage.setItem("kt_tuya_lock", state.lockId);
         localStorage.setItem("kt_shelly_climate", state.shellyClimateIp);
+
+        const mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+        mainCfg.mode = state.mode;
+        if (state.mode === "local" || state.mode === "cloud") {
+          mainCfg.url = state.haUrl;
+          mainCfg.token = state.haToken;
+        }
+        localStorage.setItem("klimator_cfg", JSON.stringify(mainCfg));
       }
 
       function syncModeVisibility() {
@@ -514,6 +568,97 @@
           shellyFields.classList.remove("hidden");
         } else if (mode === "local" || mode === "cloud") {
           gatewayFields.classList.remove("hidden");
+        }
+      }
+
+      // Запрос списка сущностей из Home Assistant REST API
+      async function fetchHAStates(urlOverride, tokenOverride) {
+        const baseUrl = (urlOverride || state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (tokenOverride || state.haToken || "").trim();
+        if (!token) throw new Error("Не указан API Token Home Assistant");
+
+        const res = await fetch(`${baseUrl}/api/states`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      }
+
+      // Автосинхронизация состояния и новых ламп из Home Assistant
+      async function syncHomeAssistantDevices(autoAddNew = true, silent = false) {
+        if (state.mode !== "local" && state.mode !== "cloud") return;
+        try {
+          const allStates = await fetchHAStates();
+          const lights = allStates.filter(s =>
+            s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
+          );
+
+          if (lights.length > 0) {
+            if (autoAddNew) {
+              lights.forEach(item => {
+                const existing = state.haLamps.find(l => l.entity_id === item.entity_id);
+                const isOn = item.state === "on";
+                const bri = item.attributes?.brightness
+                  ? Math.max(10, Math.round((item.attributes.brightness / 255) * 100))
+                  : (existing ? existing.brightness : 85);
+
+                if (existing) {
+                  existing.on = isOn;
+                  existing.brightness = bri;
+                  if (item.attributes?.friendly_name) existing.name = item.attributes.friendly_name;
+                } else {
+                  state.haLamps.push({
+                    name: item.attributes?.friendly_name || item.entity_id,
+                    entity_id: item.entity_id,
+                    on: isOn,
+                    brightness: bri
+                  });
+                }
+              });
+            }
+            saveState();
+            renderSettingsHaLamps();
+            renderDashboardLamps();
+            if (!silent) addLog(`✅ Home Assistant: загружено устройств — ${lights.length}`);
+          }
+        } catch (err) {
+          if (!silent) addLog(`⚠️ Home Assistant sync: ${err.message}`);
+        }
+      }
+
+      // Отправка команды в Home Assistant
+      async function sendHACommand(entityId, turnOn, brightnessPct = null, label = "") {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        if (!token || !entityId) {
+          addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
+          return;
+        }
+
+        const domain = entityId.split(".")[0];
+        const service = turnOn ? "turn_on" : "turn_off";
+        const payload = { entity_id: entityId };
+        if (turnOn && brightnessPct !== null && domain === "light") {
+          payload.brightness_pct = Math.max(1, Math.min(100, Math.round(brightnessPct)));
+        }
+
+        try {
+          const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          addLog(`[LOCAL HA] ${domain}.${service} -> ${entityId} (${label || "OK"})`);
+        } catch (err) {
+          addLog(`❌ [LOCAL HA] ${entityId}: ${err.message}`);
         }
       }
 
@@ -564,15 +709,30 @@
         }
       }
 
+      function getActiveLampList() {
+        if (state.mode === "shelly") return state.shellyLamps;
+        if (state.mode === "local" || state.mode === "cloud") return state.haLamps;
+        return state.lamps;
+      }
+
       function renderDashboardLamps() {
         if (!lampsListContainer) return;
         lampsListContainer.innerHTML = "";
 
         const isShelly = state.mode === "shelly";
-        const activeList = isShelly ? state.shellyLamps : state.lamps;
+        const isHA = state.mode === "local" || state.mode === "cloud";
+        const activeList = getActiveLampList();
+
+        if (quickSyncHaBtn) {
+          if (isHA) quickSyncHaBtn.classList.remove("hidden");
+          else quickSyncHaBtn.classList.add("hidden");
+        }
 
         activeList.forEach((lamp, idx) => {
-          const subLabel = isShelly ? `${lamp.ip} (Gen${lamp.gen || 2})` : lamp.id;
+          const subLabel = isShelly
+            ? `${lamp.ip} (Gen${lamp.gen || 2})`
+            : (isHA ? lamp.entity_id : lamp.id);
+
           const item = document.createElement("div");
           item.className = "lamp-item";
           item.innerHTML = `
@@ -602,6 +762,8 @@
             updateMasterToggle();
             if (isShelly) {
               sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "switch", e.target.checked, activeList[i].name);
+            } else if (isHA) {
+              sendHACommand(activeList[i].entity_id, e.target.checked, null, activeList[i].name);
             } else {
               sendTuyaCommand(activeList[i].id, [{ code: "switch_led", value: e.target.checked }], activeList[i].name);
             }
@@ -617,9 +779,12 @@
           sl.addEventListener("change", () => {
             const pct = parseInt(sl.value, 10);
             activeList[i].brightness = pct;
+            activeList[i].on = true;
             saveState();
             if (isShelly) {
               sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "brightness", pct, `${activeList[i].name} (${pct}%)`);
+            } else if (isHA) {
+              sendHACommand(activeList[i].entity_id, true, pct, `${activeList[i].name} (${pct}%)`);
             } else {
               const tuyaVal = Math.round(pct * 10);
               sendTuyaCommand(activeList[i].id, [{ code: "bright_value_v2", value: tuyaVal }], `${activeList[i].name} (${pct}%)`);
@@ -632,7 +797,7 @@
 
       function updateMasterToggle() {
         if (!masterLightToggle) return;
-        const activeList = state.mode === "shelly" ? state.shellyLamps : state.lamps;
+        const activeList = getActiveLampList();
         masterLightToggle.checked = activeList.some(l => l.on);
       }
 
@@ -640,11 +805,15 @@
         masterLightToggle.addEventListener("change", () => {
           const turnOn = masterLightToggle.checked;
           const isShelly = state.mode === "shelly";
-          const activeList = isShelly ? state.shellyLamps : state.lamps;
+          const isHA = state.mode === "local" || state.mode === "cloud";
+          const activeList = getActiveLampList();
+
           activeList.forEach(lamp => {
             lamp.on = turnOn;
             if (isShelly) {
               sendShellyCommand(lamp.ip, lamp.gen || 2, "switch", turnOn, lamp.name);
+            } else if (isHA) {
+              sendHACommand(lamp.entity_id, turnOn, null, lamp.name);
             } else {
               sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
             }
@@ -654,6 +823,74 @@
         });
       }
 
+      // Настройки HA ламп
+      function renderSettingsHaLamps() {
+        if (!cfgHaLampsList) return;
+        cfgHaLampsList.innerHTML = "";
+        state.haLamps.forEach((lamp) => {
+          appendSettingsHaRow(lamp.name, lamp.entity_id);
+        });
+      }
+
+      function appendSettingsHaRow(name = "", entityId = "") {
+        const row = document.createElement("div");
+        row.className = "lamp-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Комната / Имя" value="${name}" class="cfg-ha-name" />
+          <input type="text" placeholder="light.spalnia_horoscope" value="${entityId}" class="cfg-ha-id" />
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgHaLampsList.appendChild(row);
+      }
+
+      if (addHaLampCfgBtn) {
+        addHaLampCfgBtn.addEventListener("click", () => appendSettingsHaRow("", ""));
+      }
+
+      if (scanHaDevicesBtn) {
+        scanHaDevicesBtn.addEventListener("click", async () => {
+          const url = cfgUrl.value.trim().replace(/\/+$/, "") || DEFAULTS.haUrl;
+          const token = cfgToken.value.trim();
+          discoveredHaBox.classList.remove("hidden");
+          discoveredHaBox.innerHTML = "⏳ Запрос списка устройств из Home Assistant...";
+          try {
+            const allStates = await fetchHAStates(url, token);
+            const devices = allStates.filter(s =>
+              s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
+            );
+            if (devices.length === 0) {
+              discoveredHaBox.innerHTML = "Лампы (light.*) и выключатели (switch.*) в Home Assistant не найдены.";
+              return;
+            }
+            discoveredHaBox.innerHTML = "";
+            devices.forEach(dev => {
+              const friendly = dev.attributes?.friendly_name || dev.entity_id;
+              const div = document.createElement("div");
+              div.className = "discovered-item";
+              div.innerHTML = `
+                <div>
+                  <strong>${friendly}</strong>
+                  <div style="font-size:0.7rem;color:#94a3b8;">${dev.entity_id} • статус: ${dev.state}</div>
+                </div>
+                <button type="button" class="mini-btn">+ Добавить</button>
+              `;
+              div.querySelector("button").addEventListener("click", () => {
+                appendSettingsHaRow(friendly, dev.entity_id);
+              });
+              discoveredHaBox.appendChild(div);
+            });
+          } catch (err) {
+            discoveredHaBox.innerHTML = `❌ Ошибка HA: ${err.message}`;
+          }
+        });
+      }
+
+      if (quickSyncHaBtn) {
+        quickSyncHaBtn.addEventListener("click", () => syncHomeAssistantDevices(true, false));
+      }
+
+      // Настройки Tuya ламп
       function renderSettingsLamps() {
         cfgLampsList.innerHTML = "";
         state.lamps.forEach((lamp) => {
@@ -739,6 +976,26 @@
       saveBtn.addEventListener("click", () => {
         state.mode = cfgMode.value;
         state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
+        state.haUrl = cfgUrl.value.trim().replace(/\/+$/, "") || DEFAULTS.haUrl;
+        state.haToken = cfgToken.value.trim();
+
+        // Сохранение ламп Home Assistant
+        const haRows = cfgHaLampsList.querySelectorAll(".lamp-cfg-row");
+        const updatedHaLamps = [];
+        haRows.forEach((r, idx) => {
+          const name = r.querySelector(".cfg-ha-name").value.trim() || `Лампа HA ${idx + 1}`;
+          const entity_id = r.querySelector(".cfg-ha-id").value.trim();
+          if (entity_id) {
+            const prev = state.haLamps.find(l => l.entity_id === entity_id);
+            updatedHaLamps.push({
+              name,
+              entity_id,
+              on: prev ? prev.on : false,
+              brightness: prev ? prev.brightness : 85
+            });
+          }
+        });
+        if (updatedHaLamps.length > 0) state.haLamps = updatedHaLamps;
 
         // Сохранение ламп Tuya
         const rows = cfgLampsList.querySelectorAll(".lamp-cfg-row");
@@ -800,6 +1057,10 @@
         updateHeaderStatus();
         addLog(`Настройки сохранены (Режим: ${state.mode.toUpperCase()})`);
 
+        if (state.mode === "local" || state.mode === "cloud") {
+          syncHomeAssistantDevices(true, false);
+        }
+
         if (pinUpdated) {
           addLog("🔑 PIN-код замка успешно обновлён!");
           setTimeout(() => location.reload(), 300);
@@ -860,12 +1121,14 @@
           btn.addEventListener("click", () => {
             const scene = btn.dataset.scene;
             const isShelly = state.mode === "shelly";
-            const activeList = isShelly ? state.shellyLamps : state.lamps;
+            const isHA = state.mode === "local" || state.mode === "cloud";
+            const activeList = getActiveLampList();
 
             if (scene === "away" || scene === "night") {
               activeList.forEach(l => {
                 l.on = false;
                 if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
+                else if (isHA) sendHACommand(l.entity_id, false, null, l.name);
                 else sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
               });
               saveState();
@@ -879,6 +1142,7 @@
                 saveState();
                 renderDashboardLamps();
                 if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
+                else if (isHA) sendHACommand(activeList[0].entity_id, true, null, activeList[0].name);
                 else sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
               }
             }
@@ -900,6 +1164,12 @@
             connBadge.classList.remove("demo");
             connBadge.classList.add("online");
           }
+        } else if (state.mode === "local") {
+          connText.textContent = "HA LOCAL";
+          if (connBadge) {
+            connBadge.classList.remove("demo");
+            connBadge.classList.add("online");
+          }
         }
       }
 
@@ -908,6 +1178,8 @@
       window.addEventListener("DOMContentLoaded", () => {
         loadState();
         cfgMode.value = state.mode;
+        cfgUrl.value = state.haUrl;
+        cfgToken.value = state.haToken;
         cfgTuyaUrl.value = state.url;
         cfgTuyaClimateId.value = state.climateId;
         cfgTuyaBlindsId.value = state.blindsId;
@@ -915,11 +1187,18 @@
         cfgShellyClimateIp.value = state.shellyClimateIp;
 
         syncModeVisibility();
+        renderSettingsHaLamps();
         renderSettingsLamps();
         renderSettingsShellyLamps();
         renderDashboardLamps();
         bindOtherDevices();
-        setTimeout(updateHeaderStatus, 150);
+
+        setTimeout(() => {
+          updateHeaderStatus();
+          if (state.mode === "local" || state.mode === "cloud") {
+            syncHomeAssistantDevices(true, true);
+          }
+        }, 250);
       });
     })();
   </script>
