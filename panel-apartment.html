@@ -35,97 +35,6 @@
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .lamp-item {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .lamp-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .lamp-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #f1f5f9;
-    }
-    .lamp-sub {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      font-family: monospace;
-    }
-    .lamp-slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-    }
-    .lamp-slider-row input[type="range"] {
-      flex: 1;
-      margin: 0;
-    }
-    .settings-divider {
-      margin: 14px 0 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #38bdf8;
-    }
-    .lamp-cfg-row {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr auto;
-      gap: 6px;
-      margin-bottom: 6px;
-      align-items: center;
-    }
-    .lamp-cfg-row input {
-      padding: 7px 9px !important;
-      font-size: 0.82rem !important;
-    }
-    .mini-btn {
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #38bdf8;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mini-btn:hover { background: rgba(56, 189, 248, 0.25); }
-    .mini-btn.danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #f87171;
-    }
-    .discovered-box {
-      margin-top: 8px;
-      padding: 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px dashed rgba(56, 189, 248, 0.35);
-      font-size: 0.8rem;
-      max-height: 160px;
-      overflow-y: auto;
-    }
-    .discovered-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      gap: 6px;
-    }
-    .discovered-item:last-child { border-bottom: none; }
-    .modal-content { max-height: 90vh; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -162,7 +71,7 @@
     </header>
 
     <!-- SCENARIOS -->
-    <section class="scenarios-bar" style="width:100%; max-width:900px; margin:0 auto 18px;">
+    <section class="scenarios-bar" style="width:100%; max-width:900px; margin:0 auto;">
       <span class="section-label" data-i18n="scenarios">Szenarien:</span>
       <div class="scenario-buttons">
         <button class="scenario-btn" data-scene="home">🏠 <span data-i18n="sceneHome">Zuhause</span></button>
@@ -171,8 +80,33 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (LIGHTS & SOCKETS ONLY) -->
+    <!-- MAIN DASHBOARD GRID (CLIMATE + LIGHTS & SOCKETS) -->
     <main class="dashboard-grid">
+      <!-- 1. CLIMATE & HEATING -->
+      <article class="card">
+        <div class="card-header">
+          <h2>🌡️ <span data-i18n="climateTitle">Klima & Heizung</span></h2>
+          <span class="badge-pill" id="climateModeLabel">Komfort</span>
+        </div>
+
+        <div class="climate-readout">
+          <div class="big-temp"><span id="targetTemp">21.5</span>°C</div>
+          <div class="sub-metrics">
+            <div><span data-i18n="currentTemp">Aktuell</span>: <strong id="currentTemp">21.0°C</strong></div>
+            <div><span data-i18n="humidity">Luftfeuchte</span>: <strong id="humidityVal">48%</strong></div>
+          </div>
+        </div>
+
+        <input type="range" id="tempSlider" min="15" max="28" step="0.5" value="21.5" class="slider" />
+
+        <div class="mode-group">
+          <button class="mode-btn" data-hmode="eco">Eco (18°)</button>
+          <button class="mode-btn active" data-hmode="comfort">Komfort (21.5°)</button>
+          <button class="mode-btn" data-hmode="night">Nacht (19°)</button>
+        </div>
+      </article>
+
+      <!-- 2. LIGHTS, SOCKETS & ENERGY -->
       <article class="card">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht, Steckdosen & Energie</span></h2>
@@ -203,7 +137,7 @@
     </main>
 
     <!-- EVENT LOG -->
-    <section class="card log-card" style="width:100%; max-width:900px; margin:18px auto 0;">
+    <section class="card log-card" style="width:100%; max-width:900px; margin:0 auto;">
       <div class="card-header">
         <h2>📋 <span data-i18n="eventLog">Ereignisprotokoll</span></h2>
         <button id="clearLogBtn" class="text-btn" data-i18n="clear">Leeren</button>
@@ -232,6 +166,7 @@
           <option value="local">Local Gateway (Home Assistant REST API)</option>
           <option value="cloud">Cloud Bridge (Secure WSS / Remote Server)</option>
           <option value="tuya" selected>Tuya / Smart Life Cloud Bridge</option>
+          <option value="shelly">Shelly Local Wi-Fi (Без облака и подписок)</option>
         </select>
       </div>
 
@@ -246,6 +181,7 @@
         </div>
       </div>
 
+      <!-- ПОЛЯ ДЛЯ TUYA / SMART LIFE -->
       <div id="tuyaFields" class="gateway-fields">
         <div class="form-group">
           <label>Tuya Bridge URL (VPS Server)</label>
@@ -261,6 +197,29 @@
         <div class="settings-divider">💡 Освещение и розетки (Device ID)</div>
         <div id="cfgLampsList"></div>
         <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить лампу / розетку</button>
+
+        <div class="settings-divider">🌡️ Климат / Термостат (Device ID)</div>
+        <div class="form-group">
+          <label>Кондиционер / Термоголовка радиатора (Device ID)</label>
+          <input type="text" id="cfgTuyaClimateId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+      </div>
+
+      <!-- ПОЛЯ ДЛЯ SHELLY LOCAL WI-FI -->
+      <div id="shellyFields" class="gateway-fields hidden">
+        <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">
+          Прямое управление по домашнему Wi-Fi (IP-адрес устройства Shelly без облака и подписок):
+        </div>
+
+        <div class="settings-divider">💡 Освещение и розетки Shelly (IP-адреса)</div>
+        <div id="cfgShellyLampsList"></div>
+        <button type="button" id="addShellyLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить Shelly</button>
+
+        <div class="settings-divider">🌡️ Климат / Реле отопления Shelly (IP)</div>
+        <div class="form-group">
+          <label>IP реле отопления / термоголовки (например 192.168.178.50)</label>
+          <input type="text" id="cfgShellyClimateIp" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
       </div>
 
       <div class="form-group" style="margin-top:12px;">
@@ -286,20 +245,30 @@
         url: "https://tuya.chebur.shop",
         lamps: [
           { name: "Лампа Horoz (Основная)", id: "bfa0a8754f92ba2f4avikk", on: true, brightness: 85 }
-        ]
+        ],
+        shellyLamps: [
+          { name: "Свет гостиная (Shelly)", ip: "192.168.178.41", gen: 2, on: true, brightness: 85 }
+        ],
+        climateId: "",
+        shellyClimateIp: ""
       };
 
       const cfgMode = document.getElementById("cfgMode");
       const gatewayFields = document.getElementById("gatewayFields");
       const tuyaFields = document.getElementById("tuyaFields");
+      const shellyFields = document.getElementById("shellyFields");
       const cfgTuyaUrl = document.getElementById("cfgTuyaUrl");
       const cfgLampsList = document.getElementById("cfgLampsList");
       const addLampCfgBtn = document.getElementById("addLampCfgBtn");
+      const cfgShellyLampsList = document.getElementById("cfgShellyLampsList");
+      const addShellyLampCfgBtn = document.getElementById("addShellyLampCfgBtn");
+      const cfgTuyaClimateId = document.getElementById("cfgTuyaClimateId");
+      const cfgShellyClimateIp = document.getElementById("cfgShellyClimateIp");
       const scanBtn = document.getElementById("scanTuyaDevicesBtn");
       const discoveredBox = document.getElementById("discoveredDevicesBox");
       const saveBtn = document.getElementById("saveSettingsBtn");
 
-      // Прямое управление окном настроек (шестерёнка и крестик)
+      // Управление окном настроек
       const openSettingsBtn = document.getElementById("openSettingsBtn");
       const settingsModal = document.getElementById("settingsModal");
       if (openSettingsBtn && settingsModal) {
@@ -328,7 +297,10 @@
       let state = {
         mode: DEFAULTS.mode,
         url: DEFAULTS.url,
-        lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps))
+        lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
+        shellyLamps: JSON.parse(JSON.stringify(DEFAULTS.shellyLamps)),
+        climateId: "",
+        shellyClimateIp: ""
       };
 
       function addLog(msg) {
@@ -339,29 +311,46 @@
       }
 
       function loadState() {
-        const savedMode = localStorage.getItem("kt_custom_mode");
+        const savedMode = localStorage.getItem("kt_apt_mode") || localStorage.getItem("kt_custom_mode");
         const savedUrl = localStorage.getItem("kt_tuya_url");
         const savedLamps = localStorage.getItem("kt_tuya_lamps");
+        const savedShellyLamps = localStorage.getItem("kt_shelly_lamps");
+
         state.mode = savedMode || DEFAULTS.mode;
         state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
+
         if (savedLamps) {
           try {
             const parsed = JSON.parse(savedLamps);
             if (Array.isArray(parsed) && parsed.length > 0) state.lamps = parsed;
           } catch (e) {}
         }
+        if (savedShellyLamps) {
+          try {
+            const parsedS = JSON.parse(savedShellyLamps);
+            if (Array.isArray(parsedS) && parsedS.length > 0) state.shellyLamps = parsedS;
+          } catch (e) {}
+        }
+
+        state.climateId = localStorage.getItem("kt_tuya_climate") || "";
+        state.shellyClimateIp = localStorage.getItem("kt_shelly_climate") || "";
       }
 
       function saveState() {
+        localStorage.setItem("kt_apt_mode", state.mode);
         localStorage.setItem("kt_custom_mode", state.mode);
         localStorage.setItem("kt_tuya_url", state.url);
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
+        localStorage.setItem("kt_shelly_lamps", JSON.stringify(state.shellyLamps));
+        localStorage.setItem("kt_tuya_climate", state.climateId);
+        localStorage.setItem("kt_shelly_climate", state.shellyClimateIp);
       }
 
       function syncModeVisibility() {
         const mode = cfgMode.value;
         gatewayFields.classList.toggle("hidden", mode !== "local" && mode !== "cloud");
         tuyaFields.classList.toggle("hidden", mode !== "tuya");
+        shellyFields.classList.toggle("hidden", mode !== "shelly");
       }
 
       async function sendTuyaCommand(deviceId, commands, label) {
@@ -379,17 +368,43 @@
         }
       }
 
+      async function sendShellyCommand(ip, gen, type, value, label) {
+        if (!ip) return;
+        let url = "";
+        if (type === "switch") {
+          url = gen === 1
+            ? `http://${ip}/relay/0?turn=${value ? "on" : "off"}`
+            : `http://${ip}/rpc/Switch.Set?id=0&on=${value ? "true" : "false"}`;
+        } else if (type === "brightness") {
+          const lvl = Math.max(0, Math.min(100, Math.round(value)));
+          url = gen === 1
+            ? `http://${ip}/light/0?turn=on&brightness=${lvl}`
+            : `http://${ip}/rpc/Light.Set?id=0&on=true&brightness=${lvl}`;
+        }
+
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+          addLog(`✅ Shelly (${label || ip}): команда отправлена`);
+        } catch (err) {
+          addLog(`❌ Shelly (${ip}): нет ответа (${err.message})`);
+        }
+      }
+
       function renderDashboardLamps() {
         if (!lampsListContainer) return;
         lampsListContainer.innerHTML = "";
-        state.lamps.forEach((lamp, idx) => {
+        const isShelly = state.mode === "shelly";
+        const activeList = isShelly ? state.shellyLamps : state.lamps;
+
+        activeList.forEach((lamp, idx) => {
+          const subLabel = isShelly ? `${lamp.ip} (Gen${lamp.gen || 2})` : lamp.id;
           const item = document.createElement("div");
           item.className = "lamp-item";
           item.innerHTML = `
             <div class="lamp-item-top">
               <div>
                 <div class="lamp-title">💡 ${lamp.name}</div>
-                <div class="lamp-sub">${lamp.id}</div>
+                <div class="lamp-sub">${subLabel}</div>
               </div>
               <label class="switch">
                 <input type="checkbox" data-lamp-idx="${idx}" class="lamp-switch-cb" ${lamp.on ? "checked" : ""} />
@@ -407,10 +422,14 @@
         lampsListContainer.querySelectorAll(".lamp-switch-cb").forEach(cb => {
           cb.addEventListener("change", (e) => {
             const i = parseInt(e.target.dataset.lampIdx, 10);
-            state.lamps[i].on = e.target.checked;
+            activeList[i].on = e.target.checked;
             saveState();
-            if (masterLightToggle) masterLightToggle.checked = state.lamps.some(l => l.on);
-            sendTuyaCommand(state.lamps[i].id, [{ code: "switch_led", value: e.target.checked }], state.lamps[i].name);
+            if (masterLightToggle) masterLightToggle.checked = activeList.some(l => l.on);
+            if (isShelly) {
+              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "switch", e.target.checked, activeList[i].name);
+            } else {
+              sendTuyaCommand(activeList[i].id, [{ code: "switch_led", value: e.target.checked }], activeList[i].name);
+            }
           });
         });
 
@@ -420,21 +439,28 @@
           sl.addEventListener("input", () => { if (pctLabel) pctLabel.textContent = `${sl.value}%`; });
           sl.addEventListener("change", () => {
             const pct = parseInt(sl.value, 10);
-            state.lamps[i].brightness = pct;
+            activeList[i].brightness = pct;
             saveState();
-            sendTuyaCommand(state.lamps[i].id, [{ code: "bright_value_v2", value: Math.round(pct * 10) }], `${state.lamps[i].name} (${pct}%)`);
+            if (isShelly) {
+              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "brightness", pct, `${activeList[i].name} (${pct}%)`);
+            } else {
+              sendTuyaCommand(activeList[i].id, [{ code: "bright_value_v2", value: Math.round(pct * 10) }], `${activeList[i].name} (${pct}%)`);
+            }
           });
         });
 
-        if (masterLightToggle) masterLightToggle.checked = state.lamps.some(l => l.on);
+        if (masterLightToggle) masterLightToggle.checked = activeList.some(l => l.on);
       }
 
       if (masterLightToggle) {
         masterLightToggle.addEventListener("change", () => {
           const turnOn = masterLightToggle.checked;
-          state.lamps.forEach(lamp => {
+          const isShelly = state.mode === "shelly";
+          const activeList = isShelly ? state.shellyLamps : state.lamps;
+          activeList.forEach(lamp => {
             lamp.on = turnOn;
-            sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
+            if (isShelly) sendShellyCommand(lamp.ip, lamp.gen || 2, "switch", turnOn, lamp.name);
+            else sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
           });
           saveState();
           renderDashboardLamps();
@@ -458,7 +484,29 @@
         state.lamps.forEach(l => appendSettingsLampRow(l.name, l.id));
       }
 
+      function appendSettingsShellyRow(name = "", ip = "", gen = 2) {
+        const row = document.createElement("div");
+        row.className = "shelly-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Комната" value="${name}" class="cfg-sh-name" />
+          <input type="text" placeholder="192.168.178.41" value="${ip}" class="cfg-sh-ip" />
+          <select class="cfg-sh-gen">
+            <option value="2" ${gen === 2 ? "selected" : ""}>Gen2+</option>
+            <option value="1" ${gen === 1 ? "selected" : ""}>Gen1</option>
+          </select>
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgShellyLampsList.appendChild(row);
+      }
+
+      function renderSettingsShellyLamps() {
+        cfgShellyLampsList.innerHTML = "";
+        state.shellyLamps.forEach(l => appendSettingsShellyRow(l.name, l.ip, l.gen || 2));
+      }
+
       addLampCfgBtn.addEventListener("click", () => appendSettingsLampRow("", ""));
+      addShellyLampCfgBtn.addEventListener("click", () => appendSettingsShellyRow("", "", 2));
 
       scanBtn.addEventListener("click", async () => {
         const url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
@@ -484,9 +532,63 @@
         }
       });
 
+      function handleClimateChange(targetCelsius, label) {
+        if (state.mode === "tuya" && state.climateId) {
+          sendTuyaCommand(state.climateId, [{ code: "temp_set", value: Math.round(targetCelsius * 10) }], label);
+        } else if (state.mode === "shelly" && state.shellyClimateIp) {
+          const currentEl = document.getElementById("currentTemp");
+          const currentVal = currentEl ? parseFloat(currentEl.textContent) || 21.0 : 21.0;
+          const needHeat = targetCelsius > currentVal;
+          sendShellyCommand(state.shellyClimateIp, 2, "switch", needHeat, `${label} (${needHeat ? "Нагрев ВКЛ" : "Нагрев ВЫКЛ"})`);
+        }
+      }
+
+      function bindClimateAndScenes() {
+        const tempSlider = document.getElementById("tempSlider");
+        if (tempSlider) {
+          tempSlider.addEventListener("change", () => {
+            handleClimateChange(parseFloat(tempSlider.value), "Климат");
+          });
+        }
+        document.querySelectorAll("[data-hmode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.hmode;
+            const tempMap = { eco: 18.0, comfort: 21.5, night: 19.0 };
+            handleClimateChange(tempMap[mode] || 21.5, `Климат (${mode})`);
+          });
+        });
+
+        document.querySelectorAll("[data-scene]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const scene = btn.dataset.scene;
+            const isShelly = state.mode === "shelly";
+            const activeList = isShelly ? state.shellyLamps : state.lamps;
+
+            if (scene === "away" || scene === "night") {
+              activeList.forEach(l => {
+                l.on = false;
+                if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
+                else sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
+              });
+              if (scene === "away") handleClimateChange(18.0, "Климат (Эко)");
+            } else if (scene === "home") {
+              if (activeList[0]) {
+                activeList[0].on = true;
+                if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
+                else sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
+              }
+              handleClimateChange(21.5, "Климат (Комфорт)");
+            }
+            saveState();
+            renderDashboardLamps();
+          });
+        });
+      }
+
       saveBtn.addEventListener("click", () => {
         state.mode = cfgMode.value;
         state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
+
         const updatedLamps = [];
         cfgLampsList.querySelectorAll(".lamp-cfg-row").forEach((r, idx) => {
           const name = r.querySelector(".cfg-lamp-name").value.trim() || `Лампа ${idx + 1}`;
@@ -497,25 +599,39 @@
           }
         });
         if (updatedLamps.length > 0) state.lamps = updatedLamps;
+
+        const updatedShelly = [];
+        cfgShellyLampsList.querySelectorAll(".shelly-cfg-row").forEach((r, idx) => {
+          const name = r.querySelector(".cfg-sh-name").value.trim() || `Shelly ${idx + 1}`;
+          const ip = r.querySelector(".cfg-sh-ip").value.trim();
+          const gen = parseInt(r.querySelector(".cfg-sh-gen").value, 10) || 2;
+          if (ip) {
+            const prev = state.shellyLamps.find(l => l.ip === ip);
+            updatedShelly.push({ name, ip, gen, on: prev ? prev.on : true, brightness: prev ? prev.brightness : 85 });
+          }
+        });
+        if (updatedShelly.length > 0) state.shellyLamps = updatedShelly;
+
+        state.climateId = cfgTuyaClimateId.value.trim();
+        state.shellyClimateIp = cfgShellyClimateIp.value.trim();
+
         saveState();
         renderDashboardLamps();
+        updateHeaderStatus();
         if (settingsModal) settingsModal.classList.add("hidden");
-        addLog(`Настройки Apartment сохранены (Устройств: ${state.lamps.length})`);
+        addLog(`Настройки Apartment сохранены (Режим: ${state.mode.toUpperCase()})`);
       });
 
-      document.querySelectorAll("[data-scene]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const scene = btn.dataset.scene;
-          if (scene === "away" || scene === "night") {
-            state.lamps.forEach(l => { l.on = false; sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name); });
-          } else if (scene === "home" && state.lamps[0]) {
-            state.lamps[0].on = true;
-            sendTuyaCommand(state.lamps[0].id, [{ code: "switch_led", value: true }], state.lamps[0].name);
-          }
-          saveState();
-          renderDashboardLamps();
-        });
-      });
+      function updateHeaderStatus() {
+        if (!connText) return;
+        if (state.mode === "tuya") {
+          connText.textContent = "TUYA LIVE";
+          if (connBadge) { connBadge.classList.remove("demo"); connBadge.classList.add("online"); }
+        } else if (state.mode === "shelly") {
+          connText.textContent = "SHELLY LOCAL";
+          if (connBadge) { connBadge.classList.remove("demo"); connBadge.classList.add("online"); }
+        }
+      }
 
       cfgMode.addEventListener("change", syncModeVisibility);
 
@@ -523,15 +639,15 @@
         loadState();
         cfgMode.value = state.mode;
         cfgTuyaUrl.value = state.url;
+        cfgTuyaClimateId.value = state.climateId;
+        cfgShellyClimateIp.value = state.shellyClimateIp;
+
         syncModeVisibility();
         renderSettingsLamps();
+        renderSettingsShellyLamps();
         renderDashboardLamps();
-        setTimeout(() => {
-          if (connText && state.mode === "tuya") {
-            connText.textContent = "TUYA LIVE";
-            if (connBadge) { connBadge.classList.remove("demo"); connBadge.classList.add("online"); }
-          }
-        }, 150);
+        bindClimateAndScenes();
+        setTimeout(updateHeaderStatus, 150);
       });
     })();
   </script>
