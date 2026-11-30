@@ -1,5 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   let config = loadConfig();
+  if (!config.pinCode) {
+    config.pinCode = localStorage.getItem("kt_lock_pin") || "1234";
+  }
+
   let state = {
     targetTemp: 21.5,
     currentTemp: 21.0,
@@ -13,10 +17,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const logList = document.getElementById("eventLogList");
 
   function addLog(msg) {
+    if (!logList) return;
     const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     const li = document.createElement("li");
     li.textContent = `[${now}] ${msg}`;
     logList.prepend(li);
+  }
+
+  function getActivePin() {
+    const savedPin = localStorage.getItem("kt_lock_pin");
+    if (savedPin && /^\d{4,6}$/.test(savedPin.trim())) {
+      config.pinCode = savedPin.trim();
+      return config.pinCode;
+    }
+    if (config.pinCode && /^\d{4,6}$/.test(String(config.pinCode).trim())) {
+      return String(config.pinCode).trim();
+    }
+    return "1234";
   }
 
   const driver = new SmartDriver(config, addLog);
@@ -149,8 +166,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("confirmPinBtn").addEventListener("click", () => {
-    if (pinInput.value === config.pinCode) {
+    const enteredPin = String(pinInput.value || "").trim();
+    const expectedPin = getActivePin();
+
+    if (enteredPin === expectedPin) {
       state.locked = false;
+      pinError.classList.add("hidden");
       pinModal.classList.add("hidden");
       renderLockUI();
       driver.sendCommand("lock", "unlock", "lock.front_door");
@@ -164,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dimmerSlider = document.getElementById("dimmerSlider");
 
   function recalculateEnergy() {
-    const baseWatts = 140; // fridge, router, standby
+    const baseWatts = 140;
     const lightWatts = state.lightOn ? Math.round((state.brightness / 100) * 260) : 0;
     const totalWatts = baseWatts + lightWatts;
     const monthlyKwh = (totalWatts / 1000) * 24 * 30;
@@ -227,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingsModal = document.getElementById("settingsModal");
   const cfgMode = document.getElementById("cfgMode");
   const gatewayFields = document.getElementById("gatewayFields");
+  const cfgPinInput = document.getElementById("cfgPinCode");
 
   cfgMode.addEventListener("change", () => {
     gatewayFields.classList.toggle("hidden", cfgMode.value === "demo");
@@ -238,6 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("cfgUrl").value = config.gatewayUrl;
     document.getElementById("cfgToken").value = config.token;
     document.getElementById("cfgTariff").value = config.tariff;
+    if (cfgPinInput) cfgPinInput.value = "";
     gatewayFields.classList.toggle("hidden", cfgMode.value === "demo");
     settingsModal.classList.remove("hidden");
   });
@@ -248,6 +271,18 @@ document.addEventListener("DOMContentLoaded", () => {
     config.gatewayUrl = document.getElementById("cfgUrl").value.trim();
     config.token = document.getElementById("cfgToken").value.trim();
     config.tariff = parseFloat(document.getElementById("cfgTariff").value) || 0.35;
+
+    if (cfgPinInput && cfgPinInput.value.trim() !== "") {
+      const cleanedPin = cfgPinInput.value.trim().replace(/\D/g, "").slice(0, 6);
+      if (cleanedPin.length >= 4) {
+        config.pinCode = cleanedPin;
+        localStorage.setItem("kt_lock_pin", cleanedPin);
+        addLog("Lock PIN updated.");
+      } else {
+        addLog("PIN must be 4-6 digits; previous PIN kept.");
+      }
+      cfgPinInput.value = "";
+    }
 
     saveConfig(config);
     driver.updateConfig(config);
