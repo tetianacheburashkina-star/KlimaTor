@@ -836,16 +836,35 @@
           addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
           return;
         }
-        const res = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
+
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        };
+
+        const tplRes = await fetch(`${baseUrl}/api/template`, {
           method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ target: { label_id: labelId } })
+          headers,
+          body: JSON.stringify({
+            template: `{{ label_entities('${labelId}') | tojson }}`
+          })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        addLog(`🏠 Включены все объекты с ярлыком ${labelId}`);
+        if (!tplRes.ok) throw new Error(`Template HTTP ${tplRes.status}`);
+
+        const entities = JSON.parse(await tplRes.text());
+        if (!Array.isArray(entities) || entities.length === 0) {
+          addLog(`⚠️ По ярлыку ${labelId} не найдено ни одной сущности`);
+          return;
+        }
+
+        const turnRes = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ entity_id: entities })
+        });
+        if (!turnRes.ok) throw new Error(`Turn_on HTTP ${turnRes.status}`);
+
+        addLog(`🏠 Включены объекты по ярлыку ${labelId}: ${entities.join(", ")}`);
         setTimeout(() => syncHomeAssistantDevices(true, true), 500);
       }
 
