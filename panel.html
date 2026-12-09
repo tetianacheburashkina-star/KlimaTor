@@ -93,6 +93,11 @@
     .mini-btn:hover {
       background: rgba(56, 189, 248, 0.25);
     }
+    .mini-btn.active {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+    }
     .mini-btn.danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.35);
@@ -122,6 +127,67 @@
     .modal-content {
       max-height: 90vh;
       overflow-y: auto;
+    }
+    .cameras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .camera-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .camera-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .camera-status-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .camera-status-pill.live {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+    }
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .camera-viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .camera-placeholder {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-align: center;
+      padding: 12px;
+    }
+    .camera-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -267,6 +333,24 @@
       </article>
     </main>
 
+    <!-- CCTV / CAMERAS SECTION -->
+    <section id="ha-cameras-section" class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <h2>📹 Видеонаблюдение</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;">
+            <input type="checkbox" id="camAutoRefreshToggle" checked />
+            Автообновление (5с)
+          </label>
+          <button type="button" id="camRefreshAllBtn" class="mini-btn">🔄 Обновить кадры</button>
+        </div>
+      </div>
+      <div id="haCamerasStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">
+        Поиск камер в Home Assistant...
+      </div>
+      <div id="haCamerasGrid" class="cameras-grid"></div>
+    </section>
+
     <!-- EXTENDED HA ENTITIES: SENSORS, CLIMATE, COVER, LOCK -->
     <section id="ha-extended-section" class="card" style="margin-top:16px;">
       <div class="card-header">
@@ -334,6 +418,10 @@
         <div class="settings-divider">💡 Освещение и реле Home Assistant (Entity ID)</div>
         <div id="cfgHaLampsList"></div>
         <button type="button" id="addHaLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить сущность HA</button>
+
+        <div class="settings-divider">📹 Камеры видеонаблюдения (camera.* или URL потока)</div>
+        <div id="cfgCamerasList"></div>
+        <button type="button" id="addCameraCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить камеру</button>
       </div>
 
       <!-- 2. TUYA / SMART LIFE -->
@@ -418,12 +506,25 @@
     </div>
   </div>
 
+  <!-- MODAL: FULLSCREEN CAMERA -->
+  <div id="cameraFullscreenModal" class="modal hidden">
+    <div class="modal-content" style="max-width:960px;width:95%;">
+      <div class="modal-header">
+        <h3 id="camModalTitle">📹 Камера</h3>
+        <button class="close-modal" id="closeCamModalBtn">✕</button>
+      </div>
+      <div class="camera-viewport" style="max-height:75vh;">
+        <img id="camModalImg" src="" alt="Camera stream" />
+      </div>
+    </div>
+  </div>
+
   <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + TUYA + SHELLY + АВТОПОИСК + PIN ЗАМКА -->
+  <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + ЯРЛЫКИ + КАМЕРЫ + TUYA + SHELLY + PIN ЗАМКА -->
   <script>
     (function () {
       const YA_DOMA_LABEL_ID = "ya_doma";
@@ -442,6 +543,7 @@
         shellyLamps: [
           { name: "Свет гостиная (Shelly)", ip: "192.168.178.41", gen: 2, on: true, brightness: 85 }
         ],
+        cameras: [],
         climateId: "",
         blindsId: "",
         lockId: "",
@@ -460,9 +562,21 @@
 
       const cfgHaLampsList = document.getElementById("cfgHaLampsList");
       const addHaLampCfgBtn = document.getElementById("addHaLampCfgBtn");
+      const cfgCamerasList = document.getElementById("cfgCamerasList");
+      const addCameraCfgBtn = document.getElementById("addCameraCfgBtn");
       const scanHaDevicesBtn = document.getElementById("scanHaDevicesBtn");
       const discoveredHaBox = document.getElementById("discoveredHaBox");
       const quickSyncHaBtn = document.getElementById("quickSyncHaBtn");
+
+      const haCamerasSection = document.getElementById("ha-cameras-section");
+      const haCamerasStatus = document.getElementById("haCamerasStatus");
+      const haCamerasGrid = document.getElementById("haCamerasGrid");
+      const camRefreshAllBtn = document.getElementById("camRefreshAllBtn");
+      const camAutoRefreshToggle = document.getElementById("camAutoRefreshToggle");
+      const cameraFullscreenModal = document.getElementById("cameraFullscreenModal");
+      const camModalTitle = document.getElementById("camModalTitle");
+      const camModalImg = document.getElementById("camModalImg");
+      const closeCamModalBtn = document.getElementById("closeCamModalBtn");
 
       const haExtSection = document.getElementById("ha-extended-section");
       const haExtStatus = document.getElementById("haExtStatus");
@@ -498,6 +612,9 @@
       const lockDesc = document.getElementById("lockDesc");
 
       let isDoorUnlocked = false;
+      let lastHAStatesCache = [];
+      let liveCameraSet = new Set();
+      let cameraTimer = null;
 
       let state = {
         mode: DEFAULTS.mode,
@@ -508,6 +625,7 @@
         lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
         haLamps: JSON.parse(JSON.stringify(DEFAULTS.haLamps)),
         shellyLamps: JSON.parse(JSON.stringify(DEFAULTS.shellyLamps)),
+        cameras: [],
         climateId: "",
         blindsId: "",
         lockId: "",
@@ -607,6 +725,7 @@
         const savedLamps = localStorage.getItem("kt_tuya_lamps");
         const savedHaLamps = localStorage.getItem("kt_ha_lamps");
         const savedShellyLamps = localStorage.getItem("kt_shelly_lamps");
+        const savedCameras = localStorage.getItem("kt_ha_cameras");
         const legacyDev = localStorage.getItem("kt_tuya_dev");
         let mainCfg = {};
         try {
@@ -644,6 +763,13 @@
           } catch (e) {}
         }
 
+        if (savedCameras) {
+          try {
+            const parsedC = JSON.parse(savedCameras);
+            if (Array.isArray(parsedC)) state.cameras = parsedC;
+          } catch (e) {}
+        }
+
         state.climateId = localStorage.getItem("kt_tuya_climate") || "";
         state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
         state.lockId = localStorage.getItem("kt_tuya_lock") || "";
@@ -659,6 +785,7 @@
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
         localStorage.setItem("kt_ha_lamps", JSON.stringify(state.haLamps));
         localStorage.setItem("kt_shelly_lamps", JSON.stringify(state.shellyLamps));
+        localStorage.setItem("kt_ha_cameras", JSON.stringify(state.cameras));
         localStorage.setItem("kt_tuya_climate", state.climateId);
         localStorage.setItem("kt_tuya_blinds", state.blindsId);
         localStorage.setItem("kt_tuya_lock", state.lockId);
@@ -688,6 +815,10 @@
           if (isDemo) haExtSection.classList.add("hidden");
           else haExtSection.classList.remove("hidden");
         }
+        if (haCamerasSection) {
+          if (isDemo && state.cameras.length === 0) haCamerasSection.classList.add("hidden");
+          else haCamerasSection.classList.remove("hidden");
+        }
       }
 
       async function fetchHAStates(urlOverride, tokenOverride) {
@@ -706,6 +837,162 @@
         return await res.json();
       }
 
+      /* ===================== ВИДЕОНАБЛЮДЕНИЕ ===================== */
+      function buildCameraMediaUrl(camObj, isLive) {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const source = (camObj.source || "").trim();
+        if (!source) return "";
+
+        if (source.startsWith("http://") || source.startsWith("https://")) {
+          const sep = source.includes("?") ? "&" : "?";
+          return isLive ? source : `${source}${sep}_t=${Date.now()}`;
+        }
+
+        const haState = lastHAStatesCache.find(s => s.entity_id === source);
+        const pic = haState?.attributes?.entity_picture;
+        if (!pic) return "";
+
+        const resolvedPath = isLive
+          ? pic.replace("/api/camera_proxy/", "/api/camera_proxy_stream/")
+          : pic;
+        const sep = resolvedPath.includes("?") ? "&" : "?";
+        return `${baseUrl}${resolvedPath}${sep}_t=${Date.now()}`;
+      }
+
+      function getAllCamerasList() {
+        const result = [];
+        const seen = new Set();
+
+        state.cameras.forEach(c => {
+          if (!c.source) return;
+          seen.add(c.source);
+          result.push({ name: c.name || c.source, source: c.source, custom: true });
+        });
+
+        lastHAStatesCache
+          .filter(s => s.entity_id.startsWith("camera."))
+          .forEach(s => {
+            if (seen.has(s.entity_id)) return;
+            seen.add(s.entity_id);
+            result.push({
+              name: s.attributes?.friendly_name || s.entity_id,
+              source: s.entity_id,
+              custom: false
+            });
+          });
+
+        return result;
+      }
+
+      function renderCamerasGrid() {
+        if (!haCamerasGrid || !haCamerasStatus) return;
+        const cams = getAllCamerasList();
+
+        if (cams.length === 0) {
+          haCamerasStatus.textContent = "Камеры не найдены. Добавьте интеграцию камеры в Home Assistant или укажите URL/Entity ID в настройках.";
+          haCamerasGrid.innerHTML = "";
+          return;
+        }
+
+        haCamerasStatus.textContent = `Подключено камер: ${cams.length}`;
+        haCamerasGrid.innerHTML = cams.map((cam, idx) => {
+          const isLive = liveCameraSet.has(cam.source);
+          const mediaUrl = buildCameraMediaUrl(cam, isLive);
+          const safeSource = cam.source.replace(/'/g, "\\'");
+          const safeName = (cam.name || cam.source).replace(/'/g, "\\'");
+
+          return `
+            <div class="camera-card">
+              <div class="camera-header">
+                <div>
+                  <div class="lamp-title">🎥 ${cam.name}</div>
+                  <div class="lamp-sub">${cam.source}</div>
+                </div>
+                <span class="camera-status-pill ${isLive ? "live" : ""}">
+                  ${isLive ? "● LIVE" : "СНИМОК"}
+                </span>
+              </div>
+              <div class="camera-viewport">
+                ${mediaUrl
+                  ? `<img id="camImg_${idx}" src="${mediaUrl}" alt="${cam.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                     <div class="camera-placeholder" style="display:none;">Нет сигнала от камеры (${cam.source})</div>`
+                  : `<div class="camera-placeholder">Ожидание потока от Home Assistant...</div>`
+                }
+              </div>
+              <div class="camera-actions">
+                <button type="button" class="mini-btn" onclick="window.ktRefreshSingleCam('${safeSource}')">🔄 Кадр</button>
+                <button type="button" class="mini-btn ${isLive ? "active" : ""}" onclick="window.ktToggleLiveCam('${safeSource}')">
+                  ${isLive ? "⏸ Стоп Live" : "▶ Live"}
+                </button>
+                <button type="button" class="mini-btn" onclick="window.ktOpenCamFullscreen('${safeSource}', '${safeName}')">⛶ Во весь экран</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.ktRefreshSingleCam = (source) => {
+        const cams = getAllCamerasList();
+        const idx = cams.findIndex(c => c.source === source);
+        if (idx === -1) return;
+        const img = document.getElementById(`camImg_${idx}`);
+        const url = buildCameraMediaUrl(cams[idx], liveCameraSet.has(source));
+        if (img && url) {
+          img.style.display = "block";
+          if (img.nextElementSibling) img.nextElementSibling.style.display = "none";
+          img.src = url;
+        }
+      };
+
+      window.ktToggleLiveCam = (source) => {
+        if (liveCameraSet.has(source)) liveCameraSet.delete(source);
+        else liveCameraSet.add(source);
+        renderCamerasGrid();
+      };
+
+      window.ktOpenCamFullscreen = (source, title) => {
+        const cams = getAllCamerasList();
+        const cam = cams.find(c => c.source === source);
+        if (!cam || !cameraFullscreenModal || !camModalImg) return;
+        const url = buildCameraMediaUrl(cam, true);
+        if (!url) {
+          addLog(`⚠️ Нет доступного потока для камеры ${title}`);
+          return;
+        }
+        if (camModalTitle) camModalTitle.textContent = `📹 ${title}`;
+        camModalImg.src = url;
+        cameraFullscreenModal.classList.remove("hidden");
+      };
+
+      if (closeCamModalBtn) {
+        closeCamModalBtn.addEventListener("click", () => {
+          if (cameraFullscreenModal) cameraFullscreenModal.classList.add("hidden");
+          if (camModalImg) camModalImg.src = "";
+        });
+      }
+
+      if (camRefreshAllBtn) {
+        camRefreshAllBtn.addEventListener("click", () => {
+          syncHomeAssistantDevices(false, true).then(() => renderCamerasGrid());
+        });
+      }
+
+      function restartCameraTimer() {
+        if (cameraTimer) clearInterval(cameraTimer);
+        cameraTimer = setInterval(() => {
+          if (!camAutoRefreshToggle || !camAutoRefreshToggle.checked) return;
+          if (state.mode === "demo") return;
+          const cams = getAllCamerasList();
+          cams.forEach((cam, idx) => {
+            if (liveCameraSet.has(cam.source)) return;
+            const img = document.getElementById(`camImg_${idx}`);
+            const url = buildCameraMediaUrl(cam, false);
+            if (img && url) img.src = url;
+          });
+        }, 5000);
+      }
+
+      /* ===================== РАСШИРЕННЫЕ СУЩНОСТИ HA ===================== */
       function renderExtendedEntityCard(item) {
         const id = item.entity_id;
         const domain = id.split(".")[0];
@@ -759,9 +1046,13 @@
       }
 
       async function syncHomeAssistantDevices(autoAddNew = true, silent = false) {
-        if (state.mode === "demo") return;
+        if (state.mode === "demo") {
+          renderCamerasGrid();
+          return;
+        }
         try {
           const allStates = await fetchHAStates();
+          lastHAStatesCache = allStates;
 
           const lights = allStates.filter(s =>
             s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
@@ -792,6 +1083,8 @@
             renderDashboardLamps();
           }
 
+          renderCamerasGrid();
+
           const extEntities = allStates.filter(s =>
             EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))
           );
@@ -801,10 +1094,12 @@
           }
 
           if (!silent) {
-            addLog(`✅ Home Assistant: свет/реле — ${lights.length}, датчики/прочее — ${extEntities.length}`);
+            const camCount = getAllCamerasList().length;
+            addLog(`✅ Home Assistant: свет/реле — ${lights.length}, камеры — ${camCount}, датчики/прочее — ${extEntities.length}`);
           }
         } catch (err) {
           if (haExtStatus) haExtStatus.textContent = `⚠️ Home Assistant: ${err.message}`;
+          if (haCamerasStatus) haCamerasStatus.textContent = `⚠️ Камеры HA: ${err.message}`;
           if (!silent) addLog(`⚠️ Home Assistant sync: ${err.message}`);
         }
       }
@@ -829,7 +1124,8 @@
         setTimeout(() => syncHomeAssistantDevices(false, true), 400);
       }
 
-      async function triggerYaDomaByLabel(labelId = YA_DOMA_LABEL_ID) {
+      /* ===================== УНИВЕРСАЛЬНЫЙ ДВИЖОК ЯРЛЫКОВ ===================== */
+      async function runByLabel(labelId, { action = "turn_on", brightnessPct = null } = {}) {
         const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
         const token = (state.haToken || "").trim();
         if (!token) {
@@ -851,20 +1147,59 @@
         });
         if (!tplRes.ok) throw new Error(`Template HTTP ${tplRes.status}`);
 
-        const entities = JSON.parse(await tplRes.text());
-        if (!Array.isArray(entities) || entities.length === 0) {
-          addLog(`⚠️ По ярлыку ${labelId} не найдено ни одной сущности`);
+        const rawEntities = JSON.parse(await tplRes.text());
+        if (!Array.isArray(rawEntities) || rawEntities.length === 0) {
+          addLog(`⚠️ По ярлыку «${labelId}» не найдено ни одной сущности`);
           return;
         }
 
-        const turnRes = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ entity_id: entities })
+        const allStates = lastHAStatesCache.length > 0 ? lastHAStatesCache : await fetchHAStates();
+        const availableEntities = rawEntities.filter(id => {
+          const st = allStates.find(s => s.entity_id === id);
+          return !st || st.state !== "unavailable";
         });
-        if (!turnRes.ok) throw new Error(`Turn_on HTTP ${turnRes.status}`);
 
-        addLog(`🏠 Включены объекты по ярлыку ${labelId}: ${entities.join(", ")}`);
+        if (availableEntities.length === 0) {
+          addLog(`⚠️ Все объекты по ярлыку «${labelId}» сейчас недоступны (unavailable)`);
+          return;
+        }
+
+        if (action === "turn_on" && brightnessPct !== null) {
+          const lights = availableEntities.filter(id => id.startsWith("light."));
+          const others = availableEntities.filter(id => !id.startsWith("light."));
+
+          if (lights.length > 0) {
+            const resLights = await fetch(`${baseUrl}/api/services/light/turn_on`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                entity_id: lights,
+                brightness_pct: Math.max(1, Math.min(100, Math.round(brightnessPct)))
+              })
+            });
+            if (!resLights.ok) throw new Error(`Light turn_on HTTP ${resLights.status}`);
+          }
+
+          if (others.length > 0) {
+            const resOthers = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ entity_id: others })
+            });
+            if (!resOthers.ok) throw new Error(`Homeassistant turn_on HTTP ${resOthers.status}`);
+          }
+        } else {
+          const service = action === "turn_off" ? "turn_off" : "turn_on";
+          const res = await fetch(`${baseUrl}/api/services/homeassistant/${service}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ entity_id: availableEntities })
+          });
+          if (!res.ok) throw new Error(`Homeassistant ${service} HTTP ${res.status}`);
+        }
+
+        const verb = action === "turn_off" ? "Выключены" : "Включены";
+        addLog(`🏠 ${verb} объекты по ярлыку «${labelId}»: ${availableEntities.join(", ")}`);
         setTimeout(() => syncHomeAssistantDevices(true, true), 500);
       }
 
@@ -1078,36 +1413,62 @@
         cfgHaLampsList.appendChild(row);
       }
 
+      function renderSettingsCameras() {
+        if (!cfgCamerasList) return;
+        cfgCamerasList.innerHTML = "";
+        state.cameras.forEach((cam) => appendSettingsCameraRow(cam.name, cam.source));
+      }
+
+      function appendSettingsCameraRow(name = "", source = "") {
+        if (!cfgCamerasList) return;
+        const row = document.createElement("div");
+        row.className = "lamp-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Название (Вход / Кухня)" value="${name}" class="cfg-cam-name" />
+          <input type="text" placeholder="camera.vkhod или http://..." value="${source}" class="cfg-cam-source" />
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgCamerasList.appendChild(row);
+      }
+
       if (addHaLampCfgBtn) addHaLampCfgBtn.addEventListener("click", () => appendSettingsHaRow("", ""));
+      if (addCameraCfgBtn) addCameraCfgBtn.addEventListener("click", () => appendSettingsCameraRow("", ""));
 
       if (scanHaDevicesBtn) {
         scanHaDevicesBtn.addEventListener("click", async () => {
           const url = cfgUrl.value.trim().replace(/\/+$/, "") || DEFAULTS.haUrl;
           const token = cfgToken.value.trim();
           discoveredHaBox.classList.remove("hidden");
-          discoveredHaBox.innerHTML = "⏳ Запрос списка устройств из Home Assistant...";
+          discoveredHaBox.innerHTML = "⏳ Запрос списка устройств и камер из Home Assistant...";
           try {
             const allStates = await fetchHAStates(url, token);
             const devices = allStates.filter(s =>
-              s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
+              s.entity_id.startsWith("light.") ||
+              s.entity_id.startsWith("switch.") ||
+              s.entity_id.startsWith("camera.")
             );
             if (devices.length === 0) {
-              discoveredHaBox.innerHTML = "Лампы (light.*) и выключатели (switch.*) в Home Assistant не найдены.";
+              discoveredHaBox.innerHTML = "Лампы (light.*), выключатели (switch.*) и камеры (camera.*) в Home Assistant не найдены.";
               return;
             }
             discoveredHaBox.innerHTML = "";
             devices.forEach(dev => {
               const friendly = dev.attributes?.friendly_name || dev.entity_id;
+              const isCam = dev.entity_id.startsWith("camera.");
               const div = document.createElement("div");
               div.className = "discovered-item";
               div.innerHTML = `
                 <div>
-                  <strong>${friendly}</strong>
+                  <strong>${isCam ? "📹 " : ""}${friendly}</strong>
                   <div style="font-size:0.7rem;color:#94a3b8;">${dev.entity_id} • статус: ${dev.state}</div>
                 </div>
                 <button type="button" class="mini-btn">+ Добавить</button>
               `;
-              div.querySelector("button").addEventListener("click", () => appendSettingsHaRow(friendly, dev.entity_id));
+              div.querySelector("button").addEventListener("click", () => {
+                if (isCam) appendSettingsCameraRow(friendly, dev.entity_id);
+                else appendSettingsHaRow(friendly, dev.entity_id);
+              });
               discoveredHaBox.appendChild(div);
             });
           } catch (err) {
@@ -1214,6 +1575,17 @@
         });
         if (updatedHaLamps.length > 0) state.haLamps = updatedHaLamps;
 
+        if (cfgCamerasList) {
+          const camRows = cfgCamerasList.querySelectorAll(".lamp-cfg-row");
+          const updatedCams = [];
+          camRows.forEach((r, idx) => {
+            const name = r.querySelector(".cfg-cam-name").value.trim() || `Камера ${idx + 1}`;
+            const source = r.querySelector(".cfg-cam-source").value.trim();
+            if (source) updatedCams.push({ name, source });
+          });
+          state.cameras = updatedCams;
+        }
+
         const rows = cfgLampsList.querySelectorAll(".lamp-cfg-row");
         const updatedLamps = [];
         rows.forEach((r, idx) => {
@@ -1258,6 +1630,7 @@
 
         saveState();
         renderDashboardLamps();
+        renderCamerasGrid();
         updateHeaderStatus();
         addLog(`Настройки сохранены (Режим: ${state.mode.toUpperCase()})`);
 
@@ -1368,7 +1741,7 @@
               }
             } else if (scene === "home") {
               if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
-                triggerYaDomaByLabel(YA_DOMA_LABEL_ID)
+                runByLabel(YA_DOMA_LABEL_ID, { action: "turn_on" })
                   .catch(err => addLog(`❌ Ошибка «Я дома» (${YA_DOMA_LABEL_ID}): ${err.message}`));
               } else if (activeList[0]) {
                 activeList[0].on = true;
@@ -1415,10 +1788,13 @@
         updateLockUI(false);
         syncModeVisibility();
         renderSettingsHaLamps();
+        renderSettingsCameras();
         renderSettingsLamps();
         renderSettingsShellyLamps();
         renderDashboardLamps();
+        renderCamerasGrid();
         bindOtherDevices();
+        restartCameraTimer();
 
         setTimeout(() => {
           updateHeaderStatus();
