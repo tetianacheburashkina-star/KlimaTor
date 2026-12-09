@@ -426,7 +426,7 @@
   <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + TUYA + SHELLY + АВТОПОИСК + PIN ЗАМКА -->
   <script>
     (function () {
-      const YA_DOMA_AUTOMATION_ID = "automation.ia_doma";
+      const YA_DOMA_LABEL_ID = "ya_doma";
 
       const DEFAULTS = {
         mode: "local",
@@ -829,23 +829,23 @@
         setTimeout(() => syncHomeAssistantDevices(false, true), 400);
       }
 
-      async function triggerHAAutomation(automationEntityId = YA_DOMA_AUTOMATION_ID) {
+      async function triggerYaDomaByLabel(labelId = YA_DOMA_LABEL_ID) {
         const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
         const token = (state.haToken || "").trim();
         if (!token) {
           addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
           return;
         }
-        const res = await fetch(`${baseUrl}/api/services/automation/trigger`, {
+        const res = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ entity_id: automationEntityId })
+          body: JSON.stringify({ target: { label_id: labelId } })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        addLog(`🏠 Сценарий «Я дома» запущен (${automationEntityId})`);
+        addLog(`🏠 Включены все объекты с ярлыком ${labelId}`);
         setTimeout(() => syncHomeAssistantDevices(true, true), 500);
       }
 
@@ -1349,8 +1349,8 @@
               }
             } else if (scene === "home") {
               if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
-                triggerHAAutomation(YA_DOMA_AUTOMATION_ID)
-                  .catch(err => addLog(`❌ Ошибка запуска «Я дома»: ${err.message}`));
+                triggerYaDomaByLabel(YA_DOMA_LABEL_ID)
+                  .catch(err => addLog(`❌ Ошибка «Я дома» (${YA_DOMA_LABEL_ID}): ${err.message}`));
               } else if (activeList[0]) {
                 activeList[0].on = true;
                 saveState();
