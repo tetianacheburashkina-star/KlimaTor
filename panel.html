@@ -426,6 +426,8 @@
   <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + TUYA + SHELLY + АВТОПОИСК + PIN ЗАМКА -->
   <script>
     (function () {
+      const YA_DOMA_AUTOMATION_ID = "automation.ia_doma";
+
       const DEFAULTS = {
         mode: "local",
         url: "https://tuya.chebur.shop",
@@ -827,6 +829,26 @@
         setTimeout(() => syncHomeAssistantDevices(false, true), 400);
       }
 
+      async function triggerHAAutomation(automationEntityId = YA_DOMA_AUTOMATION_ID) {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        if (!token) {
+          addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
+          return;
+        }
+        const res = await fetch(`${baseUrl}/api/services/automation/trigger`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ entity_id: automationEntityId })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        addLog(`🏠 Сценарий «Я дома» запущен (${automationEntityId})`);
+        setTimeout(() => syncHomeAssistantDevices(true, true), 500);
+      }
+
       window.haExtSetTemp = (entityId, temp) =>
         callHAExtendedService("climate", "set_temperature", { entity_id: entityId, temperature: parseFloat(temp) })
           .catch(e => addLog(`❌ Климат ${entityId}: ${e.message}`));
@@ -1153,7 +1175,6 @@
         }
       });
 
-      // Перехват сохранения настроек (в capture-режиме до старых обработчиков)
       saveBtn.addEventListener("click", (e) => {
         e.stopImmediatePropagation();
 
@@ -1233,7 +1254,6 @@
         }
       }, true);
 
-      // Перехват кнопки открытия/закрытия замка
       if (toggleLockBtn) {
         toggleLockBtn.addEventListener("click", (e) => {
           e.stopImmediatePropagation();
@@ -1249,7 +1269,6 @@
         }, true);
       }
 
-      // Перехват проверки PIN-кода при нажатии «Подтвердить»
       if (confirmPinBtn) {
         confirmPinBtn.addEventListener("click", (e) => {
           e.stopImmediatePropagation();
@@ -1329,7 +1348,10 @@
                 sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
               }
             } else if (scene === "home") {
-              if (activeList[0]) {
+              if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
+                triggerHAAutomation(YA_DOMA_AUTOMATION_ID)
+                  .catch(err => addLog(`❌ Ошибка запуска «Я дома»: ${err.message}`));
+              } else if (activeList[0]) {
                 activeList[0].on = true;
                 saveState();
                 renderDashboardLamps();
