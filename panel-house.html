@@ -157,7 +157,7 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (CLIMATE + LIGHTS & LEAK PROTECTION) -->
+    <!-- MAIN DASHBOARD GRID (CLIMATE + BLINDS + SECURITY + LIGHTS) -->
     <main class="dashboard-grid">
       <!-- 1. CLIMATE & HEATING -->
       <article class="card">
@@ -188,7 +188,49 @@
         </div>
       </article>
 
-      <!-- 2. LIGHTS & ENERGY -->
+      <!-- 2. BLINDS / SHUTTERS -->
+      <article class="card">
+        <div class="card-header">
+          <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
+          <span class="badge-pill"><span id="blindPercent">35</span>%</span>
+        </div>
+
+        <div class="blind-visual">
+          <div class="window-frame">
+            <div class="blind-curtain" id="blindCurtain" style="height: 35%;"></div>
+            <span class="window-label" data-i18n="livingRoom">Wohnzimmer</span>
+          </div>
+        </div>
+
+        <input type="range" id="blindSlider" min="0" max="100" step="5" value="35" class="slider" />
+
+        <div class="mode-group">
+          <button class="mode-btn" id="blindOpenBtn" data-i18n="open">Öffnen (0%)</button>
+          <button class="mode-btn" id="blindHalfBtn">50%</button>
+          <button class="mode-btn" id="blindCloseBtn" data-i18n="close">Schließen (100%)</button>
+        </div>
+      </article>
+
+      <!-- 3. ACCESS & SECURITY -->
+      <article class="card">
+        <div class="card-header">
+          <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
+          <span class="badge-pill secure" id="lockStatusBadge" data-i18n="locked">Verriegelt</span>
+        </div>
+
+        <div class="security-box">
+          <div class="lock-icon" id="lockIcon">🔒</div>
+          <p class="lock-desc" id="lockDesc" data-i18n="lockProtected">Haustür gesichert (PIN erforderlich)</p>
+          <button id="toggleLockBtn" class="primary-btn danger" data-i18n="unlockBtn">Tür entriegeln</button>
+        </div>
+
+        <div class="sensors-row">
+          <div class="sensor-chip">🚪 <span data-i18n="frontDoor">Haustür</span>: <strong id="doorSensor">OK</strong></div>
+          <div class="sensor-chip">🪟 <span data-i18n="bedroomWin">Fenster</span>: <strong id="winSensor">OK</strong></div>
+        </div>
+      </article>
+
+      <!-- 4. LIGHTS & ENERGY -->
       <article class="card">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
@@ -278,11 +320,25 @@
         <div id="cfgLampsList"></div>
         <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить лампу</button>
 
-        <div class="settings-divider">🌡️ Климат и отопление (Device ID)</div>
+        <div class="settings-divider">🎛️ Климат, Жалюзи и Замок (Device ID)</div>
         <div class="form-group">
-          <label>Термоголовка / Климат (Device ID)</label>
+          <label>🌡️ Термоголовка / Климат (Device ID)</label>
           <input type="text" id="cfgTuyaClimateId" placeholder="Оставьте пустым, если пока не подключен" />
         </div>
+        <div class="form-group">
+          <label>🪟 Жалюзи / Шторы (Device ID)</label>
+          <input type="text" id="cfgTuyaBlindsId" placeholder="Оставьте пустым, если пока не подключены" />
+        </div>
+        <div class="form-group">
+          <label>🛡️ Умный замок (Device ID)</label>
+          <input type="text" id="cfgTuyaLockId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+      </div>
+
+      <div class="settings-divider">🔑 Безопасность</div>
+      <div class="form-group">
+        <label>Новый PIN-код для открытия замка (4–6 цифр)</label>
+        <input type="password" id="cfgPinCode" maxlength="6" placeholder="Оставьте пустым, чтобы не менять" />
       </div>
 
       <div class="form-group" style="margin-top:12px;">
@@ -292,6 +348,22 @@
 
       <div class="modal-actions">
         <button id="saveSettingsBtn" class="primary-btn" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN FOR DOOR LOCK -->
+  <div id="pinModal" class="modal hidden">
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h3 data-i18n="enterPin">Sicherheits-PIN eingeben</h3>
+        <button class="close-modal" data-close="pinModal">✕</button>
+      </div>
+      <p class="hint-text">PIN-Code eingeben</p>
+      <input type="password" id="pinInput" maxlength="6" placeholder="••••" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmPinBtn').click();" />
+      <p id="pinError" class="error-text hidden" data-i18n="wrongPin">Falscher PIN-Code!</p>
+      <div class="modal-actions">
+        <button id="confirmPinBtn" class="primary-btn" data-i18n="confirm">Bestätigen</button>
       </div>
     </div>
   </div>
@@ -306,10 +378,13 @@
       const DEFAULTS = {
         mode: "tuya",
         url: "https://tuya.chebur.shop",
+        pinCode: "1234",
         lamps: [
           { name: "Лампа Horoz (Основная)", id: "bfa0a8754f92ba2f4avikk", on: true, brightness: 85 }
         ],
-        climateId: ""
+        climateId: "",
+        blindsId: "",
+        lockId: ""
       };
 
       const cfgMode = document.getElementById("cfgMode");
@@ -319,13 +394,25 @@
       const cfgLampsList = document.getElementById("cfgLampsList");
       const addLampCfgBtn = document.getElementById("addLampCfgBtn");
       const cfgTuyaClimateId = document.getElementById("cfgTuyaClimateId");
+      const cfgTuyaBlindsId = document.getElementById("cfgTuyaBlindsId");
+      const cfgTuyaLockId = document.getElementById("cfgTuyaLockId");
+      const cfgPinCode = document.getElementById("cfgPinCode");
       const scanBtn = document.getElementById("scanTuyaDevicesBtn");
       const discoveredBox = document.getElementById("discoveredDevicesBox");
       const saveBtn = document.getElementById("saveSettingsBtn");
 
-      // Прямое управление окном настроек (шестерёнка и крестик)
+      // Прямое управление окнами (шестерёнка, PIN и крестики)
       const openSettingsBtn = document.getElementById("openSettingsBtn");
       const settingsModal = document.getElementById("settingsModal");
+      const pinModal = document.getElementById("pinModal");
+      const pinInput = document.getElementById("pinInput");
+      const pinError = document.getElementById("pinError");
+      const confirmPinBtn = document.getElementById("confirmPinBtn");
+      const toggleLockBtn = document.getElementById("toggleLockBtn");
+      const lockStatusBadge = document.getElementById("lockStatusBadge");
+      const lockIcon = document.getElementById("lockIcon");
+      const lockDesc = document.getElementById("lockDesc");
+
       if (openSettingsBtn && settingsModal) {
         openSettingsBtn.addEventListener("click", () => {
           settingsModal.classList.remove("hidden");
@@ -335,6 +422,15 @@
         });
         settingsModal.addEventListener("click", (e) => {
           if (e.target === settingsModal) settingsModal.classList.add("hidden");
+        });
+      }
+
+      if (pinModal) {
+        pinModal.querySelectorAll(".close-modal").forEach(btn => {
+          btn.addEventListener("click", () => closePinModal());
+        });
+        pinModal.addEventListener("click", (e) => {
+          if (e.target === pinModal) closePinModal();
         });
       }
 
@@ -349,11 +445,16 @@
         clearLogBtn.addEventListener("click", () => { logList.innerHTML = ""; });
       }
 
+      let isDoorUnlocked = false;
+
       let state = {
         mode: DEFAULTS.mode,
         url: DEFAULTS.url,
+        pinCode: DEFAULTS.pinCode,
         lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
-        climateId: ""
+        climateId: "",
+        blindsId: "",
+        lockId: ""
       };
 
       function addLog(msg) {
@@ -363,12 +464,90 @@
         logList.prepend(li);
       }
 
+      function normalizePin(val, fallback = DEFAULTS.pinCode) {
+        const cleaned = String(val ?? "").replace(/\D/g, "").slice(0, 6);
+        return cleaned.length >= 4 ? cleaned : fallback;
+      }
+
+      function getCurrentPin() {
+        const directPin = localStorage.getItem("kt_lock_pin");
+        let cfgObj = {};
+        try {
+          cfgObj = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+        } catch (e) {
+          cfgObj = {};
+        }
+        const resolved = normalizePin(
+          directPin || cfgObj.pinCode || cfgObj.pin || state.pinCode || DEFAULTS.pinCode,
+          DEFAULTS.pinCode
+        );
+        state.pinCode = resolved;
+        if (String(cfgObj.pinCode || "") !== resolved || directPin !== resolved) {
+          cfgObj.pinCode = resolved;
+          localStorage.setItem("klimator_cfg", JSON.stringify(cfgObj));
+          localStorage.setItem("kt_lock_pin", resolved);
+        }
+        return resolved;
+      }
+
+      function setLockPin(newPinRaw) {
+        const cleaned = String(newPinRaw ?? "").replace(/\D/g, "").slice(0, 6);
+        if (cleaned.length < 4) return false;
+        state.pinCode = cleaned;
+        localStorage.setItem("kt_lock_pin", cleaned);
+        let cfgObj = {};
+        try {
+          cfgObj = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+        } catch (e) {
+          cfgObj = {};
+        }
+        cfgObj.pinCode = cleaned;
+        localStorage.setItem("klimator_cfg", JSON.stringify(cfgObj));
+        return true;
+      }
+
+      function updateLockUI(unlocked) {
+        isDoorUnlocked = Boolean(unlocked);
+        if (lockStatusBadge) {
+          lockStatusBadge.textContent = isDoorUnlocked ? "Entriegelt" : "Verriegelt";
+          lockStatusBadge.classList.toggle("secure", !isDoorUnlocked);
+        }
+        if (lockIcon) lockIcon.textContent = isDoorUnlocked ? "🔓" : "🔒";
+        if (lockDesc) {
+          lockDesc.textContent = isDoorUnlocked
+            ? "Haustür geöffnet"
+            : "Haustür gesichert (PIN erforderlich)";
+        }
+        if (toggleLockBtn) {
+          toggleLockBtn.textContent = isDoorUnlocked ? "Tür verriegeln" : "Tür entriegeln";
+          toggleLockBtn.classList.toggle("danger", !isDoorUnlocked);
+        }
+      }
+
+      function openPinModal() {
+        if (!pinModal) return;
+        pinModal.classList.remove("hidden");
+        if (pinError) pinError.classList.add("hidden");
+        if (pinInput) {
+          pinInput.value = "";
+          setTimeout(() => pinInput.focus(), 50);
+        }
+      }
+
+      function closePinModal() {
+        if (!pinModal) return;
+        pinModal.classList.add("hidden");
+        if (pinError) pinError.classList.add("hidden");
+        if (pinInput) pinInput.value = "";
+      }
+
       function loadState() {
         const savedMode = localStorage.getItem("kt_custom_mode");
         const savedUrl = localStorage.getItem("kt_tuya_url");
         const savedLamps = localStorage.getItem("kt_tuya_lamps");
         state.mode = savedMode || DEFAULTS.mode;
         state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
+        state.pinCode = getCurrentPin();
         if (savedLamps) {
           try {
             const parsed = JSON.parse(savedLamps);
@@ -376,13 +555,18 @@
           } catch (e) {}
         }
         state.climateId = localStorage.getItem("kt_tuya_climate") || "";
+        state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
+        state.lockId = localStorage.getItem("kt_tuya_lock") || "";
       }
 
       function saveState() {
         localStorage.setItem("kt_custom_mode", state.mode);
         localStorage.setItem("kt_tuya_url", state.url);
+        localStorage.setItem("kt_lock_pin", state.pinCode);
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
         localStorage.setItem("kt_tuya_climate", state.climateId);
+        localStorage.setItem("kt_tuya_blinds", state.blindsId);
+        localStorage.setItem("kt_tuya_lock", state.lockId);
       }
 
       function syncModeVisibility() {
@@ -511,7 +695,8 @@
         }
       });
 
-      saveBtn.addEventListener("click", () => {
+      saveBtn.addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
         state.mode = cfgMode.value;
         state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
         const updatedLamps = [];
@@ -525,11 +710,65 @@
         });
         if (updatedLamps.length > 0) state.lamps = updatedLamps;
         state.climateId = cfgTuyaClimateId.value.trim();
+        state.blindsId = cfgTuyaBlindsId.value.trim();
+        state.lockId = cfgTuyaLockId.value.trim();
+
+        let pinUpdated = false;
+        const rawPinInput = cfgPinCode ? cfgPinCode.value.trim() : "";
+        if (rawPinInput.length > 0) {
+          const digitsOnly = rawPinInput.replace(/\D/g, "");
+          if (digitsOnly.length < 4) {
+            addLog("⚠️ PIN-код должен содержать от 4 до 6 цифр");
+            return;
+          }
+          pinUpdated = setLockPin(digitsOnly);
+          if (cfgPinCode) cfgPinCode.value = "";
+        }
+
         saveState();
         renderDashboardLamps();
         if (settingsModal) settingsModal.classList.add("hidden");
         addLog(`Настройки House & Climate сохранены`);
-      });
+        if (pinUpdated) {
+          addLog("🔑 PIN-код замка успешно обновлён!");
+        }
+      }, true);
+
+      if (toggleLockBtn) {
+        toggleLockBtn.addEventListener("click", (e) => {
+          e.stopImmediatePropagation();
+          if (isDoorUnlocked) {
+            updateLockUI(false);
+            if (state.lockId) {
+              sendTuyaCommand(state.lockId, [{ code: "lock_motor_state", value: false }], "Замок: Закрытие");
+            }
+            addLog("🔒 Замок закрыт");
+          } else {
+            openPinModal();
+          }
+        }, true);
+      }
+
+      if (confirmPinBtn) {
+        confirmPinBtn.addEventListener("click", (e) => {
+          e.stopImmediatePropagation();
+          const entered = String(pinInput ? pinInput.value : "").trim();
+          const expectedPin = getCurrentPin();
+
+          if (entered === expectedPin) {
+            if (pinError) pinError.classList.add("hidden");
+            closePinModal();
+            updateLockUI(true);
+            addLog("🔓 PIN-код верный, замок открыт");
+            if (state.lockId) {
+              sendTuyaCommand(state.lockId, [{ code: "lock_motor_state", value: true }], "Замок: Открытие");
+            }
+          } else {
+            if (pinError) pinError.classList.remove("hidden");
+            addLog("❌ Неверный PIN-код при попытке открыть замок");
+          }
+        }, true);
+      }
 
       const tempSlider = document.getElementById("tempSlider");
       if (tempSlider) {
@@ -546,11 +785,29 @@
         });
       });
 
+      const blindSlider = document.getElementById("blindSlider");
+      if (blindSlider) {
+        blindSlider.addEventListener("change", () => {
+          if (!state.blindsId) return;
+          const pct = parseInt(blindSlider.value, 10);
+          sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Жалюзи (${pct}%)`);
+        });
+      }
+      const blindOpenBtn = document.getElementById("blindOpenBtn");
+      const blindHalfBtn = document.getElementById("blindHalfBtn");
+      const blindCloseBtn = document.getElementById("blindCloseBtn");
+      if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Жалюзи: Открыть"));
+      if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Жалюзи: 50%"));
+      if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть"));
+
       document.querySelectorAll("[data-scene]").forEach(btn => {
         btn.addEventListener("click", () => {
           const scene = btn.dataset.scene;
           if (scene === "away" || scene === "night") {
             state.lamps.forEach(l => { l.on = false; sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name); });
+            if (scene === "away" && state.blindsId) {
+              sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
+            }
           } else if (scene === "home" && state.lamps[0]) {
             state.lamps[0].on = true;
             sendTuyaCommand(state.lamps[0].id, [{ code: "switch_led", value: true }], state.lamps[0].name);
@@ -567,6 +824,9 @@
         cfgMode.value = state.mode;
         cfgTuyaUrl.value = state.url;
         cfgTuyaClimateId.value = state.climateId;
+        cfgTuyaBlindsId.value = state.blindsId;
+        cfgTuyaLockId.value = state.lockId;
+        updateLockUI(false);
         syncModeVisibility();
         renderSettingsLamps();
         renderDashboardLamps();
