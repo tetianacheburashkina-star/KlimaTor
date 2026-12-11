@@ -594,6 +594,11 @@
         <input type="number" id="cfgTariff" step="0.01" value="0.35" />
       </div>
 
+      <div class="settings-divider">🔒 Управление платными модулями</div>
+      <div class="form-group">
+        <button type="button" id="resetLocksCfgBtn" class="mini-btn danger" style="width:100%;">🔒 Заблокировать платные модули (сброс)</button>
+      </div>
+
       <div class="modal-actions">
         <button id="saveSettingsBtn" class="primary-btn" data-i18n="save">Speichern</button>
       </div>
@@ -623,7 +628,7 @@
         <h3 id="addonModalTitle">🔓 Активация модуля</h3>
         <button class="close-modal" id="closeAddonModalBtn">✕</button>
       </div>
-      <p class="hint-text">Введите код активации, полученный после оплаты:</p>
+      <p class="hint-text">Введите код активации (или 0000 для сброса замков):</p>
       <input type="text" id="addonCodeInput" maxlength="10" placeholder="Код (например 8888)" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
       <p id="addonCodeError" class="error-text hidden">Неверный код активации!</p>
       <div class="modal-actions">
@@ -652,7 +657,7 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ПО КОДУ ДЛЯ HOUSE -->
+  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ПО КОДУ ДЛЯ HOUSE (С КОДОМ 0000 ДЛЯ СБРОСА) -->
   <script>
     (function () {
       const STORAGE_KEY = "kt_unlocked_modules_house";
@@ -661,6 +666,7 @@
         cctv: ["8888", "7777"]
       };
       const MASTER_CODE = "7777";
+      const RESET_CODE = "0000";
       const WHATSAPP_PHONE = "4917661566343";
 
       let activeTargetModule = null;
@@ -670,6 +676,7 @@
       const codeError = document.getElementById("addonCodeError");
       const confirmBtn = document.getElementById("confirmAddonCodeBtn");
       const closeBtn = document.getElementById("closeAddonModalBtn");
+      const resetLocksCfgBtn = document.getElementById("resetLocksCfgBtn");
 
       function getUnlockedList() {
         try {
@@ -690,6 +697,11 @@
           list.push(mod);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
         }
+      }
+
+      function resetAllLocks() {
+        localStorage.removeItem(STORAGE_KEY);
+        applyModuleLocks();
       }
 
       function applyModuleLocks() {
@@ -740,10 +752,25 @@
         });
       }
 
+      if (resetLocksCfgBtn) {
+        resetLocksCfgBtn.addEventListener("click", () => {
+          resetAllLocks();
+          const settingsModal = document.getElementById("settingsModal");
+          if (settingsModal) settingsModal.classList.add("hidden");
+        });
+      }
+
       if (confirmBtn) {
         confirmBtn.addEventListener("click", () => {
-          if (!activeTargetModule) return;
           const entered = String(codeInput ? codeInput.value : "").trim();
+
+          if (entered === RESET_CODE) {
+            resetAllLocks();
+            if (modal) modal.classList.add("hidden");
+            return;
+          }
+
+          if (!activeTargetModule) return;
           const validCodes = UNLOCK_CODES[activeTargetModule] || [MASTER_CODE];
 
           if (entered === MASTER_CODE) {
