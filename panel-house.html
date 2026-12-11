@@ -211,6 +211,74 @@
       margin-top: 10px;
     }
 
+    /* МОДУЛЬ МУЗЫКИ И АУДИО */
+    .audio-now-playing {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .audio-track-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .audio-track-sub {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .audio-transport {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .audio-transport button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .audio-transport button.play-main {
+      background: #0ea5e9;
+      color: #082f49;
+      border-color: #38bdf8;
+    }
+    .audio-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .audio-preset-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .audio-preset-btn.active,
+    .audio-preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+    }
+
     /* КОММЕРЧЕСКИЙ ЗАМОК НА НЕОПЛАЧЕННЫЕ МОДУЛИ */
     .card.module-locked {
       position: relative;
@@ -323,7 +391,7 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (ПОЛНЫЙ СОСТАВ + ЗАМОК С ДОПЛАТОЙ ПО КОДУ НА ВИДЕО) -->
+    <!-- MAIN DASHBOARD GRID -->
     <main class="dashboard-grid">
       <!-- 1. CLIMATE & HEATING (ОТКРЫТО) -->
       <article class="card" data-module="climate">
@@ -428,7 +496,7 @@
         <div id="lampsListContainer" class="lamps-container"></div>
       </article>
 
-      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ПО УМОЛЧАНИЮ В ДОМЕ — АКТИВАЦИЯ ПО КОДУ) -->
+      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ПО УМОЛЧАНИЮ — КОД 8888) -->
       <article class="card cctv-card" id="ha-cameras-section" data-module="cctv" data-addon-title="Модуль «Видеонаблюдение CCTV»">
         <div class="card-header">
           <h2>📹 Видеонаблюдение</h2>
@@ -462,6 +530,46 @@
             <button type="button" id="cctvOpenCfgBtn" class="mini-btn">+ Камеры</button>
           </div>
         </div>
+      </article>
+
+      <!-- 6. МУЗЫКА И АУДИО (ЗАКРЫТО ПО УМОЛЧАНИЮ — КОД 5555) -->
+      <article class="card" data-module="audio" data-addon-title="Модуль «Музыка и Аудио»">
+        <div class="card-header">
+          <h2>🎵 Музыка и Аудио</h2>
+          <span class="badge-pill" id="audioStateBadge">Пауза</span>
+        </div>
+
+        <select id="audioZoneSelect" class="cctv-select" style="width:100%;" title="Выбор зоны или встроенного радио">
+          <option value="web">🔊 Встроенное радио (Браузер / Планшет)</option>
+        </select>
+
+        <div class="audio-now-playing">
+          <div>
+            <div class="audio-track-title" id="audioTrackTitle">🎻 Klassik Radio (Bach & Classic)</div>
+            <div class="audio-track-sub" id="audioTrackSub">Онлайн-поток • Готово к запуску</div>
+          </div>
+          <span style="font-size:1.35rem;">🎶</span>
+        </div>
+
+        <div class="audio-transport">
+          <button type="button" id="audioPrevBtn" title="Предыдущая станция">⏮</button>
+          <button type="button" id="audioPlayPauseBtn" class="play-main">▶ Играть</button>
+          <button type="button" id="audioNextBtn" title="Следующая станция">⏭</button>
+        </div>
+
+        <div class="lamp-slider-row" style="margin-top:8px;">
+          <span>🔊 Громкость: <strong id="audioVolVal">60%</strong></span>
+          <input type="range" id="audioVolSlider" min="0" max="100" step="5" value="60" class="slider" />
+        </div>
+
+        <div class="audio-presets" id="audioPresetsGrid">
+          <button type="button" class="audio-preset-btn active" data-preset="0">🎻 Klassik Radio</button>
+          <button type="button" class="audio-preset-btn" data-preset="1">🎷 Smooth Jazz</button>
+          <button type="button" class="audio-preset-btn" data-preset="2">📻 NDR Info DE</button>
+          <button type="button" class="audio-preset-btn" data-preset="3">🎹 Piano Lounge</button>
+        </div>
+
+        <audio id="ktWebAudioPlayer" preload="none"></audio>
       </article>
     </main>
 
@@ -629,7 +737,7 @@
         <button class="close-modal" id="closeAddonModalBtn">✕</button>
       </div>
       <p class="hint-text">Введите код активации (или 0000 для сброса замков):</p>
-      <input type="text" id="addonCodeInput" maxlength="10" placeholder="Код (например 8888)" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
+      <input type="text" id="addonCodeInput" maxlength="10" placeholder="Код (8888 / 5555)" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
       <p id="addonCodeError" class="error-text hidden">Неверный код активации!</p>
       <div class="modal-actions">
         <button id="confirmAddonCodeBtn" class="primary-btn">Активировать</button>
@@ -657,13 +765,14 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ПО КОДУ ДЛЯ HOUSE (С КОДОМ 0000 ДЛЯ СБРОСА) -->
+  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ПО КОДУ ДЛЯ HOUSE (8888 / 5555 + СБРОС 0000) -->
   <script>
     (function () {
       const STORAGE_KEY = "kt_unlocked_modules_house";
-      const DEFAULT_LOCKED = ["cctv"];
+      const DEFAULT_LOCKED = ["cctv", "audio"];
       const UNLOCK_CODES = {
-        cctv: ["8888", "7777"]
+        cctv: ["8888", "7777"],
+        audio: ["5555", "7777"]
       };
       const MASTER_CODE = "7777";
       const RESET_CODE = "0000";
@@ -791,10 +900,33 @@
     })();
   </script>
 
-  <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + ЯРЛЫКИ + КАМЕРЫ + TUYA + SHELLY + PIN ЗАМКА -->
+  <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + МУЗЫКА + ЯРЛЫКИ + КАМЕРЫ + TUYA + SHELLY + PIN ЗАМКА -->
   <script>
     (function () {
       const YA_DOMA_LABEL_ID = "ya_doma";
+
+      const RADIO_PRESETS = [
+        {
+          title: "🎻 Klassik Radio (Bach & Classic)",
+          sub: "Klassik Radio Live • 128 kbps",
+          url: "https://stream.klassikradio.de/live/mp3-128/stream.klassikradio.de/"
+        },
+        {
+          title: "🎷 Smooth Jazz & Lounge",
+          sub: "Klassik Radio Lounge • 128 kbps",
+          url: "https://stream.klassikradio.de/lounge/mp3-128/stream.klassikradio.de/"
+        },
+        {
+          title: "📻 NDR Info (Norddeutschland)",
+          sub: "NDR Live • 128 kbps",
+          url: "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3"
+        },
+        {
+          title: "🎹 Piano & Relax",
+          sub: "Klassik Radio Piano • 128 kbps",
+          url: "https://stream.klassikradio.de/piano/mp3-128/stream.klassikradio.de/"
+        }
+      ];
 
       const DEFAULTS = {
         mode: "local",
@@ -857,6 +989,19 @@
       const camModalFrame = document.getElementById("camModalFrame");
       const closeCamModalBtn = document.getElementById("closeCamModalBtn");
 
+      /* Элементы модуля Музыки и Аудио */
+      const audioZoneSelect = document.getElementById("audioZoneSelect");
+      const audioStateBadge = document.getElementById("audioStateBadge");
+      const audioTrackTitle = document.getElementById("audioTrackTitle");
+      const audioTrackSub = document.getElementById("audioTrackSub");
+      const audioPrevBtn = document.getElementById("audioPrevBtn");
+      const audioPlayPauseBtn = document.getElementById("audioPlayPauseBtn");
+      const audioNextBtn = document.getElementById("audioNextBtn");
+      const audioVolSlider = document.getElementById("audioVolSlider");
+      const audioVolVal = document.getElementById("audioVolVal");
+      const audioPresetsGrid = document.getElementById("audioPresetsGrid");
+      const ktWebAudioPlayer = document.getElementById("ktWebAudioPlayer");
+
       const haExtSection = document.getElementById("ha-extended-section");
       const haExtStatus = document.getElementById("haExtStatus");
       const haExtGrid = document.getElementById("haExtGrid");
@@ -897,6 +1042,9 @@
       let mainHlsInstance = null;
       let modalHlsInstance = null;
 
+      let currentPresetIndex = 0;
+      let isWebAudioPlaying = false;
+
       let state = {
         mode: DEFAULTS.mode,
         url: DEFAULTS.url,
@@ -922,6 +1070,172 @@
         logList.prepend(li);
       }
 
+      /* ===================== МОДУЛЬ МУЗЫКИ И АУДИО ===================== */
+      function updateAudioUI(playing, titleOverride = null, subOverride = null) {
+        const preset = RADIO_PRESETS[currentPresetIndex] || RADIO_PRESETS[0];
+        if (audioTrackTitle) audioTrackTitle.textContent = titleOverride || preset.title;
+        if (audioTrackSub) audioTrackSub.textContent = subOverride || (playing ? `В эфире • ${preset.sub}` : `Пауза • ${preset.sub}`);
+        if (audioStateBadge) {
+          audioStateBadge.textContent = playing ? "● Играет" : "Пауза";
+          audioStateBadge.classList.toggle("secure", playing);
+        }
+        if (audioPlayPauseBtn) {
+          audioPlayPauseBtn.textContent = playing ? "⏸ Пауза" : "▶ Играть";
+        }
+        if (audioPresetsGrid) {
+          audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => {
+            btn.classList.toggle("active", parseInt(btn.dataset.preset, 10) === currentPresetIndex);
+          });
+        }
+      }
+
+      function syncMediaPlayersFromHA() {
+        if (!audioZoneSelect) return;
+        const prevVal = audioZoneSelect.value || "web";
+        const players = lastHAStatesCache.filter(s => s.entity_id.startsWith("media_player."));
+        let html = `<option value="web">🔊 Встроенное радио (Браузер / Планшет)</option>`;
+        players.forEach(p => {
+          const name = p.attributes?.friendly_name || p.entity_id;
+          html += `<option value="${p.entity_id}">🏠 HA: ${name} (${p.state})</option>`;
+        });
+        audioZoneSelect.innerHTML = html;
+        if ([...audioZoneSelect.options].some(o => o.value === prevVal)) {
+          audioZoneSelect.value = prevVal;
+        }
+        updateAudioFromSelectedZone();
+      }
+
+      function updateAudioFromSelectedZone() {
+        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+        if (zone === "web") {
+          updateAudioUI(isWebAudioPlaying);
+          return;
+        }
+        const haPlayer = lastHAStatesCache.find(s => s.entity_id === zone);
+        if (!haPlayer) return;
+        const playing = haPlayer.state === "playing";
+        const mediaTitle = haPlayer.attributes?.media_title || haPlayer.attributes?.friendly_name || zone;
+        const artist = haPlayer.attributes?.media_artist ? `${haPlayer.attributes.media_artist} • ` : "";
+        if (typeof haPlayer.attributes?.volume_level === "number" && audioVolSlider && audioVolVal) {
+          const volPct = Math.round(haPlayer.attributes.volume_level * 100);
+          audioVolSlider.value = String(volPct);
+          audioVolVal.textContent = `${volPct}%`;
+        }
+        updateAudioUI(playing, `🎵 ${mediaTitle}`, `${artist}Home Assistant (${haPlayer.state})`);
+      }
+
+      async function playPresetOnCurrentZone(idx) {
+        currentPresetIndex = (idx + RADIO_PRESETS.length) % RADIO_PRESETS.length;
+        const preset = RADIO_PRESETS[currentPresetIndex];
+        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+
+        if (zone === "web") {
+          if (!ktWebAudioPlayer) return;
+          ktWebAudioPlayer.src = preset.url;
+          ktWebAudioPlayer.volume = (parseInt(audioVolSlider ? audioVolSlider.value : "60", 10) || 60) / 100;
+          try {
+            await ktWebAudioPlayer.play();
+            isWebAudioPlaying = true;
+            updateAudioUI(true);
+            addLog(`🎵 Радио включено: ${preset.title}`);
+          } catch (err) {
+            isWebAudioPlaying = false;
+            updateAudioUI(false, preset.title, "Нажмите ▶ Играть для запуска потока");
+            addLog(`⚠️ Аудиопоток: ${err.message}`);
+          }
+        } else {
+          if (ktWebAudioPlayer) {
+            ktWebAudioPlayer.pause();
+            isWebAudioPlaying = false;
+          }
+          try {
+            await callHAExtendedService("media_player", "play_media", {
+              entity_id: zone,
+              media_content_id: preset.url,
+              media_content_type: "music"
+            });
+            updateAudioUI(true, preset.title, `Отправлено на ${zone}`);
+          } catch (err) {
+            addLog(`❌ HA Media (${zone}): ${err.message}`);
+          }
+        }
+      }
+
+      async function togglePlayPauseAudio() {
+        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+        if (zone === "web") {
+          if (!ktWebAudioPlayer) return;
+          if (isWebAudioPlaying) {
+            ktWebAudioPlayer.pause();
+            isWebAudioPlaying = false;
+            updateAudioUI(false);
+            addLog("⏸ Встроенное радио на паузе");
+          } else {
+            await playPresetOnCurrentZone(currentPresetIndex);
+          }
+        } else {
+          try {
+            await callHAExtendedService("media_player", "media_play_pause", { entity_id: zone });
+          } catch (err) {
+            addLog(`❌ HA Media Play/Pause: ${err.message}`);
+          }
+        }
+      }
+
+      function stopAllAudioOnLeave() {
+        if (ktWebAudioPlayer && isWebAudioPlaying) {
+          ktWebAudioPlayer.pause();
+          isWebAudioPlaying = false;
+          updateAudioUI(false);
+        }
+        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+        if (zone !== "web" && state.haToken) {
+          callHAExtendedService("media_player", "media_pause", { entity_id: zone }).catch(() => {});
+        }
+      }
+
+      if (audioPlayPauseBtn) audioPlayPauseBtn.addEventListener("click", togglePlayPauseAudio);
+      if (audioPrevBtn) audioPrevBtn.addEventListener("click", () => playPresetOnCurrentZone(currentPresetIndex - 1));
+      if (audioNextBtn) audioNextBtn.addEventListener("click", () => playPresetOnCurrentZone(currentPresetIndex + 1));
+
+      if (audioPresetsGrid) {
+        audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.preset, 10) || 0;
+            playPresetOnCurrentZone(idx);
+          });
+        });
+      }
+
+      if (audioZoneSelect) {
+        audioZoneSelect.addEventListener("change", () => {
+          if (ktWebAudioPlayer && isWebAudioPlaying) {
+            ktWebAudioPlayer.pause();
+            isWebAudioPlaying = false;
+          }
+          updateAudioFromSelectedZone();
+        });
+      }
+
+      if (audioVolSlider) {
+        audioVolSlider.addEventListener("input", () => {
+          const pct = parseInt(audioVolSlider.value, 10) || 0;
+          if (audioVolVal) audioVolVal.textContent = `${pct}%`;
+          if (ktWebAudioPlayer) ktWebAudioPlayer.volume = pct / 100;
+        });
+        audioVolSlider.addEventListener("change", () => {
+          const pct = parseInt(audioVolSlider.value, 10) || 0;
+          const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+          if (zone !== "web") {
+            callHAExtendedService("media_player", "volume_set", {
+              entity_id: zone,
+              volume_level: Math.round(pct) / 100
+            }).catch(err => addLog(`❌ Громкость HA: ${err.message}`));
+          }
+        });
+      }
+
+      /* ===================== PIN ЗАМКА ===================== */
       function normalizePin(val, fallback = DEFAULTS.pinCode) {
         const cleaned = String(val ?? "").replace(/\D/g, "").slice(0, 6);
         return cleaned.length >= 4 ? cleaned : fallback;
@@ -1436,6 +1750,7 @@
       async function syncHomeAssistantDevices(autoAddNew = true, silent = false) {
         if (state.mode === "demo") {
           renderCamerasGrid();
+          syncMediaPlayersFromHA();
           return;
         }
         try {
@@ -1472,6 +1787,7 @@
           }
 
           renderCamerasGrid();
+          syncMediaPlayersFromHA();
 
           const extEntities = allStates.filter(s =>
             EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))
@@ -2123,6 +2439,7 @@
             const activeList = getActiveLampList();
 
             if (scene === "away" || scene === "night") {
+              stopAllAudioOnLeave();
               activeList.forEach(l => {
                 l.on = false;
                 if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
@@ -2181,6 +2498,7 @@
         cfgShellyClimateIp.value = state.shellyClimateIp;
 
         updateLockUI(false);
+        updateAudioUI(false);
         syncModeVisibility();
         renderSettingsHaLamps();
         renderSettingsCameras();
