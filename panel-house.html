@@ -7,16 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2310b981' stroke-width='4'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='Arial,sans-serif' font-weight='bold' font-size='28'>KT</text></svg>" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <style>
-    .dashboard-grid {
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)) !important;
-      width: 100%;
-      max-width: 1150px;
-      margin: 0 auto;
-    }
-    .dashboard-grid .card {
-      width: 100%;
-    }
     .tier-tag {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -59,9 +51,9 @@
     }
     .lamp-slider-row input[type="range"] { flex: 1; margin: 0; }
     .settings-divider {
-      margin: 14px 0 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      margin: 16px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -75,7 +67,28 @@
       margin-bottom: 6px;
       align-items: center;
     }
-    .lamp-cfg-row input { padding: 7px 9px !important; font-size: 0.82rem !important; }
+    .cam-cfg-row {
+      display: grid;
+      grid-template-columns: 0.95fr 0.9fr 1.35fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .shelly-cfg-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 0.75fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .lamp-cfg-row input,
+    .cam-cfg-row input,
+    .cam-cfg-row select,
+    .shelly-cfg-row input,
+    .shelly-cfg-row select {
+      padding: 7px 9px !important;
+      font-size: 0.82rem !important;
+    }
     .mini-btn {
       background: rgba(56, 189, 248, 0.15);
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -87,6 +100,11 @@
       cursor: pointer;
     }
     .mini-btn:hover { background: rgba(56, 189, 248, 0.25); }
+    .mini-btn.active {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+    }
     .mini-btn.danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.35);
@@ -99,7 +117,7 @@
       background: rgba(15, 23, 42, 0.75);
       border: 1px dashed rgba(56, 189, 248, 0.35);
       font-size: 0.8rem;
-      max-height: 160px;
+      max-height: 180px;
       overflow-y: auto;
     }
     .discovered-item {
@@ -112,6 +130,154 @@
     }
     .discovered-item:last-child { border-bottom: none; }
     .modal-content { max-height: 90vh; overflow-y: auto; }
+    .cctv-card { grid-column: span 2; }
+    @media (max-width: 980px) { .cctv-card { grid-column: span 1; } }
+    .cctv-toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .cctv-select {
+      flex: 1;
+      min-width: 150px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f1f5f9;
+      font-size: 0.82rem;
+    }
+    .camera-status-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .camera-status-pill.live {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+    }
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 280px;
+      background: #020617;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .camera-viewport img,
+    .camera-viewport video,
+    .camera-viewport iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 0;
+      display: block;
+    }
+    .camera-placeholder {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+      padding: 16px;
+    }
+    .cctv-overlay-label {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: monospace;
+      pointer-events: none;
+    }
+    .cctv-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* КОММЕРЧЕСКИЙ ЗАМОК НА НЕОПЛАЧЕННЫЕ МОДУЛИ */
+    .card.module-locked {
+      position: relative;
+      overflow: hidden;
+    }
+    .module-lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(8, 18, 26, 0.84);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: inherit;
+    }
+    .module-lock-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+    .module-lock-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .module-lock-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      max-width: 310px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .module-lock-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .wa-order-btn {
+      background: #10b981;
+      color: #042f2e;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wa-order-btn:hover { background: #34d399; }
+    .code-unlock-btn {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .code-unlock-btn:hover { background: rgba(56, 189, 248, 0.3); }
   </style>
 </head>
 <body>
@@ -132,9 +298,9 @@
       <div class="topbar-controls">
         <a href="index.html" target="_top" class="icon-btn" title="Zurück zur Hauptseite" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
 
-        <div id="connectionBadge" class="status-badge demo">
+        <div id="connectionBadge" class="status-badge online">
           <span class="dot"></span>
-          <span id="connectionText">TUYA LIVE</span>
+          <span id="connectionText">HA LOCAL</span>
         </div>
 
         <div class="lang-switch">
@@ -148,7 +314,7 @@
     </header>
 
     <!-- SCENARIOS -->
-    <section class="scenarios-bar" style="width:100%; max-width:1150px; margin:0 auto 18px;">
+    <section class="scenarios-bar">
       <span class="section-label" data-i18n="scenarios">Szenarien:</span>
       <div class="scenario-buttons">
         <button class="scenario-btn" data-scene="home">🏠 <span data-i18n="sceneHome">Zuhause</span></button>
@@ -157,10 +323,10 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (CLIMATE + BLINDS + SECURITY + LIGHTS) -->
+    <!-- MAIN DASHBOARD GRID (ПОЛНЫЙ СОСТАВ + ЗАМОК С ДОПЛАТОЙ ПО КОДУ НА ВИДЕО) -->
     <main class="dashboard-grid">
-      <!-- 1. CLIMATE & HEATING -->
-      <article class="card">
+      <!-- 1. CLIMATE & HEATING (ОТКРЫТО) -->
+      <article class="card" data-module="climate">
         <div class="card-header">
           <h2>🌡️ <span data-i18n="climateTitle">Klima & Heizung</span></h2>
           <span class="badge-pill" id="climateModeLabel">Komfort</span>
@@ -188,8 +354,8 @@
         </div>
       </article>
 
-      <!-- 2. BLINDS / SHUTTERS -->
-      <article class="card">
+      <!-- 2. BLINDS / SHUTTERS (ОТКРЫТО) -->
+      <article class="card" data-module="blinds">
         <div class="card-header">
           <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
           <span class="badge-pill"><span id="blindPercent">35</span>%</span>
@@ -211,8 +377,8 @@
         </div>
       </article>
 
-      <!-- 3. ACCESS & SECURITY -->
-      <article class="card">
+      <!-- 3. ACCESS & SECURITY (ОТКРЫТО В ВЕРСИИ ДОМ) -->
+      <article class="card" data-module="security">
         <div class="card-header">
           <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
           <span class="badge-pill secure" id="lockStatusBadge" data-i18n="locked">Verriegelt</span>
@@ -230,14 +396,17 @@
         </div>
       </article>
 
-      <!-- 4. LIGHTS & ENERGY -->
-      <article class="card">
+      <!-- 4. LIGHTS & ENERGY (ОТКРЫТО) -->
+      <article class="card" data-module="lights">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
-          <label class="switch" title="Все лампы Вкл/Выкл">
-            <input type="checkbox" id="lightToggle" checked />
-            <span class="switch-slider"></span>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="quickSyncHaBtn" class="mini-btn" title="Обновить список из Home Assistant" style="padding:4px 8px;font-size:0.75rem;">↻ HA</button>
+            <label class="switch" title="Все лампы Вкл/Выкл">
+              <input type="checkbox" id="lightToggle" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
         </div>
 
         <div class="energy-metrics">
@@ -258,10 +427,58 @@
 
         <div id="lampsListContainer" class="lamps-container"></div>
       </article>
+
+      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ПО УМОЛЧАНИЮ В ДОМЕ — АКТИВАЦИЯ ПО КОДУ) -->
+      <article class="card cctv-card" id="ha-cameras-section" data-module="cctv" data-addon-title="Модуль «Видеонаблюдение CCTV»">
+        <div class="card-header">
+          <h2>📹 Видеонаблюдение</h2>
+          <span id="cctvStreamBadge" class="camera-status-pill">СНИМОК</span>
+        </div>
+
+        <div class="cctv-toolbar">
+          <select id="cctvCameraSelect" class="cctv-select" title="Выбор камеры"></select>
+          <button type="button" id="camRefreshAllBtn" class="mini-btn">🔄 Кадр</button>
+          <button type="button" id="cctvLiveBtn" class="mini-btn">▶ Live</button>
+          <button type="button" id="cctvFullscreenBtn" class="mini-btn">⛶ Экран</button>
+        </div>
+
+        <div class="camera-viewport">
+          <div class="camera-placeholder" id="cctvPlaceholder">
+            Камеры не найдены. Нажмите <strong>+ Камеры</strong> или ⚙️, чтобы подключить камеру по протоколу HA, MJPEG, HLS, WebRTC или RTSP.
+          </div>
+          <img id="cctvMainImg" class="hidden" alt="Camera view" />
+          <video id="cctvMainVideo" class="hidden" autoplay muted playsinline controls></video>
+          <iframe id="cctvMainFrame" class="hidden" allow="autoplay; fullscreen"></iframe>
+          <span class="cctv-overlay-label" id="cctvOverlayLabel">—</span>
+        </div>
+
+        <div class="cctv-footer">
+          <span id="haCamerasStatus" style="font-size:0.78rem;color:#94a3b8;">Поиск камер в Home Assistant...</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.76rem;color:#cbd5e1;cursor:pointer;">
+              <input type="checkbox" id="camAutoRefreshToggle" checked />
+              Авто (5с)
+            </label>
+            <button type="button" id="cctvOpenCfgBtn" class="mini-btn">+ Камеры</button>
+          </div>
+        </div>
+      </article>
     </main>
 
+    <!-- EXTENDED HA ENTITIES -->
+    <section id="ha-extended-section" class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <h2>📡 Home Assistant: Датчики, Климат, Шторы и Замки</h2>
+        <button type="button" id="haExtRefreshBtn" class="mini-btn">🔄 Обновить</button>
+      </div>
+      <div id="haExtStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">
+        Ожидание токена Home Assistant...
+      </div>
+      <div id="haExtGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
+    </section>
+
     <!-- EVENT LOG -->
-    <section class="card log-card" style="width:100%; max-width:1150px; margin:18px auto 0;">
+    <section class="card log-card">
       <div class="card-header">
         <h2>📋 <span data-i18n="eventLog">Ereignisprotokoll</span></h2>
         <button id="clearLogBtn" class="text-btn" data-i18n="clear">Leeren</button>
@@ -274,7 +491,7 @@
   <div id="settingsModal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 data-i18n="settingsTitle">House & Climate — Einstellungen</h3>
+        <h3 data-i18n="settingsTitle">House & Climate — System- & Gateway-Einstellungen</h3>
         <button class="close-modal" data-close="settingsModal">✕</button>
       </div>
 
@@ -284,27 +501,46 @@
       </div>
 
       <div class="form-group">
-        <label data-i18n="opMode">Betriebsmodus</label>
+        <label data-i18n="opMode">Основной активный режим</label>
         <select id="cfgMode">
-          <option value="demo">Demo / Simulation (Showcase)</option>
-          <option value="local">Local Gateway (Home Assistant REST API)</option>
+          <option value="local" selected>Local Gateway (Home Assistant REST API)</option>
+          <option value="tuya">Tuya / Smart Life Cloud Bridge</option>
+          <option value="shelly">Shelly Local Wi-Fi (Без облака и подписок)</option>
           <option value="cloud">Cloud Bridge (Secure WSS / Remote Server)</option>
-          <option value="tuya" selected>Tuya / Smart Life Cloud Bridge</option>
+          <option value="demo">Demo / Simulation (Showcase)</option>
         </select>
       </div>
 
-      <div id="gatewayFields" class="gateway-fields hidden">
+      <!-- 1. HOME ASSISTANT / GATEWAY -->
+      <div id="gatewayFields" class="gateway-fields">
+        <div class="settings-divider">🏠 Home Assistant Gateway</div>
         <div class="form-group">
           <label>Gateway / Bridge URL (HTTPS)</label>
-          <input type="text" id="cfgUrl" placeholder="https://xxxxx.lhr.life" />
+          <input type="text" id="cfgUrl" placeholder="https://ha.chebur.shop" />
         </div>
         <div class="form-group">
           <label>API Token / Auth Key</label>
           <input type="password" id="cfgToken" placeholder="Bearer token..." />
         </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 8px;">
+          <span style="font-size:0.8rem; color:#94a3b8;">Автопоиск ламп и реле из Home Assistant:</span>
+          <button type="button" id="scanHaDevicesBtn" class="mini-btn">🔄 Загрузить из Home Assistant</button>
+        </div>
+        <div id="discoveredHaBox" class="discovered-box hidden"></div>
+
+        <div class="settings-divider">💡 Освещение и реле Home Assistant (Entity ID)</div>
+        <div id="cfgHaLampsList"></div>
+        <button type="button" id="addHaLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить сущность HA</button>
+
+        <div class="settings-divider">📹 Камеры видеонаблюдения и протоколы</div>
+        <div id="cfgCamerasList"></div>
+        <button type="button" id="addCameraCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить камеру</button>
       </div>
 
+      <!-- 2. TUYA / SMART LIFE -->
       <div id="tuyaFields" class="gateway-fields">
+        <div class="settings-divider">☁️ Tuya / Smart Life Bridge</div>
         <div class="form-group">
           <label>Tuya Bridge URL (VPS Server)</label>
           <input type="text" id="cfgTuyaUrl" value="https://tuya.chebur.shop" />
@@ -316,13 +552,13 @@
         </div>
         <div id="discoveredDevicesBox" class="discovered-box hidden"></div>
 
-        <div class="settings-divider">💡 Освещение и розетки (Device ID)</div>
+        <div class="settings-divider">💡 Освещение Tuya (Лампы по комнатам)</div>
         <div id="cfgLampsList"></div>
         <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить лампу</button>
 
-        <div class="settings-divider">🎛️ Климат, Жалюзи и Замок (Device ID)</div>
+        <div class="settings-divider">🎛️ Климат, Жалюзи и Замок Tuya (Device ID)</div>
         <div class="form-group">
-          <label>🌡️ Термоголовка / Климат (Device ID)</label>
+          <label>🌡️ Кондиционер / Климат (Device ID)</label>
           <input type="text" id="cfgTuyaClimateId" placeholder="Оставьте пустым, если пока не подключен" />
         </div>
         <div class="form-group">
@@ -332,6 +568,18 @@
         <div class="form-group">
           <label>🛡️ Умный замок (Device ID)</label>
           <input type="text" id="cfgTuyaLockId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+      </div>
+
+      <!-- 3. SHELLY LOCAL WI-FI -->
+      <div id="shellyFields" class="gateway-fields">
+        <div class="settings-divider">⚡ Shelly Local Wi-Fi</div>
+        <div id="cfgShellyLampsList"></div>
+        <button type="button" id="addShellyLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить Shelly</button>
+
+        <div class="form-group" style="margin-top:10px;">
+          <label>🌡️ IP реле котла / обогревателя (например 192.168.178.50)</label>
+          <input type="text" id="cfgShellyClimateIp" placeholder="Оставьте пустым, если пока не подключен" />
         </div>
       </div>
 
@@ -368,31 +616,230 @@
     </div>
   </div>
 
+  <!-- MODAL: КОД АКТИВАЦИИ ДОП. МОДУЛЯ -->
+  <div id="addonCodeModal" class="modal hidden">
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h3 id="addonModalTitle">🔓 Активация модуля</h3>
+        <button class="close-modal" id="closeAddonModalBtn">✕</button>
+      </div>
+      <p class="hint-text">Введите код активации, полученный после оплаты:</p>
+      <input type="text" id="addonCodeInput" maxlength="10" placeholder="Код (например 8888)" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
+      <p id="addonCodeError" class="error-text hidden">Неверный код активации!</p>
+      <div class="modal-actions">
+        <button id="confirmAddonCodeBtn" class="primary-btn">Активировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FULLSCREEN CAMERA -->
+  <div id="cameraFullscreenModal" class="modal hidden">
+    <div class="modal-content" style="max-width:960px;width:95%;">
+      <div class="modal-header">
+        <h3 id="camModalTitle">📹 Камера</h3>
+        <button class="close-modal" id="closeCamModalBtn">✕</button>
+      </div>
+      <div class="camera-viewport" style="max-height:75vh;">
+        <img id="camModalImg" class="hidden" alt="Camera stream" />
+        <video id="camModalVideo" class="hidden" autoplay muted playsinline controls></video>
+        <iframe id="camModalFrame" class="hidden" allow="autoplay; fullscreen"></iframe>
+      </div>
+    </div>
+  </div>
+
   <script src="js/i18n.js"></script>
   <script src="js/config.js"></script>
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
+  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ПО КОДУ ДЛЯ HOUSE -->
   <script>
     (function () {
+      const STORAGE_KEY = "kt_unlocked_modules_house";
+      const DEFAULT_LOCKED = ["cctv"];
+      const UNLOCK_CODES = {
+        cctv: ["8888", "7777"]
+      };
+      const MASTER_CODE = "7777";
+      const WHATSAPP_PHONE = "4917661566343";
+
+      let activeTargetModule = null;
+      const modal = document.getElementById("addonCodeModal");
+      const modalTitle = document.getElementById("addonModalTitle");
+      const codeInput = document.getElementById("addonCodeInput");
+      const codeError = document.getElementById("addonCodeError");
+      const confirmBtn = document.getElementById("confirmAddonCodeBtn");
+      const closeBtn = document.getElementById("closeAddonModalBtn");
+
+      function getUnlockedList() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveUnlockedModule(mod) {
+        const list = getUnlockedList();
+        if (mod === "ALL") {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LOCKED));
+          return;
+        }
+        if (!list.includes(mod)) {
+          list.push(mod);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+      }
+
+      function applyModuleLocks() {
+        const unlocked = getUnlockedList();
+        DEFAULT_LOCKED.forEach(mod => {
+          const card = document.querySelector(`[data-module="${mod}"]`);
+          if (!card) return;
+          const existingOverlay = card.querySelector(".module-lock-overlay");
+
+          if (unlocked.includes(mod)) {
+            card.classList.remove("module-locked");
+            if (existingOverlay) existingOverlay.remove();
+            return;
+          }
+
+          card.classList.add("module-locked");
+          if (existingOverlay) return;
+
+          const title = card.dataset.addonTitle || "Дополнительный модуль";
+          const waText = encodeURIComponent(`Здравствуйте! Хочу подключить и оплатить «${title}» в панели KlimaTor (House & Climate).`);
+          const overlay = document.createElement("div");
+          overlay.className = "module-lock-overlay";
+          overlay.innerHTML = `
+            <div class="module-lock-icon">🔒</div>
+            <div class="module-lock-title">${title}</div>
+            <div class="module-lock-desc">Опция доступна за дополнительную плату. Закажите подключение или введите код активации.</div>
+            <div class="module-lock-actions">
+              <a href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}" target="_blank" rel="noopener" class="wa-order-btn">💬 Заказать в WhatsApp</a>
+              <button type="button" class="code-unlock-btn">🔑 Ввести код</button>
+            </div>
+          `;
+          overlay.querySelector(".code-unlock-btn").addEventListener("click", () => {
+            activeTargetModule = mod;
+            if (modalTitle) modalTitle.textContent = `🔓 ${title}`;
+            if (codeError) codeError.classList.add("hidden");
+            if (codeInput) codeInput.value = "";
+            if (modal) modal.classList.remove("hidden");
+            setTimeout(() => codeInput && codeInput.focus(), 50);
+          });
+          card.appendChild(overlay);
+        });
+      }
+
+      if (closeBtn) closeBtn.addEventListener("click", () => modal && modal.classList.add("hidden"));
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener("click", () => {
+          if (!activeTargetModule) return;
+          const entered = String(codeInput ? codeInput.value : "").trim();
+          const validCodes = UNLOCK_CODES[activeTargetModule] || [MASTER_CODE];
+
+          if (entered === MASTER_CODE) {
+            saveUnlockedModule("ALL");
+            if (modal) modal.classList.add("hidden");
+            applyModuleLocks();
+          } else if (validCodes.includes(entered)) {
+            saveUnlockedModule(activeTargetModule);
+            if (modal) modal.classList.add("hidden");
+            applyModuleLocks();
+          } else {
+            if (codeError) codeError.classList.remove("hidden");
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", applyModuleLocks);
+    })();
+  </script>
+
+  <!-- РАСШИРЕННЫЙ ДРАЙВЕР: HOME ASSISTANT + ЯРЛЫКИ + КАМЕРЫ + TUYA + SHELLY + PIN ЗАМКА -->
+  <script>
+    (function () {
+      const YA_DOMA_LABEL_ID = "ya_doma";
+
       const DEFAULTS = {
-        mode: "tuya",
+        mode: "local",
         url: "https://tuya.chebur.shop",
+        haUrl: "https://ha.chebur.shop",
         pinCode: "1234",
         lamps: [
           { name: "Лампа Horoz (Основная)", id: "bfa0a8754f92ba2f4avikk", on: true, brightness: 85 }
         ],
+        haLamps: [
+          { name: "Спальня Horoscope", entity_id: "light.spalnia_horoscope", on: false, brightness: 85 }
+        ],
+        shellyLamps: [
+          { name: "Свет гостиная (Shelly)", ip: "192.168.178.41", gen: 2, on: true, brightness: 85 }
+        ],
+        cameras: [],
         climateId: "",
         blindsId: "",
-        lockId: ""
+        lockId: "",
+        shellyClimateIp: ""
       };
+
+      const EXT_PREFIXES = ["sensor.", "binary_sensor.", "climate.", "cover.", "lock."];
 
       const cfgMode = document.getElementById("cfgMode");
       const gatewayFields = document.getElementById("gatewayFields");
       const tuyaFields = document.getElementById("tuyaFields");
+      const shellyFields = document.getElementById("shellyFields");
+      const cfgUrl = document.getElementById("cfgUrl");
+      const cfgToken = document.getElementById("cfgToken");
       const cfgTuyaUrl = document.getElementById("cfgTuyaUrl");
+
+      const cfgHaLampsList = document.getElementById("cfgHaLampsList");
+      const addHaLampCfgBtn = document.getElementById("addHaLampCfgBtn");
+      const cfgCamerasList = document.getElementById("cfgCamerasList");
+      const addCameraCfgBtn = document.getElementById("addCameraCfgBtn");
+      const scanHaDevicesBtn = document.getElementById("scanHaDevicesBtn");
+      const discoveredHaBox = document.getElementById("discoveredHaBox");
+      const quickSyncHaBtn = document.getElementById("quickSyncHaBtn");
+
+      const haCamerasSection = document.getElementById("ha-cameras-section");
+      const haCamerasStatus = document.getElementById("haCamerasStatus");
+      const cctvCameraSelect = document.getElementById("cctvCameraSelect");
+      const cctvStreamBadge = document.getElementById("cctvStreamBadge");
+      const cctvLiveBtn = document.getElementById("cctvLiveBtn");
+      const cctvFullscreenBtn = document.getElementById("cctvFullscreenBtn");
+      const cctvOpenCfgBtn = document.getElementById("cctvOpenCfgBtn");
+      const cctvPlaceholder = document.getElementById("cctvPlaceholder");
+      const cctvMainImg = document.getElementById("cctvMainImg");
+      const cctvMainVideo = document.getElementById("cctvMainVideo");
+      const cctvMainFrame = document.getElementById("cctvMainFrame");
+      const cctvOverlayLabel = document.getElementById("cctvOverlayLabel");
+
+      const camRefreshAllBtn = document.getElementById("camRefreshAllBtn");
+      const camAutoRefreshToggle = document.getElementById("camAutoRefreshToggle");
+      const cameraFullscreenModal = document.getElementById("cameraFullscreenModal");
+      const camModalTitle = document.getElementById("camModalTitle");
+      const camModalImg = document.getElementById("camModalImg");
+      const camModalVideo = document.getElementById("camModalVideo");
+      const camModalFrame = document.getElementById("camModalFrame");
+      const closeCamModalBtn = document.getElementById("closeCamModalBtn");
+
+      const haExtSection = document.getElementById("ha-extended-section");
+      const haExtStatus = document.getElementById("haExtStatus");
+      const haExtGrid = document.getElementById("haExtGrid");
+      const haExtRefreshBtn = document.getElementById("haExtRefreshBtn");
+
       const cfgLampsList = document.getElementById("cfgLampsList");
       const addLampCfgBtn = document.getElementById("addLampCfgBtn");
+      const cfgShellyLampsList = document.getElementById("cfgShellyLampsList");
+      const addShellyLampCfgBtn = document.getElementById("addShellyLampCfgBtn");
+      const cfgShellyClimateIp = document.getElementById("cfgShellyClimateIp");
       const cfgTuyaClimateId = document.getElementById("cfgTuyaClimateId");
       const cfgTuyaBlindsId = document.getElementById("cfgTuyaBlindsId");
       const cfgTuyaLockId = document.getElementById("cfgTuyaLockId");
@@ -401,9 +848,12 @@
       const discoveredBox = document.getElementById("discoveredDevicesBox");
       const saveBtn = document.getElementById("saveSettingsBtn");
 
-      // Прямое управление окнами (шестерёнка, PIN и крестики)
-      const openSettingsBtn = document.getElementById("openSettingsBtn");
-      const settingsModal = document.getElementById("settingsModal");
+      const lampsListContainer = document.getElementById("lampsListContainer");
+      const masterLightToggle = document.getElementById("lightToggle");
+      const connBadge = document.getElementById("connectionBadge");
+      const connText = document.getElementById("connectionText");
+      const logList = document.getElementById("eventLogList");
+
       const pinModal = document.getElementById("pinModal");
       const pinInput = document.getElementById("pinInput");
       const pinError = document.getElementById("pinError");
@@ -413,54 +863,35 @@
       const lockIcon = document.getElementById("lockIcon");
       const lockDesc = document.getElementById("lockDesc");
 
-      if (openSettingsBtn && settingsModal) {
-        openSettingsBtn.addEventListener("click", () => {
-          settingsModal.classList.remove("hidden");
-        });
-        settingsModal.querySelectorAll(".close-modal").forEach(btn => {
-          btn.addEventListener("click", () => settingsModal.classList.add("hidden"));
-        });
-        settingsModal.addEventListener("click", (e) => {
-          if (e.target === settingsModal) settingsModal.classList.add("hidden");
-        });
-      }
-
-      if (pinModal) {
-        pinModal.querySelectorAll(".close-modal").forEach(btn => {
-          btn.addEventListener("click", () => closePinModal());
-        });
-        pinModal.addEventListener("click", (e) => {
-          if (e.target === pinModal) closePinModal();
-        });
-      }
-
-      const lampsListContainer = document.getElementById("lampsListContainer");
-      const masterLightToggle = document.getElementById("lightToggle");
-      const connBadge = document.getElementById("connectionBadge");
-      const connText = document.getElementById("connectionText");
-      const logList = document.getElementById("eventLogList");
-      const clearLogBtn = document.getElementById("clearLogBtn");
-
-      if (clearLogBtn && logList) {
-        clearLogBtn.addEventListener("click", () => { logList.innerHTML = ""; });
-      }
-
       let isDoorUnlocked = false;
+      let lastHAStatesCache = [];
+      let liveCameraSet = new Set();
+      let cameraTimer = null;
+      let mainHlsInstance = null;
+      let modalHlsInstance = null;
 
       let state = {
         mode: DEFAULTS.mode,
         url: DEFAULTS.url,
+        haUrl: DEFAULTS.haUrl,
+        haToken: "",
         pinCode: DEFAULTS.pinCode,
         lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
+        haLamps: JSON.parse(JSON.stringify(DEFAULTS.haLamps)),
+        shellyLamps: JSON.parse(JSON.stringify(DEFAULTS.shellyLamps)),
+        cameras: [],
+        selectedCamIndex: 0,
         climateId: "",
         blindsId: "",
-        lockId: ""
+        lockId: "",
+        shellyClimateIp: ""
       };
 
       function addLog(msg) {
         if (!logList) return;
         const li = document.createElement("li");
-        li.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        const time = new Date().toLocaleTimeString();
+        li.textContent = `[${time}] ${msg}`;
         logList.prepend(li);
       }
 
@@ -544,39 +975,643 @@
       function loadState() {
         const savedMode = localStorage.getItem("kt_custom_mode");
         const savedUrl = localStorage.getItem("kt_tuya_url");
+        const savedHaUrl = localStorage.getItem("kt_ha_url");
+        const savedHaToken = localStorage.getItem("kt_ha_token");
         const savedLamps = localStorage.getItem("kt_tuya_lamps");
-        state.mode = savedMode || DEFAULTS.mode;
+        const savedHaLamps = localStorage.getItem("kt_ha_lamps");
+        const savedShellyLamps = localStorage.getItem("kt_shelly_lamps");
+        const savedCameras = localStorage.getItem("kt_ha_cameras");
+        const legacyDev = localStorage.getItem("kt_tuya_dev");
+        let mainCfg = {};
+        try {
+          mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+        } catch (e) {
+          mainCfg = {};
+        }
+
+        state.mode = savedMode || mainCfg.mode || DEFAULTS.mode;
         state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
+        state.haUrl = (savedHaUrl && savedHaUrl.startsWith("http")) ? savedHaUrl : (mainCfg.url || DEFAULTS.haUrl);
+        state.haToken = savedHaToken || mainCfg.token || "";
         state.pinCode = getCurrentPin();
+
         if (savedLamps) {
           try {
             const parsed = JSON.parse(savedLamps);
             if (Array.isArray(parsed) && parsed.length > 0) state.lamps = parsed;
           } catch (e) {}
+        } else if (legacyDev) {
+          state.lamps = [{ name: "Лампа Horoz", id: legacyDev, on: true, brightness: 85 }];
         }
+
+        if (savedHaLamps) {
+          try {
+            const parsedHa = JSON.parse(savedHaLamps);
+            if (Array.isArray(parsedHa) && parsedHa.length > 0) state.haLamps = parsedHa;
+          } catch (e) {}
+        }
+
+        if (savedShellyLamps) {
+          try {
+            const parsedS = JSON.parse(savedShellyLamps);
+            if (Array.isArray(parsedS) && parsedS.length > 0) state.shellyLamps = parsedS;
+          } catch (e) {}
+        }
+
+        if (savedCameras) {
+          try {
+            const parsedC = JSON.parse(savedCameras);
+            if (Array.isArray(parsedC)) {
+              state.cameras = parsedC.map(c => ({
+                name: c.name || "Камера",
+                protocol: c.protocol || ((c.source || "").startsWith("camera.") ? "ha" : "mjpeg"),
+                source: c.source || ""
+              }));
+            }
+          } catch (e) {}
+        }
+
+        state.selectedCamIndex = parseInt(localStorage.getItem("kt_selected_cam") || "0", 10) || 0;
         state.climateId = localStorage.getItem("kt_tuya_climate") || "";
         state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
         state.lockId = localStorage.getItem("kt_tuya_lock") || "";
+        state.shellyClimateIp = localStorage.getItem("kt_shelly_climate") || "";
       }
 
       function saveState() {
         localStorage.setItem("kt_custom_mode", state.mode);
         localStorage.setItem("kt_tuya_url", state.url);
+        localStorage.setItem("kt_ha_url", state.haUrl);
+        localStorage.setItem("kt_ha_token", state.haToken);
         localStorage.setItem("kt_lock_pin", state.pinCode);
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
+        localStorage.setItem("kt_ha_lamps", JSON.stringify(state.haLamps));
+        localStorage.setItem("kt_shelly_lamps", JSON.stringify(state.shellyLamps));
+        localStorage.setItem("kt_ha_cameras", JSON.stringify(state.cameras));
+        localStorage.setItem("kt_selected_cam", String(state.selectedCamIndex));
         localStorage.setItem("kt_tuya_climate", state.climateId);
         localStorage.setItem("kt_tuya_blinds", state.blindsId);
         localStorage.setItem("kt_tuya_lock", state.lockId);
+        localStorage.setItem("kt_shelly_climate", state.shellyClimateIp);
+
+        let mainCfg = {};
+        try {
+          mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
+        } catch (e) {
+          mainCfg = {};
+        }
+        mainCfg.mode = state.mode;
+        mainCfg.url = state.haUrl;
+        mainCfg.token = state.haToken;
+        mainCfg.pinCode = state.pinCode;
+        localStorage.setItem("klimator_cfg", JSON.stringify(mainCfg));
       }
 
       function syncModeVisibility() {
-        const mode = cfgMode.value;
-        gatewayFields.classList.toggle("hidden", mode !== "local" && mode !== "cloud");
-        tuyaFields.classList.toggle("hidden", mode !== "tuya");
+        const isDemo = cfgMode.value === "demo";
+        [gatewayFields, tuyaFields, shellyFields].forEach(el => {
+          if (!el) return;
+          if (isDemo) el.classList.add("hidden");
+          else el.classList.remove("hidden");
+        });
+        if (haExtSection) {
+          if (isDemo) haExtSection.classList.add("hidden");
+          else haExtSection.classList.remove("hidden");
+        }
+        if (haCamerasSection) {
+          if (isDemo && state.cameras.length === 0) haCamerasSection.classList.add("hidden");
+          else haCamerasSection.classList.remove("hidden");
+        }
+      }
+
+      async function fetchHAStates(urlOverride, tokenOverride) {
+        const baseUrl = (urlOverride || state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (tokenOverride || state.haToken || "").trim();
+        if (!token) throw new Error("Не указан API Token Home Assistant");
+
+        const res = await fetch(`${baseUrl}/api/states`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      }
+
+      /* ===================== ВИДЕОНАБЛЮДЕНИЕ ===================== */
+      function buildCameraMediaSpec(camObj, isLive) {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const source = (camObj.source || "").trim();
+        const proto = (camObj.protocol || (source.startsWith("camera.") ? "ha" : "mjpeg")).toLowerCase();
+        if (!source) return { type: "none", url: "" };
+
+        if (proto === "hls") return { type: "hls", url: source };
+        if (proto === "webrtc") return { type: "iframe", url: source };
+        if (proto === "rtsp") {
+          const proxyBase = (state.url || DEFAULTS.url).trim().replace(/\/+$/, "");
+          return {
+            type: "img",
+            url: `${proxyBase}/api/rtsp/stream?url=${encodeURIComponent(source)}&_t=${Date.now()}`
+          };
+        }
+        if (proto === "mjpeg" || source.startsWith("http://") || source.startsWith("https://")) {
+          const sep = source.includes("?") ? "&" : "?";
+          return { type: "img", url: isLive ? source : `${source}${sep}_t=${Date.now()}` };
+        }
+
+        const haState = lastHAStatesCache.find(s => s.entity_id === source);
+        const pic = haState?.attributes?.entity_picture;
+        if (!pic) return { type: "none", url: "" };
+
+        const resolvedPath = isLive
+          ? pic.replace("/api/camera_proxy/", "/api/camera_proxy_stream/")
+          : pic;
+        const sep = resolvedPath.includes("?") ? "&" : "?";
+        return { type: "img", url: `${baseUrl}${resolvedPath}${sep}_t=${Date.now()}` };
+      }
+
+      function getAllCamerasList() {
+        const result = [];
+        const seen = new Set();
+
+        state.cameras.forEach(c => {
+          if (!c.source) return;
+          seen.add(c.source);
+          result.push({
+            name: c.name || c.source,
+            protocol: c.protocol || (c.source.startsWith("camera.") ? "ha" : "mjpeg"),
+            source: c.source,
+            custom: true
+          });
+        });
+
+        lastHAStatesCache
+          .filter(s => s.entity_id.startsWith("camera."))
+          .forEach(s => {
+            if (seen.has(s.entity_id)) return;
+            seen.add(s.entity_id);
+            result.push({
+              name: s.attributes?.friendly_name || s.entity_id,
+              protocol: "ha",
+              source: s.entity_id,
+              custom: false
+            });
+          });
+
+        return result;
+      }
+
+      function hideCctvMainMedia() {
+        if (mainHlsInstance) {
+          mainHlsInstance.destroy();
+          mainHlsInstance = null;
+        }
+        [cctvMainImg, cctvMainVideo, cctvMainFrame, cctvPlaceholder].forEach(el => {
+          if (el) el.classList.add("hidden");
+        });
+      }
+
+      function renderCamerasGrid() {
+        const cams = getAllCamerasList();
+
+        if (cctvCameraSelect) {
+          cctvCameraSelect.innerHTML = cams.length === 0
+            ? `<option value="">— Камеры не подключены —</option>`
+            : cams.map((c, idx) => `<option value="${idx}">📹 ${c.name} [${c.protocol.toUpperCase()}]</option>`).join("");
+
+          if (cams.length > 0) {
+            if (state.selectedCamIndex >= cams.length) state.selectedCamIndex = 0;
+            cctvCameraSelect.value = String(state.selectedCamIndex);
+          }
+        }
+
+        if (cams.length === 0) {
+          if (haCamerasStatus) {
+            haCamerasStatus.textContent = "Камеры не найдены. Добавьте в настройках или в Home Assistant.";
+          }
+          hideCctvMainMedia();
+          if (cctvPlaceholder) cctvPlaceholder.classList.remove("hidden");
+          if (cctvOverlayLabel) cctvOverlayLabel.textContent = "—";
+          if (cctvStreamBadge) {
+            cctvStreamBadge.textContent = "OFFLINE";
+            cctvStreamBadge.classList.remove("live");
+          }
+          return;
+        }
+
+        const cam = cams[state.selectedCamIndex] || cams[0];
+        const isLive = liveCameraSet.has(cam.source);
+        const spec = buildCameraMediaSpec(cam, isLive);
+
+        if (haCamerasStatus) {
+          haCamerasStatus.textContent = `Камер: ${cams.length} • Протокол: ${cam.protocol.toUpperCase()}`;
+        }
+        if (cctvOverlayLabel) {
+          cctvOverlayLabel.textContent = `${cam.name} • ${cam.protocol.toUpperCase()}`;
+        }
+        if (cctvStreamBadge) {
+          const activeLive = isLive || spec.type === "hls" || spec.type === "iframe";
+          cctvStreamBadge.textContent = activeLive ? "● LIVE" : "СНИМОК";
+          cctvStreamBadge.classList.toggle("live", activeLive);
+        }
+        if (cctvLiveBtn) {
+          cctvLiveBtn.textContent = isLive ? "⏸ Стоп Live" : "▶ Live";
+          cctvLiveBtn.classList.toggle("active", isLive);
+        }
+
+        hideCctvMainMedia();
+
+        if (spec.type === "none" || !spec.url) {
+          if (cctvPlaceholder) {
+            cctvPlaceholder.textContent = `Ожидание потока от камеры ${cam.name} (${cam.source})...`;
+            cctvPlaceholder.classList.remove("hidden");
+          }
+          return;
+        }
+
+        if (spec.type === "hls" && cctvMainVideo) {
+          cctvMainVideo.classList.remove("hidden");
+          if (window.Hls && window.Hls.isSupported()) {
+            mainHlsInstance = new window.Hls();
+            mainHlsInstance.loadSource(spec.url);
+            mainHlsInstance.attachMedia(cctvMainVideo);
+          } else {
+            cctvMainVideo.src = spec.url;
+          }
+        } else if (spec.type === "iframe" && cctvMainFrame) {
+          cctvMainFrame.classList.remove("hidden");
+          cctvMainFrame.src = spec.url;
+        } else if (cctvMainImg) {
+          cctvMainImg.classList.remove("hidden");
+          cctvMainImg.onerror = () => {
+            cctvMainImg.classList.add("hidden");
+            if (cctvPlaceholder) {
+              cctvPlaceholder.textContent = `Нет сигнала от камеры (${cam.source})`;
+              cctvPlaceholder.classList.remove("hidden");
+            }
+          };
+          cctvMainImg.src = spec.url;
+        }
+      }
+
+      if (cctvCameraSelect) {
+        cctvCameraSelect.addEventListener("change", () => {
+          state.selectedCamIndex = parseInt(cctvCameraSelect.value, 10) || 0;
+          saveState();
+          renderCamerasGrid();
+        });
+      }
+
+      if (cctvLiveBtn) {
+        cctvLiveBtn.addEventListener("click", () => {
+          const cams = getAllCamerasList();
+          const cam = cams[state.selectedCamIndex];
+          if (!cam) return;
+          if (liveCameraSet.has(cam.source)) liveCameraSet.delete(cam.source);
+          else liveCameraSet.add(cam.source);
+          renderCamerasGrid();
+        });
+      }
+
+      if (cctvOpenCfgBtn) {
+        cctvOpenCfgBtn.addEventListener("click", () => {
+          const settingsModal = document.getElementById("settingsModal");
+          if (settingsModal) settingsModal.classList.remove("hidden");
+        });
+      }
+
+      if (cctvFullscreenBtn) {
+        cctvFullscreenBtn.addEventListener("click", () => {
+          const cams = getAllCamerasList();
+          const cam = cams[state.selectedCamIndex];
+          if (!cam || !cameraFullscreenModal) return;
+          const spec = buildCameraMediaSpec(cam, true);
+          if (!spec.url) {
+            addLog(`⚠️ Нет доступного потока для камеры ${cam.name}`);
+            return;
+          }
+          if (modalHlsInstance) {
+            modalHlsInstance.destroy();
+            modalHlsInstance = null;
+          }
+          [camModalImg, camModalVideo, camModalFrame].forEach(el => el && el.classList.add("hidden"));
+          if (camModalTitle) camModalTitle.textContent = `📹 ${cam.name} [${cam.protocol.toUpperCase()}]`;
+
+          if (spec.type === "hls" && camModalVideo) {
+            camModalVideo.classList.remove("hidden");
+            if (window.Hls && window.Hls.isSupported()) {
+              modalHlsInstance = new window.Hls();
+              modalHlsInstance.loadSource(spec.url);
+              modalHlsInstance.attachMedia(camModalVideo);
+            } else {
+              camModalVideo.src = spec.url;
+            }
+          } else if (spec.type === "iframe" && camModalFrame) {
+            camModalFrame.classList.remove("hidden");
+            camModalFrame.src = spec.url;
+          } else if (camModalImg) {
+            camModalImg.classList.remove("hidden");
+            camModalImg.src = spec.url;
+          }
+          cameraFullscreenModal.classList.remove("hidden");
+        });
+      }
+
+      if (closeCamModalBtn) {
+        closeCamModalBtn.addEventListener("click", () => {
+          if (modalHlsInstance) {
+            modalHlsInstance.destroy();
+            modalHlsInstance = null;
+          }
+          if (cameraFullscreenModal) cameraFullscreenModal.classList.add("hidden");
+          if (camModalImg) camModalImg.src = "";
+          if (camModalVideo) camModalVideo.src = "";
+          if (camModalFrame) camModalFrame.src = "";
+        });
+      }
+
+      if (camRefreshAllBtn) {
+        camRefreshAllBtn.addEventListener("click", () => {
+          syncHomeAssistantDevices(false, true).then(() => renderCamerasGrid());
+        });
+      }
+
+      function restartCameraTimer() {
+        if (cameraTimer) clearInterval(cameraTimer);
+        cameraTimer = setInterval(() => {
+          if (!camAutoRefreshToggle || !camAutoRefreshToggle.checked) return;
+          if (state.mode === "demo") return;
+          const cams = getAllCamerasList();
+          const cam = cams[state.selectedCamIndex];
+          if (!cam || liveCameraSet.has(cam.source)) return;
+          const spec = buildCameraMediaSpec(cam, false);
+          if (spec.type === "img" && spec.url && cctvMainImg && !cctvMainImg.classList.contains("hidden")) {
+            cctvMainImg.src = spec.url;
+          }
+        }, 5000);
+      }
+
+      /* ===================== РАСШИРЕННЫЕ СУЩНОСТИ HA ===================== */
+      function renderExtendedEntityCard(item) {
+        const id = item.entity_id;
+        const domain = id.split(".")[0];
+        const name = item.attributes?.friendly_name || id;
+        const unit = item.attributes?.unit_of_measurement ? ` ${item.attributes.unit_of_measurement}` : "";
+        const stateText = `${item.state}${unit}`;
+
+        let controlsHtml = `<div style="font-size:0.95rem;font-weight:700;color:#38bdf8;margin-top:6px;">${stateText}</div>`;
+
+        if (domain === "climate") {
+          const target = item.attributes?.temperature ?? 21;
+          controlsHtml = `
+            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">Состояние: <strong>${item.state}</strong> • Цель: <strong>${target}</strong>°C</div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+              <input type="number" step="0.5" min="5" max="35" value="${target}"
+                onchange="window.haExtSetTemp('${id}', this.value)"
+                style="width:82px;padding:5px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+              <button type="button" class="mini-btn" onclick="window.haExtSetTemp('${id}', ${parseFloat(target) + 0.5})">+0.5°</button>
+              <button type="button" class="mini-btn" onclick="window.haExtSetTemp('${id}', ${parseFloat(target) - 0.5})">-0.5°</button>
+            </div>
+          `;
+        } else if (domain === "cover") {
+          const pos = typeof item.attributes?.current_position === "number" ? item.attributes.current_position : 50;
+          controlsHtml = `
+            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">Статус: <strong>${item.state}</strong> (${pos}%)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="mini-btn" onclick="window.haExtCoverAction('${id}', 'open_cover')">Открыть</button>
+              <button type="button" class="mini-btn" onclick="window.haExtCoverAction('${id}', 'close_cover')">Закрыть</button>
+            </div>
+            <input type="range" min="0" max="100" step="5" value="${pos}" class="slider" style="margin-top:8px;"
+              onchange="window.haExtCoverPos('${id}', this.value)" />
+          `;
+        } else if (domain === "lock") {
+          const isLocked = item.state === "locked";
+          controlsHtml = `
+            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">Статус: <strong>${isLocked ? "🔒 Закрыт" : "🔓 Открыт"}</strong></div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <button type="button" class="mini-btn" onclick="window.haExtLockAction('${id}', true)">Закрыть</button>
+              <button type="button" class="mini-btn danger" onclick="window.haExtLockAction('${id}', false)">Открыть</button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="lamp-item">
+            <div class="lamp-title">${name}</div>
+            <div class="lamp-sub">${id}</div>
+            ${controlsHtml}
+          </div>
+        `;
+      }
+
+      async function syncHomeAssistantDevices(autoAddNew = true, silent = false) {
+        if (state.mode === "demo") {
+          renderCamerasGrid();
+          return;
+        }
+        try {
+          const allStates = await fetchHAStates();
+          lastHAStatesCache = allStates;
+
+          const lights = allStates.filter(s =>
+            s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
+          );
+          if (lights.length > 0 && autoAddNew) {
+            lights.forEach(item => {
+              const existing = state.haLamps.find(l => l.entity_id === item.entity_id);
+              const isOn = item.state === "on";
+              const bri = item.attributes?.brightness
+                ? Math.max(10, Math.round((item.attributes.brightness / 255) * 100))
+                : (existing ? existing.brightness : 85);
+
+              if (existing) {
+                existing.on = isOn;
+                existing.brightness = bri;
+                if (item.attributes?.friendly_name) existing.name = item.attributes.friendly_name;
+              } else {
+                state.haLamps.push({
+                  name: item.attributes?.friendly_name || item.entity_id,
+                  entity_id: item.entity_id,
+                  on: isOn,
+                  brightness: bri
+                });
+              }
+            });
+            saveState();
+            renderSettingsHaLamps();
+            renderDashboardLamps();
+          }
+
+          renderCamerasGrid();
+
+          const extEntities = allStates.filter(s =>
+            EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))
+          );
+          if (haExtStatus && haExtGrid) {
+            haExtStatus.textContent = `Найдено сущностей (sensor / binary_sensor / climate / cover / lock): ${extEntities.length}`;
+            haExtGrid.innerHTML = extEntities.map(renderExtendedEntityCard).join("");
+          }
+
+          if (!silent) {
+            const camCount = getAllCamerasList().length;
+            addLog(`✅ Home Assistant: свет/реле — ${lights.length}, камеры — ${camCount}, датчики/прочее — ${extEntities.length}`);
+          }
+        } catch (err) {
+          if (haExtStatus) haExtStatus.textContent = `⚠️ Home Assistant: ${err.message}`;
+          if (haCamerasStatus) haCamerasStatus.textContent = `⚠️ Камеры HA: ${err.message}`;
+          if (!silent) addLog(`⚠️ Home Assistant sync: ${err.message}`);
+        }
+      }
+
+      async function callHAExtendedService(domain, service, payload) {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        if (!token) {
+          addLog("⚠️ Укажите API Token Home Assistant");
+          return;
+        }
+        const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        addLog(`[LOCAL HA] ${domain}.${service} -> ${payload.entity_id} OK`);
+        setTimeout(() => syncHomeAssistantDevices(false, true), 400);
+      }
+
+      async function runByLabel(labelId, { action = "turn_on", brightnessPct = null } = {}) {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        if (!token) {
+          addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
+          return;
+        }
+
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        };
+
+        const tplRes = await fetch(`${baseUrl}/api/template`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            template: `{{ label_entities('${labelId}') | tojson }}`
+          })
+        });
+        if (!tplRes.ok) throw new Error(`Template HTTP ${tplRes.status}`);
+
+        const rawEntities = JSON.parse(await tplRes.text());
+        if (!Array.isArray(rawEntities) || rawEntities.length === 0) {
+          addLog(`⚠️ По ярлыку «${labelId}» не найдено ни одной сущности`);
+          return;
+        }
+
+        const allStates = lastHAStatesCache.length > 0 ? lastHAStatesCache : await fetchHAStates();
+        const availableEntities = rawEntities.filter(id => {
+          const st = allStates.find(s => s.entity_id === id);
+          return !st || st.state !== "unavailable";
+        });
+
+        if (availableEntities.length === 0) {
+          addLog(`⚠️ Все объекты по ярлыку «${labelId}» сейчас недоступны (unavailable)`);
+          return;
+        }
+
+        if (action === "turn_on" && brightnessPct !== null) {
+          const lights = availableEntities.filter(id => id.startsWith("light."));
+          const others = availableEntities.filter(id => !id.startsWith("light."));
+
+          if (lights.length > 0) {
+            const resLights = await fetch(`${baseUrl}/api/services/light/turn_on`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                entity_id: lights,
+                brightness_pct: Math.max(1, Math.min(100, Math.round(brightnessPct)))
+              })
+            });
+            if (!resLights.ok) throw new Error(`Light turn_on HTTP ${resLights.status}`);
+          }
+
+          if (others.length > 0) {
+            const resOthers = await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ entity_id: others })
+            });
+            if (!resOthers.ok) throw new Error(`Homeassistant turn_on HTTP ${resOthers.status}`);
+          }
+        } else {
+          const service = action === "turn_off" ? "turn_off" : "turn_on";
+          const res = await fetch(`${baseUrl}/api/services/homeassistant/${service}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ entity_id: availableEntities })
+          });
+          if (!res.ok) throw new Error(`Homeassistant ${service} HTTP ${res.status}`);
+        }
+
+        const verb = action === "turn_off" ? "Выключены" : "Включены";
+        addLog(`🏠 ${verb} объекты по ярлыку «${labelId}»: ${availableEntities.join(", ")}`);
+        setTimeout(() => syncHomeAssistantDevices(true, true), 500);
+      }
+
+      window.haExtSetTemp = (entityId, temp) =>
+        callHAExtendedService("climate", "set_temperature", { entity_id: entityId, temperature: parseFloat(temp) })
+          .catch(e => addLog(`❌ Климат ${entityId}: ${e.message}`));
+
+      window.haExtCoverAction = (entityId, action) =>
+        callHAExtendedService("cover", action, { entity_id: entityId })
+          .catch(e => addLog(`❌ Шторы ${entityId}: ${e.message}`));
+
+      window.haExtCoverPos = (entityId, pos) =>
+        callHAExtendedService("cover", "set_cover_position", { entity_id: entityId, position: parseInt(pos, 10) })
+          .catch(e => addLog(`❌ Позиция штор ${entityId}: ${e.message}`));
+
+      window.haExtLockAction = (entityId, lockIt) =>
+        callHAExtendedService("lock", lockIt ? "lock" : "unlock", { entity_id: entityId })
+          .catch(e => addLog(`❌ Замок ${entityId}: ${e.message}`));
+
+      async function sendHACommand(entityId, turnOn, brightnessPct = null, label = "") {
+        const baseUrl = (state.haUrl || DEFAULTS.haUrl).trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        if (!token || !entityId) {
+          addLog("⚠️ Укажите URL и API Token Home Assistant в настройках");
+          return;
+        }
+
+        const domain = entityId.split(".")[0];
+        const service = turnOn ? "turn_on" : "turn_off";
+        const payload = { entity_id: entityId };
+        if (turnOn && brightnessPct !== null && domain === "light") {
+          payload.brightness_pct = Math.max(1, Math.min(100, Math.round(brightnessPct)));
+        }
+
+        try {
+          const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          addLog(`[LOCAL HA] ${domain}.${service} -> ${entityId} (${label || "OK"})`);
+        } catch (err) {
+          addLog(`❌ [LOCAL HA] ${entityId}: ${err.message}`);
+        }
       }
 
       async function sendTuyaCommand(deviceId, commands, label) {
-        if (state.mode !== "tuya" || !deviceId) return;
+        if (state.mode === "demo" || !deviceId) return;
         try {
           const res = await fetch(`${state.url}/api/tuya/control`, {
             method: "POST",
@@ -584,23 +1619,64 @@
             body: JSON.stringify({ device_id: deviceId, commands: commands })
           });
           const data = await res.json();
-          addLog(data && data.success ? `✅ ${label || "Tuya"}: выполнено` : `⚠️ ${label}: ` + JSON.stringify(data));
+          if (data && data.success) {
+            addLog(`✅ ${label || "Tuya"}: команда выполнена`);
+          } else {
+            addLog(`⚠️ ${label || "Tuya"}: ` + JSON.stringify(data));
+          }
         } catch (err) {
           addLog(`❌ Ошибка связи с VPS: ${err.message}`);
         }
       }
 
+      async function sendShellyCommand(ip, gen, type, value, label) {
+        if (!ip) return;
+        let url = "";
+        if (type === "switch") {
+          url = gen === 1
+            ? `http://${ip}/relay/0?turn=${value ? "on" : "off"}`
+            : `http://${ip}/rpc/Switch.Set?id=0&on=${value ? "true" : "false"}`;
+        } else if (type === "brightness") {
+          const lvl = Math.max(0, Math.min(100, Math.round(value)));
+          url = gen === 1
+            ? `http://${ip}/light/0?turn=on&brightness=${lvl}`
+            : `http://${ip}/rpc/Light.Set?id=0&on=true&brightness=${lvl}`;
+        }
+
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+          addLog(`✅ Shelly (${label || ip}): команда отправлена`);
+        } catch (err) {
+          addLog(`❌ Shelly (${ip}): нет ответа (${err.message})`);
+        }
+      }
+
+      function getActiveLampList() {
+        if (state.mode === "shelly") return state.shellyLamps;
+        if (state.mode === "tuya") return state.lamps;
+        return state.haLamps;
+      }
+
       function renderDashboardLamps() {
         if (!lampsListContainer) return;
         lampsListContainer.innerHTML = "";
-        state.lamps.forEach((lamp, idx) => {
+
+        const isShelly = state.mode === "shelly";
+        const isTuya = state.mode === "tuya";
+        const activeList = getActiveLampList();
+
+        activeList.forEach((lamp, idx) => {
+          const subLabel = isShelly
+            ? `${lamp.ip} (Gen${lamp.gen || 2})`
+            : (isTuya ? lamp.id : lamp.entity_id);
+
           const item = document.createElement("div");
           item.className = "lamp-item";
           item.innerHTML = `
             <div class="lamp-item-top">
               <div>
                 <div class="lamp-title">💡 ${lamp.name}</div>
-                <div class="lamp-sub">${lamp.id}</div>
+                <div class="lamp-sub">${subLabel}</div>
               </div>
               <label class="switch">
                 <input type="checkbox" data-lamp-idx="${idx}" class="lamp-switch-cb" ${lamp.on ? "checked" : ""} />
@@ -618,38 +1694,162 @@
         lampsListContainer.querySelectorAll(".lamp-switch-cb").forEach(cb => {
           cb.addEventListener("change", (e) => {
             const i = parseInt(e.target.dataset.lampIdx, 10);
-            state.lamps[i].on = e.target.checked;
+            activeList[i].on = e.target.checked;
             saveState();
-            if (masterLightToggle) masterLightToggle.checked = state.lamps.some(l => l.on);
-            sendTuyaCommand(state.lamps[i].id, [{ code: "switch_led", value: e.target.checked }], state.lamps[i].name);
+            updateMasterToggle();
+            if (isShelly) {
+              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "switch", e.target.checked, activeList[i].name);
+            } else if (isTuya) {
+              sendTuyaCommand(activeList[i].id, [{ code: "switch_led", value: e.target.checked }], activeList[i].name);
+            } else {
+              sendHACommand(activeList[i].entity_id, e.target.checked, null, activeList[i].name);
+            }
           });
         });
 
         lampsListContainer.querySelectorAll(".lamp-dim-slider").forEach(sl => {
           const i = parseInt(sl.dataset.lampIdx, 10);
           const pctLabel = document.getElementById(`lampPct_${i}`);
-          sl.addEventListener("input", () => { if (pctLabel) pctLabel.textContent = `${sl.value}%`; });
+          sl.addEventListener("input", () => {
+            if (pctLabel) pctLabel.textContent = `${sl.value}%`;
+          });
           sl.addEventListener("change", () => {
             const pct = parseInt(sl.value, 10);
-            state.lamps[i].brightness = pct;
+            activeList[i].brightness = pct;
+            activeList[i].on = true;
             saveState();
-            sendTuyaCommand(state.lamps[i].id, [{ code: "bright_value_v2", value: Math.round(pct * 10) }], `${state.lamps[i].name} (${pct}%)`);
+            if (isShelly) {
+              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "brightness", pct, `${activeList[i].name} (${pct}%)`);
+            } else if (isTuya) {
+              sendTuyaCommand(activeList[i].id, [{ code: "bright_value_v2", value: Math.round(pct * 10) }], `${activeList[i].name} (${pct}%)`);
+            } else {
+              sendHACommand(activeList[i].entity_id, true, pct, `${activeList[i].name} (${pct}%)`);
+            }
           });
         });
 
-        if (masterLightToggle) masterLightToggle.checked = state.lamps.some(l => l.on);
+        updateMasterToggle();
+      }
+
+      function updateMasterToggle() {
+        if (!masterLightToggle) return;
+        const activeList = getActiveLampList();
+        masterLightToggle.checked = activeList.some(l => l.on);
       }
 
       if (masterLightToggle) {
         masterLightToggle.addEventListener("change", () => {
           const turnOn = masterLightToggle.checked;
-          state.lamps.forEach(lamp => {
+          const isShelly = state.mode === "shelly";
+          const isTuya = state.mode === "tuya";
+          const activeList = getActiveLampList();
+
+          activeList.forEach(lamp => {
             lamp.on = turnOn;
-            sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
+            if (isShelly) sendShellyCommand(lamp.ip, lamp.gen || 2, "switch", turnOn, lamp.name);
+            else if (isTuya) sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
+            else sendHACommand(lamp.entity_id, turnOn, null, lamp.name);
           });
           saveState();
           renderDashboardLamps();
         });
+      }
+
+      function renderSettingsHaLamps() {
+        if (!cfgHaLampsList) return;
+        cfgHaLampsList.innerHTML = "";
+        state.haLamps.forEach((lamp) => appendSettingsHaRow(lamp.name, lamp.entity_id));
+      }
+
+      function appendSettingsHaRow(name = "", entityId = "") {
+        const row = document.createElement("div");
+        row.className = "lamp-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Комната / Имя" value="${name}" class="cfg-ha-name" />
+          <input type="text" placeholder="light.spalnia_horoscope" value="${entityId}" class="cfg-ha-id" />
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgHaLampsList.appendChild(row);
+      }
+
+      function renderSettingsCameras() {
+        if (!cfgCamerasList) return;
+        cfgCamerasList.innerHTML = "";
+        state.cameras.forEach((cam) => appendSettingsCameraRow(cam.name, cam.protocol, cam.source));
+      }
+
+      function appendSettingsCameraRow(name = "", protocol = "ha", source = "") {
+        if (!cfgCamerasList) return;
+        const row = document.createElement("div");
+        row.className = "cam-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Название" value="${name}" class="cfg-cam-name" />
+          <select class="cfg-cam-proto">
+            <option value="ha" ${protocol === "ha" ? "selected" : ""}>HA Camera</option>
+            <option value="mjpeg" ${protocol === "mjpeg" ? "selected" : ""}>MJPEG / HTTP</option>
+            <option value="hls" ${protocol === "hls" ? "selected" : ""}>HLS (.m3u8)</option>
+            <option value="webrtc" ${protocol === "webrtc" ? "selected" : ""}>WebRTC / go2rtc</option>
+            <option value="rtsp" ${protocol === "rtsp" ? "selected" : ""}>RTSP (мост)</option>
+          </select>
+          <input type="text" placeholder="camera.vkhod или URL" value="${source}" class="cfg-cam-source" />
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgCamerasList.appendChild(row);
+      }
+
+      if (addHaLampCfgBtn) addHaLampCfgBtn.addEventListener("click", () => appendSettingsHaRow("", ""));
+      if (addCameraCfgBtn) addCameraCfgBtn.addEventListener("click", () => appendSettingsCameraRow("", "ha", ""));
+
+      if (scanHaDevicesBtn) {
+        scanHaDevicesBtn.addEventListener("click", async () => {
+          const url = cfgUrl.value.trim().replace(/\/+$/, "") || DEFAULTS.haUrl;
+          const token = cfgToken.value.trim();
+          discoveredHaBox.classList.remove("hidden");
+          discoveredHaBox.innerHTML = "⏳ Запрос списка устройств и камер из Home Assistant...";
+          try {
+            const allStates = await fetchHAStates(url, token);
+            const devices = allStates.filter(s =>
+              s.entity_id.startsWith("light.") ||
+              s.entity_id.startsWith("switch.") ||
+              s.entity_id.startsWith("camera.")
+            );
+            if (devices.length === 0) {
+              discoveredHaBox.innerHTML = "Лампы (light.*), выключатели (switch.*) и камеры (camera.*) в Home Assistant не найдены.";
+              return;
+            }
+            discoveredHaBox.innerHTML = "";
+            devices.forEach(dev => {
+              const friendly = dev.attributes?.friendly_name || dev.entity_id;
+              const isCam = dev.entity_id.startsWith("camera.");
+              const div = document.createElement("div");
+              div.className = "discovered-item";
+              div.innerHTML = `
+                <div>
+                  <strong>${isCam ? "📹 " : ""}${friendly}</strong>
+                  <div style="font-size:0.7rem;color:#94a3b8;">${dev.entity_id} • статус: ${dev.state}</div>
+                </div>
+                <button type="button" class="mini-btn">+ Добавить</button>
+              `;
+              div.querySelector("button").addEventListener("click", () => {
+                if (isCam) appendSettingsCameraRow(friendly, "ha", dev.entity_id);
+                else appendSettingsHaRow(friendly, dev.entity_id);
+              });
+              discoveredHaBox.appendChild(div);
+            });
+          } catch (err) {
+            discoveredHaBox.innerHTML = `❌ Ошибка HA: ${err.message}`;
+          }
+        });
+      }
+
+      if (quickSyncHaBtn) quickSyncHaBtn.addEventListener("click", () => syncHomeAssistantDevices(true, false));
+      if (haExtRefreshBtn) haExtRefreshBtn.addEventListener("click", () => syncHomeAssistantDevices(false, false));
+
+      function renderSettingsLamps() {
+        cfgLampsList.innerHTML = "";
+        state.lamps.forEach((lamp) => appendSettingsLampRow(lamp.name, lamp.id));
       }
 
       function appendSettingsLampRow(name = "", id = "") {
@@ -664,12 +1864,29 @@
         cfgLampsList.appendChild(row);
       }
 
-      function renderSettingsLamps() {
-        cfgLampsList.innerHTML = "";
-        state.lamps.forEach(l => appendSettingsLampRow(l.name, l.id));
+      function renderSettingsShellyLamps() {
+        cfgShellyLampsList.innerHTML = "";
+        state.shellyLamps.forEach((lamp) => appendSettingsShellyRow(lamp.name, lamp.ip, lamp.gen || 2));
+      }
+
+      function appendSettingsShellyRow(name = "", ip = "", gen = 2) {
+        const row = document.createElement("div");
+        row.className = "shelly-cfg-row";
+        row.innerHTML = `
+          <input type="text" placeholder="Комната" value="${name}" class="cfg-sh-name" />
+          <input type="text" placeholder="192.168.178.41" value="${ip}" class="cfg-sh-ip" />
+          <select class="cfg-sh-gen">
+            <option value="2" ${gen === 2 ? "selected" : ""}>Gen2+</option>
+            <option value="1" ${gen === 1 ? "selected" : ""}>Gen1</option>
+          </select>
+          <button type="button" class="mini-btn danger" title="Удалить">✕</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        cfgShellyLampsList.appendChild(row);
       }
 
       addLampCfgBtn.addEventListener("click", () => appendSettingsLampRow("", ""));
+      addShellyLampCfgBtn.addEventListener("click", () => appendSettingsShellyRow("", "", 2));
 
       scanBtn.addEventListener("click", async () => {
         const url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
@@ -678,15 +1895,25 @@
         try {
           const res = await fetch(`${url}/api/tuya/devices`);
           const data = await res.json();
-          if (!data.success || !Array.isArray(data.devices) || data.devices.length === 0) {
-            discoveredBox.innerHTML = "Устройства не найдены.";
+          if (!data.success || !Array.isArray(data.devices)) {
+            discoveredBox.innerHTML = "⚠️ Не удалось получить список устройств.";
+            return;
+          }
+          if (data.devices.length === 0) {
+            discoveredBox.innerHTML = "Список пуст. Добавьте устройства в приложение Smart Life.";
             return;
           }
           discoveredBox.innerHTML = "";
           data.devices.forEach(dev => {
             const div = document.createElement("div");
             div.className = "discovered-item";
-            div.innerHTML = `<div><strong>${dev.name || "Без имени"}</strong><div style="font-size:0.7rem;color:#94a3b8;">${dev.id}</div></div><button type="button" class="mini-btn">+ В лампы</button>`;
+            div.innerHTML = `
+              <div>
+                <strong>${dev.name || "Без имени"}</strong>
+                <div style="font-size:0.7rem;color:#94a3b8;">ID: ${dev.id} | Кат: ${dev.category || "-"}</div>
+              </div>
+              <button type="button" class="mini-btn">+ В лампы</button>
+            `;
             div.querySelector("button").addEventListener("click", () => appendSettingsLampRow(dev.name || "Новая лампа", dev.id));
             discoveredBox.appendChild(div);
           });
@@ -697,10 +1924,39 @@
 
       saveBtn.addEventListener("click", (e) => {
         e.stopImmediatePropagation();
+
         state.mode = cfgMode.value;
         state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "") || DEFAULTS.url;
+        state.haUrl = cfgUrl.value.trim().replace(/\/+$/, "") || DEFAULTS.haUrl;
+        state.haToken = cfgToken.value.trim();
+
+        const haRows = cfgHaLampsList.querySelectorAll(".lamp-cfg-row");
+        const updatedHaLamps = [];
+        haRows.forEach((r, idx) => {
+          const name = r.querySelector(".cfg-ha-name").value.trim() || `Лампа HA ${idx + 1}`;
+          const entity_id = r.querySelector(".cfg-ha-id").value.trim();
+          if (entity_id) {
+            const prev = state.haLamps.find(l => l.entity_id === entity_id);
+            updatedHaLamps.push({ name, entity_id, on: prev ? prev.on : false, brightness: prev ? prev.brightness : 85 });
+          }
+        });
+        if (updatedHaLamps.length > 0) state.haLamps = updatedHaLamps;
+
+        if (cfgCamerasList) {
+          const camRows = cfgCamerasList.querySelectorAll(".cam-cfg-row");
+          const updatedCams = [];
+          camRows.forEach((r, idx) => {
+            const name = r.querySelector(".cfg-cam-name").value.trim() || `Камера ${idx + 1}`;
+            const protocol = r.querySelector(".cfg-cam-proto").value || "ha";
+            const source = r.querySelector(".cfg-cam-source").value.trim();
+            if (source) updatedCams.push({ name, protocol, source });
+          });
+          state.cameras = updatedCams;
+        }
+
+        const rows = cfgLampsList.querySelectorAll(".lamp-cfg-row");
         const updatedLamps = [];
-        cfgLampsList.querySelectorAll(".lamp-cfg-row").forEach((r, idx) => {
+        rows.forEach((r, idx) => {
           const name = r.querySelector(".cfg-lamp-name").value.trim() || `Лампа ${idx + 1}`;
           const id = r.querySelector(".cfg-lamp-id").value.trim();
           if (id) {
@@ -709,9 +1965,24 @@
           }
         });
         if (updatedLamps.length > 0) state.lamps = updatedLamps;
+
+        const sRows = cfgShellyLampsList.querySelectorAll(".shelly-cfg-row");
+        const updatedShelly = [];
+        sRows.forEach((r, idx) => {
+          const name = r.querySelector(".cfg-sh-name").value.trim() || `Shelly ${idx + 1}`;
+          const ip = r.querySelector(".cfg-sh-ip").value.trim();
+          const gen = parseInt(r.querySelector(".cfg-sh-gen").value, 10) || 2;
+          if (ip) {
+            const prev = state.shellyLamps.find(l => l.ip === ip);
+            updatedShelly.push({ name, ip, gen, on: prev ? prev.on : true, brightness: prev ? prev.brightness : 85 });
+          }
+        });
+        if (updatedShelly.length > 0) state.shellyLamps = updatedShelly;
+
         state.climateId = cfgTuyaClimateId.value.trim();
         state.blindsId = cfgTuyaBlindsId.value.trim();
         state.lockId = cfgTuyaLockId.value.trim();
+        state.shellyClimateIp = cfgShellyClimateIp.value.trim();
 
         let pinUpdated = false;
         const rawPinInput = cfgPinCode ? cfgPinCode.value.trim() : "";
@@ -727,10 +1998,19 @@
 
         saveState();
         renderDashboardLamps();
-        if (settingsModal) settingsModal.classList.add("hidden");
-        addLog(`Настройки House & Climate сохранены`);
+        renderCamerasGrid();
+        updateHeaderStatus();
+        addLog(`Настройки House & Climate сохранены (Режим: ${state.mode.toUpperCase()})`);
+
         if (pinUpdated) {
           addLog("🔑 PIN-код замка успешно обновлён!");
+        }
+
+        const settingsModal = document.getElementById("settingsModal");
+        if (settingsModal) settingsModal.classList.add("hidden");
+
+        if (state.mode !== "demo") {
+          syncHomeAssistantDevices(true, false);
         }
       }, true);
 
@@ -770,72 +2050,126 @@
         }, true);
       }
 
-      const tempSlider = document.getElementById("tempSlider");
-      if (tempSlider) {
-        tempSlider.addEventListener("change", () => {
-          if (!state.climateId) return;
-          sendTuyaCommand(state.climateId, [{ code: "temp_set", value: Math.round(parseFloat(tempSlider.value) * 10) }], "Климат");
-        });
+      function handleClimateChange(targetCelsius, label) {
+        if (state.mode === "tuya" && state.climateId) {
+          sendTuyaCommand(state.climateId, [{ code: "temp_set", value: Math.round(targetCelsius * 10) }], label);
+        } else if (state.mode === "shelly" && state.shellyClimateIp) {
+          const currentEl = document.getElementById("currentTemp");
+          const currentVal = currentEl ? parseFloat(currentEl.textContent) || 21.0 : 21.0;
+          const needHeat = targetCelsius > currentVal;
+          sendShellyCommand(state.shellyClimateIp, 2, "switch", needHeat, `${label} (${needHeat ? "Нагрев ВКЛ" : "Нагрев ВЫКЛ"})`);
+        }
       }
-      document.querySelectorAll("[data-hmode]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (!state.climateId) return;
-          const tempMap = { eco: 180, comfort: 215, night: 190 };
-          sendTuyaCommand(state.climateId, [{ code: "temp_set", value: tempMap[btn.dataset.hmode] || 215 }], `Климат (${btn.dataset.hmode})`);
-        });
-      });
 
-      const blindSlider = document.getElementById("blindSlider");
-      if (blindSlider) {
-        blindSlider.addEventListener("change", () => {
-          if (!state.blindsId) return;
-          const pct = parseInt(blindSlider.value, 10);
-          sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Жалюзи (${pct}%)`);
+      function bindOtherDevices() {
+        const tempSlider = document.getElementById("tempSlider");
+        if (tempSlider) {
+          tempSlider.addEventListener("change", () => handleClimateChange(parseFloat(tempSlider.value), "Климат"));
+        }
+        document.querySelectorAll("[data-hmode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tempMap = { eco: 18.0, comfort: 21.5, night: 19.0 };
+            handleClimateChange(tempMap[btn.dataset.hmode] || 21.5, `Климат (${btn.dataset.hmode})`);
+          });
         });
-      }
-      const blindOpenBtn = document.getElementById("blindOpenBtn");
-      const blindHalfBtn = document.getElementById("blindHalfBtn");
-      const blindCloseBtn = document.getElementById("blindCloseBtn");
-      if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Жалюзи: Открыть"));
-      if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Жалюзи: 50%"));
-      if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть"));
 
-      document.querySelectorAll("[data-scene]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const scene = btn.dataset.scene;
-          if (scene === "away" || scene === "night") {
-            state.lamps.forEach(l => { l.on = false; sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name); });
-            if (scene === "away" && state.blindsId) {
-              sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
+        const blindSlider = document.getElementById("blindSlider");
+        if (blindSlider) {
+          blindSlider.addEventListener("change", () => {
+            if (!state.blindsId) return;
+            const pct = parseInt(blindSlider.value, 10);
+            sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Жалюзи (${pct}%)`);
+          });
+        }
+        const blindOpenBtn = document.getElementById("blindOpenBtn");
+        const blindHalfBtn = document.getElementById("blindHalfBtn");
+        const blindCloseBtn = document.getElementById("blindCloseBtn");
+        if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Жалюзи: Открыть"));
+        if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Жалюзи: 50%"));
+        if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть"));
+
+        document.querySelectorAll("[data-scene]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const scene = btn.dataset.scene;
+            const isShelly = state.mode === "shelly";
+            const isTuya = state.mode === "tuya";
+            const activeList = getActiveLampList();
+
+            if (scene === "away" || scene === "night") {
+              activeList.forEach(l => {
+                l.on = false;
+                if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
+                else if (isTuya) sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
+                else sendHACommand(l.entity_id, false, null, l.name);
+              });
+              saveState();
+              renderDashboardLamps();
+              if (scene === "away" && state.blindsId) {
+                sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
+              }
+            } else if (scene === "home") {
+              if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
+                runByLabel(YA_DOMA_LABEL_ID, { action: "turn_on" })
+                  .catch(err => addLog(`❌ Ошибка «Я дома» (${YA_DOMA_LABEL_ID}): ${err.message}`));
+              } else if (activeList[0]) {
+                activeList[0].on = true;
+                saveState();
+                renderDashboardLamps();
+                if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
+                else if (isTuya) sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
+                else sendHACommand(activeList[0].entity_id, true, null, activeList[0].name);
+              }
             }
-          } else if (scene === "home" && state.lamps[0]) {
-            state.lamps[0].on = true;
-            sendTuyaCommand(state.lamps[0].id, [{ code: "switch_led", value: true }], state.lamps[0].name);
-          }
-          saveState();
-          renderDashboardLamps();
+          });
         });
-      });
+      }
+
+      function updateHeaderStatus() {
+        if (!connText) return;
+        const labels = {
+          tuya: "TUYA LIVE",
+          shelly: "SHELLY LOCAL",
+          local: "HA LOCAL",
+          cloud: "HA CLOUD",
+          demo: "DEMO MODE"
+        };
+        connText.textContent = labels[state.mode] || "HA LOCAL";
+        if (connBadge) {
+          connBadge.classList.toggle("demo", state.mode === "demo");
+          connBadge.classList.toggle("online", state.mode !== "demo");
+        }
+      }
 
       cfgMode.addEventListener("change", syncModeVisibility);
 
       window.addEventListener("DOMContentLoaded", () => {
         loadState();
         cfgMode.value = state.mode;
+        cfgUrl.value = state.haUrl;
+        cfgToken.value = state.haToken;
         cfgTuyaUrl.value = state.url;
         cfgTuyaClimateId.value = state.climateId;
         cfgTuyaBlindsId.value = state.blindsId;
         cfgTuyaLockId.value = state.lockId;
+        cfgShellyClimateIp.value = state.shellyClimateIp;
+
         updateLockUI(false);
         syncModeVisibility();
+        renderSettingsHaLamps();
+        renderSettingsCameras();
         renderSettingsLamps();
+        renderSettingsShellyLamps();
         renderDashboardLamps();
+        renderCamerasGrid();
+        bindOtherDevices();
+        restartCameraTimer();
+
         setTimeout(() => {
-          if (connText && state.mode === "tuya") {
-            connText.textContent = "TUYA LIVE";
-            if (connBadge) { connBadge.classList.remove("demo"); connBadge.classList.add("online"); }
+          updateHeaderStatus();
+          if (state.mode !== "demo") {
+            syncHomeAssistantDevices(true, true);
           }
-        }, 150);
+        }, 250);
       });
     })();
   </script>
