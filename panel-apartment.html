@@ -80,7 +80,7 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (CLIMATE + LIGHTS & SOCKETS) -->
+    <!-- MAIN DASHBOARD GRID (CLIMATE + BLINDS + LIGHTS & SOCKETS) -->
     <main class="dashboard-grid">
       <!-- 1. CLIMATE & HEATING -->
       <article class="card">
@@ -106,7 +106,30 @@
         </div>
       </article>
 
-      <!-- 2. LIGHTS, SOCKETS & ENERGY -->
+      <!-- 2. BLINDS / SHUTTERS -->
+      <article class="card">
+        <div class="card-header">
+          <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
+          <span class="badge-pill"><span id="blindPercent">35</span>%</span>
+        </div>
+
+        <div class="blind-visual">
+          <div class="window-frame">
+            <div class="blind-curtain" id="blindCurtain" style="height: 35%;"></div>
+            <span class="window-label" data-i18n="livingRoom">Wohnzimmer</span>
+          </div>
+        </div>
+
+        <input type="range" id="blindSlider" min="0" max="100" step="5" value="35" class="slider" />
+
+        <div class="mode-group">
+          <button class="mode-btn" id="blindOpenBtn" data-i18n="open">Öffnen (0%)</button>
+          <button class="mode-btn" id="blindHalfBtn">50%</button>
+          <button class="mode-btn" id="blindCloseBtn" data-i18n="close">Schließen (100%)</button>
+        </div>
+      </article>
+
+      <!-- 3. LIGHTS, SOCKETS & ENERGY -->
       <article class="card">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht, Steckdosen & Energie</span></h2>
@@ -198,10 +221,14 @@
         <div id="cfgLampsList"></div>
         <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Добавить лампу / розетку</button>
 
-        <div class="settings-divider">🌡️ Климат / Термостат (Device ID)</div>
+        <div class="settings-divider">🌡️ Климат и Жалюзи (Device ID)</div>
         <div class="form-group">
           <label>Кондиционер / Термоголовка радиатора (Device ID)</label>
           <input type="text" id="cfgTuyaClimateId" placeholder="Оставьте пустым, если пока не подключен" />
+        </div>
+        <div class="form-group">
+          <label>🪟 Жалюзи / Шторы (Device ID)</label>
+          <input type="text" id="cfgTuyaBlindsId" placeholder="Оставьте пустым, если пока не подключены" />
         </div>
       </div>
 
@@ -250,6 +277,7 @@
           { name: "Свет гостиная (Shelly)", ip: "192.168.178.41", gen: 2, on: true, brightness: 85 }
         ],
         climateId: "",
+        blindsId: "",
         shellyClimateIp: ""
       };
 
@@ -263,6 +291,7 @@
       const cfgShellyLampsList = document.getElementById("cfgShellyLampsList");
       const addShellyLampCfgBtn = document.getElementById("addShellyLampCfgBtn");
       const cfgTuyaClimateId = document.getElementById("cfgTuyaClimateId");
+      const cfgTuyaBlindsId = document.getElementById("cfgTuyaBlindsId");
       const cfgShellyClimateIp = document.getElementById("cfgShellyClimateIp");
       const scanBtn = document.getElementById("scanTuyaDevicesBtn");
       const discoveredBox = document.getElementById("discoveredDevicesBox");
@@ -300,6 +329,7 @@
         lamps: JSON.parse(JSON.stringify(DEFAULTS.lamps)),
         shellyLamps: JSON.parse(JSON.stringify(DEFAULTS.shellyLamps)),
         climateId: "",
+        blindsId: "",
         shellyClimateIp: ""
       };
 
@@ -333,6 +363,7 @@
         }
 
         state.climateId = localStorage.getItem("kt_tuya_climate") || "";
+        state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
         state.shellyClimateIp = localStorage.getItem("kt_shelly_climate") || "";
       }
 
@@ -343,6 +374,7 @@
         localStorage.setItem("kt_tuya_lamps", JSON.stringify(state.lamps));
         localStorage.setItem("kt_shelly_lamps", JSON.stringify(state.shellyLamps));
         localStorage.setItem("kt_tuya_climate", state.climateId);
+        localStorage.setItem("kt_tuya_blinds", state.blindsId);
         localStorage.setItem("kt_shelly_climate", state.shellyClimateIp);
       }
 
@@ -543,7 +575,7 @@
         }
       }
 
-      function bindClimateAndScenes() {
+      function bindClimateBlindsAndScenes() {
         const tempSlider = document.getElementById("tempSlider");
         if (tempSlider) {
           tempSlider.addEventListener("change", () => {
@@ -558,6 +590,21 @@
           });
         });
 
+        const blindSlider = document.getElementById("blindSlider");
+        if (blindSlider) {
+          blindSlider.addEventListener("change", () => {
+            if (!state.blindsId) return;
+            const pct = parseInt(blindSlider.value, 10);
+            sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Жалюзи (${pct}%)`);
+          });
+        }
+        const blindOpenBtn = document.getElementById("blindOpenBtn");
+        const blindHalfBtn = document.getElementById("blindHalfBtn");
+        const blindCloseBtn = document.getElementById("blindCloseBtn");
+        if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Жалюзи: Открыть"));
+        if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Жалюзи: 50%"));
+        if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть"));
+
         document.querySelectorAll("[data-scene]").forEach(btn => {
           btn.addEventListener("click", () => {
             const scene = btn.dataset.scene;
@@ -570,7 +617,12 @@
                 if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
                 else sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
               });
-              if (scene === "away") handleClimateChange(18.0, "Климат (Эко)");
+              if (scene === "away") {
+                handleClimateChange(18.0, "Климат (Эко)");
+                if (state.blindsId) {
+                  sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Жалюзи: Закрыть");
+                }
+              }
             } else if (scene === "home") {
               if (activeList[0]) {
                 activeList[0].on = true;
@@ -613,6 +665,7 @@
         if (updatedShelly.length > 0) state.shellyLamps = updatedShelly;
 
         state.climateId = cfgTuyaClimateId.value.trim();
+        state.blindsId = cfgTuyaBlindsId.value.trim();
         state.shellyClimateIp = cfgShellyClimateIp.value.trim();
 
         saveState();
@@ -640,13 +693,14 @@
         cfgMode.value = state.mode;
         cfgTuyaUrl.value = state.url;
         cfgTuyaClimateId.value = state.climateId;
+        cfgTuyaBlindsId.value = state.blindsId;
         cfgShellyClimateIp.value = state.shellyClimateIp;
 
         syncModeVisibility();
         renderSettingsLamps();
         renderSettingsShellyLamps();
         renderDashboardLamps();
-        bindClimateAndScenes();
+        bindClimateBlindsAndScenes();
         setTimeout(updateHeaderStatus, 150);
       });
     })();
