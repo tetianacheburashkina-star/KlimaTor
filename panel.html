@@ -534,7 +534,7 @@
 
         <div class="audio-now-playing">
           <div>
-            <div class="audio-track-title" id="audioTrackTitle">🎻 Klassik Radio (Bach & Classic)</div>
+            <div class="audio-track-title" id="audioTrackTitle">🎷 Smooth Jazz & Lounge</div>
             <div class="audio-track-sub" id="audioTrackSub">Stream bereit</div>
           </div>
           <span style="font-size:1.35rem;">🎶</span>
@@ -552,10 +552,10 @@
         </div>
 
         <div class="audio-presets" id="audioPresetsGrid">
-          <button type="button" class="audio-preset-btn active" data-preset="0">🎻 Klassik Radio</button>
-          <button type="button" class="audio-preset-btn" data-preset="1">🎷 Smooth Jazz</button>
+          <button type="button" class="audio-preset-btn active" data-preset="0">🎷 Smooth Jazz</button>
+          <button type="button" class="audio-preset-btn" data-preset="1">🕺 80s & Retro</button>
           <button type="button" class="audio-preset-btn" data-preset="2">📻 NDR Info DE</button>
-          <button type="button" class="audio-preset-btn" data-preset="3">🎹 Piano Lounge</button>
+          <button type="button" class="audio-preset-btn" data-preset="3">🌊 Chill & Lounge</button>
         </div>
 
         <audio id="ktWebAudioPlayer" preload="none"></audio>
@@ -910,14 +910,14 @@
 
       const RADIO_PRESETS = [
         {
-          title: "🎻 Klassik Radio (Bach & Classic)",
-          sub: "Klassik Radio Live • 128 kbps",
-          url: "https://stream.klassikradio.de/live/mp3-128/stream.klassikradio.de/"
-        },
-        {
           title: "🎷 Smooth Jazz & Lounge",
           sub: "Klassik Radio Lounge • 128 kbps",
           url: "https://stream.klassikradio.de/lounge/mp3-128/stream.klassikradio.de/"
+        },
+        {
+          title: "🕺 80s & Retro Hits",
+          sub: "80s80s Radio • 128 kbps",
+          url: "https://streams.80s80s.de/web/mp3-128/streams.80s80s.de/"
         },
         {
           title: "📻 NDR Info (Norddeutschland)",
@@ -925,8 +925,8 @@
           url: "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3"
         },
         {
-          title: "🎹 Piano & Relax",
-          sub: "Klassik Radio Piano • 128 kbps",
+          title: "🌊 Chill & Lounge",
+          sub: "Klassik Radio Piano & Chill • 128 kbps",
           url: "https://stream.klassikradio.de/piano/mp3-128/stream.klassikradio.de/"
         }
       ];
@@ -1086,7 +1086,6 @@
       function updateSolarCardFromHA() {
         const tariff = parseFloat(cfgTariff ? cfgTariff.value : "0.35") || 0.35;
 
-        // Ищем реальные датчики солнечной панели / батареи в Home Assistant
         const pvPowerSensor = lastHAStatesCache.find(s =>
           s.entity_id.startsWith("sensor.") &&
           /solar|pv|inverter|sun/i.test(s.entity_id) &&
@@ -1120,7 +1119,6 @@
             ? Math.round(rawVal * 1000)
             : Math.round(rawVal);
         } else {
-          // Умная оценка по времени суток, если датчик инвертора ещё не добавлен
           const hour = new Date().getHours();
           if (hour >= 8 && hour <= 17) {
             const peakFactor = Math.sin(((hour - 7) / 11) * Math.PI);
