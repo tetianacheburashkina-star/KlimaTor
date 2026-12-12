@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KlimaTor — Руководство и настройка (Guide)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2338bdf8' stroke-width='4'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-weight='bold' font-size='28'>KT</text></svg>" />
+  <style>
+    :root {
+      --bg-main: #070d19;
+      --bg-card: #0f172a;
+      --bg-sub: rgba(15, 23, 42, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #38bdf8;
+      --accent-green: #10b981;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0c1e38 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 10px;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .brand span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      text-decoration: none;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .nav-pill:hover { background: rgba(56, 189, 248, 0.25); }
+    .lang-switch {
+      display: inline-flex;
+      background: #091020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #06253a;
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .toc { position: static !important; }
+    }
+    .toc {
+      position: sticky;
+      top: 84px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .toc-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    .toc a {
+      display: block;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin-bottom: 3px;
+    }
+    .toc a:hover {
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+    }
+
+    /* CARDS & CONTENT */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .doc-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+    }
+    .doc-card p {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .step-list {
+      margin: 0;
+      padding-left: 20px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+    }
+    .step-list li {
+      margin-bottom: 8px;
+    }
+    .code-pill {
+      display: inline-block;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .mod-box {
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .mod-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: #f8fafc;
+    }
+    .mod-box p {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .mod-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .tip-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #d1fae5;
+      margin-top: 10px;
+    }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #10b981, #0ea5e9);
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      margin-top: 6px;
+    }
+    .wa-btn:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">KT</div>
+        <div>
+          <h1 id="pageTitle">KlimaTor — Руководство пользователя</h1>
+          <span id="pageSub">Документация по настройке Home Assistant и всех модулей панели</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <a href="index.html" class="nav-pill" id="backPanelBtn">← Открыть панель</a>
+        <div class="lang-switch">
+          <button class="lang-btn" data-lang="de">DE</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn active" data-lang="ru">RU</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- SIDEBAR NAVIGATION -->
+      <nav class="toc" id="tocNav">
+        <div class="toc-title" id="tocHeading">Разделы</div>
+        <a href="#sec-start" id="navStart">1. Быстрый старт и HA</a>
+        <a href="#sec-modes" id="navModes">2. Режимы работы</a>
+        <a href="#sec-modules" id="navModules">3. Настройка 8 модулей</a>
+        <a href="#sec-cameras" id="navCameras">4. Подключение камер</a>
+        <a href="#sec-scenes" id="navScenes">5. Сценарии и сеть</a>
+        <a href="#sec-support" id="navSupport">6. Поддержка и заказ</a>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="content">
+        <!-- 1. QUICK START & HOME ASSISTANT -->
+        <section class="doc-card" id="sec-start">
+          <h2 id="hStart">1. Подключение Home Assistant к панели KlimaTor</h2>
+          <p id="pStart">
+            Панель работает напрямую с REST API вашего Home Assistant по защищённому соединению HTTPS. Чтобы связать панель с умным домом, выполните четыре шага:
+          </p>
+          <ol class="step-list" id="listStart">
+            <li>Откройте ваш <strong>Home Assistant</strong>, нажмите на имя профиля в левом нижнем углу и перейдите во вкладку <strong>Безопасность (Security)</strong>.</li>
+            <li>В самом низу страницы найдите раздел <strong>Долгосрочные токены доступа (Long-Lived Access Tokens)</strong>, нажмите <em>Создать токен</em>, задайте имя <span class="code-pill">KlimaTor</span> и скопируйте выданную строку.</li>
+            <li>В панели KlimaTor нажмите иконку шестерёнки <span class="code-pill">⚙️</span> в правом верхнем углу.</li>
+            <li>Выберите режим <span class="code-pill">Local Gateway (Home Assistant REST API)</span>, вставьте адрес сервера (например, <span class="code-pill">https://ha.chebur.shop</span>) и скопированный токен, затем нажмите <strong>Сохранить</strong> и <span class="code-pill">↻ HA</span>.</li>
+          </ol>
+          <div class="tip-box" id="tipCors">
+            <strong>Важно:</strong> если панель открывается с внешнего домена (<span class="code-pill">klimator.chebur.shop</span>), убедитесь, что в <span class="code-pill">configuration.yaml</span> Home Assistant в секции <span class="code-pill">http:</span> разрешён <span class="code-pill">cors_allowed_origins</span> для адреса панели.
+          </div>
+        </section>
+
+        <!-- 2. MODES -->
+        <section class="doc-card" id="sec-modes">
+          <h2 id="hModes">2. Режимы работы панели</h2>
+          <div class="modules-grid" id="modesGrid">
+            <div class="mod-box">
+              <h3>🏠 HA LOCAL / HA CLOUD</h3>
+              <p>Основной рабочий режим. Автоматически загружает свет, розетки, камеры, медиаплееры, датчики климата и солнечной станции из Home Assistant.</p>
+              <div class="mod-meta">Требуется: URL сервера HA и Bearer Token</div>
+            </div>
+            <div class="mod-box">
+              <h3>🎭 DEMO MODE (Showcase)</h3>
+              <p>Автономная демонстрация без подключения к реальному оборудованию. Все кнопки, ползунки, радио и сценарии работают локально в браузере.</p>
+              <div class="mod-meta">Подходит для презентаций и планшета-витрины</div>
+            </div>
+            <div class="mod-box">
+              <h3>☁️ Tuya / ⚡ Shelly</h3>
+              <p>Прямое управление устройствами Smart Life через VPS-мост или локальными реле/диммерами Shelly по IP-адресу в домашней сети Wi-Fi.</p>
+              <div class="mod-meta">Настраивается в разделе ⚙️</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ALL 8 MODULES -->
+        <section class="doc-card" id="sec-modules">
+          <h2 id="hModules">3. Настройка каждого блока панели</h2>
+          <p id="pModules">Ниже описано, как устроен каждый блок на главном экране и какие сущности Home Assistant он использует:</p>
+
+          <div class="modules-grid" id="modulesGrid">
+            <div class="mod-box">
+              <h3>1. 🌡️ Климат и отопление</h3>
+              <p>Показывает текущую температуру, влажность и позволяет задать целевую температуру ползунком или пресетами <strong>Eco (18°)</strong>, <strong>Komfort (21.5°)</strong>, <strong>Nacht (19°)</strong>.</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">climate.*</span>, <span class="code-pill">sensor.*</span></div>
+            </div>
+
+            <div class="mod-box">
+              <h3>2. 🪟 Рольставни и жалюзи</h3>
+              <p>Визуальное окно показывает степень закрытия штор от 0% (открыто) до 100% (закрыто). Доступны быстрые кнопки 0%, 50% и 100%.</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">cover.*</span></div>
+            </div>
+
+            <div class="mod-box">
+              <h3>3. 🛡️ Доступ и безопасность</h3>
+              <p>Управление входным замком с защитой по PIN-коду (по умолчанию <span class="code-pill">1234</span>, меняется в <span class="code-pill">⚙️ Security</span>) и контроль датчиков двери и окон.</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">lock.*</span>, <span class="code-pill">binary_sensor.*</span></div>
+            </div>
+
+            <div class="mod-box">
+              <h3>4. 💡 Свет и энергия</h3>
+              <p>Общий выключатель всего света в шапке карточки, индивидуальные переключатели и диммеры яркости (10–100%), а также расчёт мощности и прогноза расходов по тарифу (€/кВт·ч).</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">light.*</span>, <span class="code-pill">switch.*</span></div>
+            </div>
+
+            <div class="mod-box">
+              <h3>5. 📹 Видеонаблюдение (CCTV)</h3>
+              <p>Выбор камеры из списка, обновление кадра (<span class="code-pill">Bild / Snap</span>), автообновление каждые 5 секунд, живой поток (<span class="code-pill">▶ Live</span>) и разворот на весь экран.</p>
+              <div class="mod-meta">Поддержка: <span class="code-pill">camera.*</span>, MJPEG, HLS, WebRTC</div>
+            </div>
+
+            <div class="mod-box">
+              <h3>6. 🎵 Музыка и мультирум</h3>
+              <p>Встроенное интернет-радио прямо в браузере планшета или отправка потока на умные колонки Home Assistant с регулировкой громкости.</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">media_player.*</span> + Web Audio</div>
+            </div>
+
+            <div class="mod-box">
+              <h3>7. ☀️ Солнечная станция и АКБ</h3>
+              <p>Отображает текущую генерацию (Вт), уровень заряда домашнего аккумулятора (%), дневную выработку (кВт·ч) и экономию в евро.</p>
+              <div class="mod-meta">Автопоиск датчиков <span class="code-pill">solar / pv / battery</span></div>
+            </div>
+
+            <div class="mod-box">
+              <h3>8. 🔌 Бытовые приборы</h3>
+              <p>Управление роботом-пылесосом (Старт, Пауза, На базу, контроль заряда) и вентилятором (вкл/выкл и ступени скорости 0–100%).</p>
+              <div class="mod-meta">Сущности HA: <span class="code-pill">vacuum.*</span>, <span class="code-pill">fan.*</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CAMERAS -->
+        <section class="doc-card" id="sec-cameras">
+          <h2 id="hCameras">4. Как правильно подключить видеокамеру</h2>
+          <ol class="step-list" id="listCameras">
+            <li><strong>Через Home Assistant (рекомендуется):</strong> добавьте камеру в HA, затем в панели KlimaTor откройте <span class="code-pill">⚙️ → Load from HA</span> или нажмите <span class="code-pill">+ Kameras</span> и выберите тип <span class="code-pill">HA Camera</span> (<span class="code-pill">camera.имя</span>).</li>
+            <li><strong>IP-камера или телефон (IP Webcam):</strong> выберите тип <span class="code-pill">MJPEG / HTTP</span> и вставьте прямую ссылку на кадр или MJPEG-поток.</li>
+            <li><strong>Потоки HLS и WebRTC:</strong> для <span class="code-pill">.m3u8</span> выберите <span class="code-pill">HLS (.m3u8)</span>, для iframe-плеера go2rtc — <span class="code-pill">WebRTC / go2rtc</span>.</li>
+          </ol>
+          <div class="tip-box" id="tipNet">
+            <strong>Совет для мобильного интернета / точки доступа:</strong> держите камеру в режиме <span class="code-pill">Auto (5s)</span> (обновление кадра раз в 5 секунд), а кнопку <span class="code-pill">▶ Live</span> включайте только на время активного просмотра, чтобы не перегружать канал связи.
+          </div>
+        </section>
+
+        <!-- 5. SCENES & NETWORK -->
+        <section class="doc-card" id="sec-scenes">
+          <h2 id="hScenes">5. Сценарии и стабильная работа</h2>
+          <ol class="step-list" id="listScenes">
+            <li><strong>🏠 Zuhause (Дома):</strong> включает освещение, привязанное в Home Assistant к ярлыку <span class="code-pill">ya_doma</span> (или первую лампу из списка).</li>
+            <li><strong>🔒 Abwesend (Ушёл):</strong> выключает весь свет, останавливает музыку и закрывает рольставни.</li>
+            <li><strong>🌙 Nacht (Ночь):</strong> выключает свет и музыку для подготовки дома ко сну.</li>
+            <li><strong>Журнал событий:</strong> в нижней части панели фиксируются все команды и ответы от сервера — при ошибке подключения там сразу виден код статуса.</li>
+          </ol>
+        </section>
+
+        <!-- 6. SUPPORT & CUSTOM MODULES -->
+        <section class="doc-card" id="sec-support">
+          <h2 id="hSupport">6. Индивидуальная настройка, реклама и поддержка</h2>
+          <p id="pSupport">
+            Нужна помощь с подключением вашего оборудования, интеграция теплового насоса, ворот, автополива или размещение партнёрского блока в панели KlimaTor? Напишите напрямую в WhatsApp:
+          </p>
+          <a id="waSupportBtn" href="https://wa.me/4917661566343?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D0%BF%D0%BE%20%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B5%20%D0%BF%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8%20KlimaTor." target="_blank" rel="noopener" class="wa-btn">
+            💬 Написать разработчику в WhatsApp
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WA_PHONE = "4917661566343";
+
+      const I18N = {
+        ru: {
+          pageTitle: "KlimaTor — Руководство пользователя",
+          pageSub: "Документация по настройке Home Assistant и всех модулей панели",
+          backBtn: "← Открыть панель",
+          tocHeading: "Разделы",
+          navStart: "1. Быстрый старт и HA",
+          navModes: "2. Режимы работы",
+          navModules: "3. Настройка 8 модулей",
+          navCameras: "4. Подключение камер",
+          navScenes: "5. Сценарии и сеть",
+          navSupport: "6. Поддержка и заказ",
+          hStart: "1. Подключение Home Assistant к панели KlimaTor",
+          pStart: "Панель работает напрямую с REST API вашего Home Assistant по защищённому соединению HTTPS. Чтобы связать панель с умным домом, выполните четыре шага:",
+          hModes: "2. Режимы работы панели",
+          hModules: "3. Настройка каждого блока панели",
+          pModules: "Ниже описано, как устроен каждый блок на главном экране и какие сущности Home Assistant он использует:",
+          hCameras: "4. Как правильно подключить видеокамеру",
+          hScenes: "5. Сценарии и стабильная работа",
+          hSupport: "6. Индивидуальная настройка, реклама и поддержка",
+          pSupport: "Нужна помощь с подключением вашего оборудования, интеграция теплового насоса, ворот, автополива или размещение партнёрского блока в панели KlimaTor? Напишите напрямую в WhatsApp:",
+          waBtn: "💬 Написать разработчику в WhatsApp",
+          waText: "Здравствуйте! Вопрос по настройке панели KlimaTor."
+        },
+        de: {
+          pageTitle: "KlimaTor — Benutzerhandbuch & Setup",
+          pageSub: "Anleitung zur Einrichtung von Home Assistant und allen Panel-Modulen",
+          backBtn: "← Zurück zum Panel",
+          tocHeading: "Inhalt",
+          navStart: "1. Schnellstart & HA",
+          navModes: "2. Betriebsmodi",
+          navModules: "3. Alle 8 Module",
+          navCameras: "4. Kameras verbinden",
+          navScenes: "5. Szenarien & Netz",
+          navSupport: "6. Support & Partner",
+          hStart: "1. Home Assistant mit KlimaTor verbinden",
+          pStart: "Das Panel kommuniziert direkt über die HTTPS REST API mit Ihrem Home Assistant. Gehen Sie wie folgt vor:",
+          hModes: "2. Betriebsmodi des Panels",
+          hModules: "3. Einrichtung der einzelnen Module",
+          pModules: "Übersicht aller Dashboard-Karten und der zugehörigen Home Assistant Entitäten:",
+          hCameras: "4. Videokameras richtig einbinden",
+          hScenes: "5. Szenarien & stabiler Betrieb",
+          hSupport: "6. Individuelle Anpassung, Werbung & Support",
+          pSupport: "Benötigen Sie Hilfe bei der Einrichtung, eigene Zusatzmodule (Wärmepumpe, Tor, Bewässerung) oder eine Werbefläche im Panel? Kontaktieren Sie uns per WhatsApp:",
+          waBtn: "💬 Per WhatsApp kontaktieren",
+          waText: "Hallo! Ich habe eine Frage zur Einrichtung des KlimaTor Panels."
+        },
+        en: {
+          pageTitle: "KlimaTor — User Guide & Setup",
+          pageSub: "Documentation for configuring Home Assistant and all dashboard modules",
+          backBtn: "← Open Panel",
+          tocHeading: "Sections",
+          navStart: "1. Quick Start & HA",
+          navModes: "2. Operating Modes",
+          navModules: "3. All 8 Modules",
+          navCameras: "4. Connecting Cameras",
+          navScenes: "5. Scenes & Network",
+          navSupport: "6. Support & Partners",
+          hStart: "1. Connecting Home Assistant to KlimaTor",
+          pStart: "The panel connects directly to your Home Assistant REST API over HTTPS. Follow these four steps:",
+          hModes: "2. Panel Operating Modes",
+          hModules: "3. Configuring Each Dashboard Module",
+          pModules: "Overview of every card on the main screen and its Home Assistant entities:",
+          hCameras: "4. How to Connect Video Cameras",
+          hScenes: "5. Scenarios & Reliable Operation",
+          hSupport: "6. Custom Setup, Advertising & Support",
+          pSupport: "Need help connecting your hardware, custom modules (heat pump, gate, irrigation), or ad placement inside KlimaTor? Message us directly on WhatsApp:",
+          waBtn: "💬 Message Developer on WhatsApp",
+          waText: "Hello! I have a question about setting up the KlimaTor panel."
+        }
+      };
+
+      function applyLang(lang) {
+        const d = I18N[lang] || I18N.ru;
+        localStorage.setItem("klimator_lang", lang);
+
+        document.querySelectorAll(".lang-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.lang === lang);
+        });
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setTxt("pageTitle", d.pageTitle);
+        setTxt("pageSub", d.pageSub);
+        setTxt("backPanelBtn", d.backBtn);
+        setTxt("tocHeading", d.tocHeading);
+        setTxt("navStart", d.navStart);
+        setTxt("navModes", d.navModes);
+        setTxt("navModules", d.navModules);
+        setTxt("navCameras", d.navCameras);
+        setTxt("navScenes", d.navScenes);
+        setTxt("navSupport", d.navSupport);
+        setTxt("hStart", d.hStart);
+        setTxt("pStart", d.pStart);
+        setTxt("hModes", d.hModes);
+        setTxt("hModules", d.hModules);
+        setTxt("pModules", d.pModules);
+        setTxt("hCameras", d.hCameras);
+        setTxt("hScenes", d.hScenes);
+        setTxt("hSupport", d.hSupport);
+        setTxt("pSupport", d.pSupport);
+
+        const waBtn = document.getElementById("waSupportBtn");
+        if (waBtn) {
+          waBtn.textContent = d.waBtn;
+          waBtn.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(d.waText)}`;
+        }
+      }
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+      });
+
+      const saved = localStorage.getItem("klimator_lang");
+      applyLang(I18N[saved] ? saved : "ru");
+    })();
+  </script>
+</body>
+</html>
