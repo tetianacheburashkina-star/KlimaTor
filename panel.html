@@ -343,65 +343,6 @@
       margin-top: 2px;
       display: block;
     }
-
-    /* РЕКЛАМНЫЙ БЛОК ДЛЯ РЕКЛАМОДАТЕЛЕЙ */
-    .advertiser-slot-card {
-      background: linear-gradient(155deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.1));
-      border: 1px dashed rgba(56, 189, 248, 0.55) !important;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .advertiser-badge {
-      background: rgba(56, 189, 248, 0.2);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #38bdf8;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .advertiser-lead {
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      line-height: 1.42;
-      margin: 4px 0 10px;
-    }
-    .advertiser-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .advertiser-list li {
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .advertiser-cta-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #10b981, #0ea5e9);
-      color: #042f2e;
-      font-weight: 800;
-      font-size: 0.82rem;
-      text-decoration: none;
-      text-align: center;
-    }
-    .advertiser-cta-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -418,7 +359,6 @@
 
       <div class="topbar-controls">
         <a href="index.html" target="_top" class="icon-btn" title="Zurück zur Hauptseite" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
-        <a id="guideLinkBtn" href="guide.html" class="icon-btn" title="Guide / Инструкция" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">📖 Guide</a>
 
         <div id="connectionBadge" class="status-badge online">
           <span class="dot"></span>
@@ -594,7 +534,7 @@
 
         <div class="audio-now-playing">
           <div>
-            <div class="audio-track-title" id="audioTrackTitle">🎷 Smooth Jazz & Lounge</div>
+            <div class="audio-track-title" id="audioTrackTitle">🎻 Klassik Radio (Bach & Classic)</div>
             <div class="audio-track-sub" id="audioTrackSub">Stream bereit</div>
           </div>
           <span style="font-size:1.35rem;">🎶</span>
@@ -612,10 +552,10 @@
         </div>
 
         <div class="audio-presets" id="audioPresetsGrid">
-          <button type="button" class="audio-preset-btn active" data-preset="0">🎷 Smooth Jazz</button>
-          <button type="button" class="audio-preset-btn" data-preset="1">🕺 80s & Retro</button>
+          <button type="button" class="audio-preset-btn active" data-preset="0">🎻 Klassik Radio</button>
+          <button type="button" class="audio-preset-btn" data-preset="1">🎷 Smooth Jazz</button>
           <button type="button" class="audio-preset-btn" data-preset="2">📻 NDR Info DE</button>
-          <button type="button" class="audio-preset-btn" data-preset="3">🌊 Chill & Lounge</button>
+          <button type="button" class="audio-preset-btn" data-preset="3">🎹 Piano Lounge</button>
         </div>
 
         <audio id="ktWebAudioPlayer" preload="none"></audio>
@@ -630,7 +570,7 @@
 
         <div class="solar-hero">
           <div class="solar-watts-big" id="solarCurrentWatts">1 240 W</div>
-          <span style="font-size:0.78rem;color:#94a3b8;" id="solarGridStatus">⚡ Einspeisung / Eigenverbrauch</span>
+          <span style="font-size:0.78rem;color:#94a3b8;" id="solarGridStatus">⚡ Eigenverbrauch & Netz</span>
         </div>
 
         <div class="solar-bat-box">
@@ -660,38 +600,16 @@
           <button type="button" class="mode-btn" data-solar-mode="eco" id="solarModeEco">🌙 Sparmodus</button>
         </div>
       </article>
-
-      <!-- 8. РЕКЛАМНЫЙ БЛОК ДЛЯ РЕКЛАМОДАТЕЛЕЙ -->
-      <article class="card advertiser-slot-card" data-module="advertiser">
-        <div>
-          <div class="card-header">
-            <h2>📢 <span id="advTitle">Werbefläche für Partner</span></h2>
-            <span class="advertiser-badge" id="advBadge">ADS / PARTNER</span>
-          </div>
-          <p class="advertiser-lead" id="advLead">
-            Präsentieren Sie Ihre Marke direkt im KlimaTor-Dashboard vor Hausbesitzern und Smart-Home-Nutzern:
-          </p>
-          <ul class="advertiser-list" id="advList">
-            <li>☀️ Solartechnik, Speicher & Wechselrichter</li>
-            <li>🌡️ Klima, Wärmepumpen & Lüftungssysteme</li>
-            <li>🪟 Fenster, Rollläden, Tore & Sicherheit</li>
-            <li>🔌 Elektroinstallation, Wallbox & Smart-Geräte</li>
-          </ul>
-        </div>
-        <a id="advCtaBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="advertiser-cta-btn">
-          💬 Werbung / Partnerschaft anfragen (WhatsApp)
-        </a>
-      </article>
     </main>
 
-    <!-- EXTENDED HA ENTITIES -->
+    <!-- EXTENDED HA ENTITIES (ФИЛЬТР СЛУЖЕБНОГО МУСОРА + СВОРАЧИВАНИЕ) -->
     <section id="ha-extended-section" class="card" style="margin-top:16px;">
       <div class="card-header">
-        <h2>📡 Home Assistant: Sensors, Climate, Covers & Locks</h2>
+        <h2>📡 Home Assistant: Датчики, Климат, Шторы и Замки</h2>
         <button type="button" id="haExtRefreshBtn" class="mini-btn">🔄 Refresh</button>
       </div>
       <div id="haExtStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">
-        Waiting for Home Assistant token...
+        Ожидание токена Home Assistant...
       </div>
       <div id="haExtGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
     </section>
@@ -855,14 +773,11 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ, ИНСТРУКЦИИ И РЕКЛАМНОГО БЛОКА (DE / EN / RU) -->
+  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ И СОЛНЕЧНОЙ ПАНЕЛИ (DE / EN / RU) -->
   <script>
     (function () {
-      const WHATSAPP_PHONE = "4917661566343";
-
       const EXTRA_I18N = {
         de: {
-          guideBtn: "📖 Anleitung",
           cctvHeading: "Videoüberwachung",
           cctvSnap: "Bild",
           cctvFull: "Vollbild",
@@ -883,21 +798,9 @@
           solarSaved: "Ersparnis heute",
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Laden",
-          solarEco: "🌙 Sparmodus",
-          advTitle: "Werbefläche für Partner",
-          advBadge: "ADS / PARTNER",
-          advLead: "Präsentieren Sie Ihre Marke direkt im KlimaTor-Dashboard vor Hausbesitzern und Smart-Home-Nutzern:",
-          advItems: [
-            "☀️ Solartechnik, Speicher & Wechselrichter",
-            "🌡️ Klima, Wärmepumpen & Lüftungssysteme",
-            "🪟 Fenster, Rollläden, Tore & Sicherheit",
-            "🔌 Elektroinstallation, Wallbox & Smart-Geräte"
-          ],
-          advCta: "💬 Werbung / Partnerschaft anfragen (WhatsApp)",
-          advWaText: "Hallo! Ich möchte eine Werbefläche / Partnerschaft im KlimaTor Smart-Home-Panel anfragen."
+          solarEco: "🌙 Sparmodus"
         },
         en: {
-          guideBtn: "📖 Guide",
           cctvHeading: "Video Surveillance",
           cctvSnap: "Snap",
           cctvFull: "Fullscreen",
@@ -918,21 +821,9 @@
           solarSaved: "Saved today",
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Charge",
-          solarEco: "🌙 Eco Save",
-          advTitle: "Ad Space for Partners",
-          advBadge: "ADS / PARTNER",
-          advLead: "Showcase your brand directly inside the KlimaTor dashboard to homeowners and smart home users:",
-          advItems: [
-            "☀️ Solar Systems, Batteries & Inverters",
-            "🌡️ Climate, Heat Pumps & Ventilation",
-            "🪟 Windows, Shutters, Gates & Security",
-            "🔌 Electrical, EV Wallboxes & Smart Devices"
-          ],
-          advCta: "💬 Request Ad / Partnership (WhatsApp)",
-          advWaText: "Hello! I would like to inquire about ad placement / partnership in the KlimaTor Smart Home Panel."
+          solarEco: "🌙 Eco Save"
         },
         ru: {
-          guideBtn: "📖 Инструкция",
           cctvHeading: "Видеонаблюдение",
           cctvSnap: "Кадр",
           cctvFull: "Экран",
@@ -953,18 +844,7 @@
           solarSaved: "Экономия за день",
           solarAuto: "⚡ Авто",
           solarCharge: "🔋 Заряд АКБ",
-          solarEco: "🌙 Эконом",
-          advTitle: "Место для рекламодателей",
-          advBadge: "РЕКЛАМА / ПАРТНЁРАМ",
-          advLead: "Разместите ваше предложение прямо в интерфейсе KlimaTor для владельцев домов и умного жилья:",
-          advItems: [
-            "☀️ Солнечные станции, АКБ и инверторы",
-            "🌡️ Климат, тепловые насосы и вентиляция",
-            "🪟 Окна, рольставни, ворота и безопасность",
-            "🔌 Электрика, зарядки для авто и техника для дома"
-          ],
-          advCta: "💬 Запросить размещение в WhatsApp",
-          advWaText: "Здравствуйте! Хочу обсудить размещение рекламы / партнёрство в панели KlimaTor."
+          solarEco: "🌙 Эконом"
         }
       };
 
@@ -985,7 +865,6 @@
           if (el) el.textContent = val;
         };
 
-        setTxt("guideLinkBtn", d.guideBtn);
         setTxt("cctvCardHeading", d.cctvHeading);
         setTxt("cctvSnapBtnTxt", d.cctvSnap);
         setTxt("cctvFullBtnTxt", d.cctvFull);
@@ -1010,19 +889,6 @@
         setTxt("solarModeAuto", d.solarAuto);
         setTxt("solarModeCharge", d.solarCharge);
         setTxt("solarModeEco", d.solarEco);
-
-        setTxt("advTitle", d.advTitle);
-        setTxt("advBadge", d.advBadge);
-        setTxt("advLead", d.advLead);
-        const advList = document.getElementById("advList");
-        if (advList) {
-          advList.innerHTML = d.advItems.map(item => `<li>${item}</li>`).join("");
-        }
-        const advCta = document.getElementById("advCtaBtn");
-        if (advCta) {
-          advCta.textContent = d.advCta;
-          advCta.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(d.advWaText)}`;
-        }
       };
 
       document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -1044,14 +910,14 @@
 
       const RADIO_PRESETS = [
         {
+          title: "🎻 Klassik Radio (Bach & Classic)",
+          sub: "Klassik Radio Live • 128 kbps",
+          url: "https://stream.klassikradio.de/live/mp3-128/stream.klassikradio.de/"
+        },
+        {
           title: "🎷 Smooth Jazz & Lounge",
           sub: "Klassik Radio Lounge • 128 kbps",
           url: "https://stream.klassikradio.de/lounge/mp3-128/stream.klassikradio.de/"
-        },
-        {
-          title: "🕺 80s & Retro Hits",
-          sub: "80s80s Radio • 128 kbps",
-          url: "https://streams.80s80s.de/web/mp3-128/streams.80s80s.de/"
         },
         {
           title: "📻 NDR Info (Norddeutschland)",
@@ -1059,8 +925,8 @@
           url: "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3"
         },
         {
-          title: "🌊 Chill & Lounge",
-          sub: "Klassik Radio Piano & Chill • 128 kbps",
+          title: "🎹 Piano & Relax",
+          sub: "Klassik Radio Piano • 128 kbps",
           url: "https://stream.klassikradio.de/piano/mp3-128/stream.klassikradio.de/"
         }
       ];
@@ -1087,6 +953,8 @@
       };
 
       const EXT_PREFIXES = ["sensor.", "binary_sensor.", "climate.", "cover.", "lock."];
+      const EXT_IGNORE_RE = /^sensor\.(backup_|sun_|date|time|uptime|last_boot)|_(next_dawn|next_dusk|next_midnight|next_noon|next_rising|next_setting)$/i;
+      let showAllExtEntities = false;
 
       const cfgMode = document.getElementById("cfgMode");
       const gatewayFields = document.getElementById("gatewayFields");
@@ -1126,7 +994,6 @@
       const camModalFrame = document.getElementById("camModalFrame");
       const closeCamModalBtn = document.getElementById("closeCamModalBtn");
 
-      /* Музыка */
       const audioZoneSelect = document.getElementById("audioZoneSelect");
       const audioStateBadge = document.getElementById("audioStateBadge");
       const audioTrackTitle = document.getElementById("audioTrackTitle");
@@ -1139,7 +1006,6 @@
       const audioPresetsGrid = document.getElementById("audioPresetsGrid");
       const ktWebAudioPlayer = document.getElementById("ktWebAudioPlayer");
 
-      /* Солнечная панель */
       const solarSourceBadge = document.getElementById("solarSourceBadge");
       const solarCurrentWatts = document.getElementById("solarCurrentWatts");
       const solarBatPct = document.getElementById("solarBatPct");
@@ -1223,6 +1089,7 @@
         const pvPowerSensor = lastHAStatesCache.find(s =>
           s.entity_id.startsWith("sensor.") &&
           /solar|pv|inverter|sun/i.test(s.entity_id) &&
+          !EXT_IGNORE_RE.test(s.entity_id) &&
           (s.attributes?.unit_of_measurement === "W" || s.attributes?.unit_of_measurement === "kW") &&
           !isNaN(parseFloat(s.state))
         );
@@ -1274,16 +1141,12 @@
 
         const savedEur = (kwhToday * tariff).toFixed(2);
 
-        if (solarCurrentWatts) {
-          solarCurrentWatts.textContent = `${watts.toLocaleString("de-DE")} W`;
-        }
+        if (solarCurrentWatts) solarCurrentWatts.textContent = `${watts.toLocaleString("de-DE")} W`;
         if (solarBatPct) solarBatPct.textContent = `${batPct}%`;
         if (solarBatFill) solarBatFill.style.width = `${batPct}%`;
         if (solarTodayKwh) solarTodayKwh.textContent = `${kwhToday.toFixed(1)} kWh`;
         if (solarSavedEur) solarSavedEur.textContent = `+${savedEur} €`;
-        if (solarSourceBadge) {
-          solarSourceBadge.textContent = isRealHA ? "HA SOLAR" : "PV LIVE";
-        }
+        if (solarSourceBadge) solarSourceBadge.textContent = isRealHA ? "HA SOLAR" : "PV LIVE";
       }
 
       document.querySelectorAll("[data-solar-mode]").forEach(btn => {
@@ -2027,17 +1890,37 @@
           syncMediaPlayersFromHA();
           updateSolarCardFromHA();
 
-          const extEntities = allStates.filter(s =>
-            EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))
-          );
+          const extEntities = allStates.filter(s => {
+            if (!EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))) return false;
+            if (EXT_IGNORE_RE.test(s.entity_id)) return false;
+            if (s.state === "unknown" || s.state === "unavailable") return false;
+            return true;
+          });
+
           if (haExtStatus && haExtGrid) {
-            haExtStatus.textContent = `Entities (sensor / binary_sensor / climate / cover / lock): ${extEntities.length}`;
-            haExtGrid.innerHTML = extEntities.map(renderExtendedEntityCard).join("");
+            if (extEntities.length === 0) {
+              haExtStatus.innerHTML = `Активных датчиков дома пока нет <span style="opacity:0.7;">(служебные backup и sun скрыты)</span>`;
+              haExtGrid.innerHTML = "";
+            } else {
+              const visibleList = showAllExtEntities ? extEntities : extEntities.slice(0, 4);
+              const toggleBtnHtml = extEntities.length > 4
+                ? ` <button type="button" id="toggleExtCollapseBtn" class="mini-btn" style="margin-left:8px;padding:3px 8px;font-size:0.74rem;">${showAllExtEntities ? "▲ Свернуть" : `▼ Показать все (${extEntities.length})`}</button>`
+                : "";
+              haExtStatus.innerHTML = `Датчики и устройства дома: <strong>${extEntities.length}</strong>${toggleBtnHtml}`;
+              haExtGrid.innerHTML = visibleList.map(renderExtendedEntityCard).join("");
+              const toggleBtn = document.getElementById("toggleExtCollapseBtn");
+              if (toggleBtn) {
+                toggleBtn.addEventListener("click", () => {
+                  showAllExtEntities = !showAllExtEntities;
+                  syncHomeAssistantDevices(false, true);
+                });
+              }
+            }
           }
 
           if (!silent) {
             const camCount = getAllCamerasList().length;
-            addLog(`✅ HA Sync: lights — ${lights.length}, cams — ${camCount}, other — ${extEntities.length}`);
+            addLog(`✅ HA Sync: lights — ${lights.length}, cams — ${camCount}, sensors — ${extEntities.length}`);
           }
         } catch (err) {
           if (haExtStatus) haExtStatus.textContent = `⚠️ Home Assistant: ${err.message}`;
