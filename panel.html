@@ -343,6 +343,74 @@
       margin-top: 2px;
       display: block;
     }
+
+    /* КОММЕРЧЕСКИЙ ЗАМОК НА ПЛАТНЫЕ МОДУЛИ (ДЛЯ СБОРКИ APK НА ПРОДАЖУ) */
+    .card.module-locked {
+      position: relative;
+      overflow: hidden;
+    }
+    .module-lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(8, 18, 26, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      border-radius: inherit;
+    }
+    .module-lock-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+    .module-lock-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .module-lock-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      max-width: 310px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .module-lock-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .wa-order-btn {
+      background: #10b981;
+      color: #042f2e;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wa-order-btn:hover { background: #34d399; }
+    .code-unlock-btn {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .code-unlock-btn:hover { background: rgba(56, 189, 248, 0.3); }
   </style>
 </head>
 <body>
@@ -385,10 +453,10 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (ВСЕ БЛОКИ ОТКРЫТЫ) -->
+    <!-- MAIN DASHBOARD GRID (КОММЕРЧЕСКАЯ СБОРКА ПОД APK: ЗАМКИ НА ДВЕРЬ, ВИДЕО, МУЗЫКУ И СОЛЯР) -->
     <main class="dashboard-grid">
-      <!-- 1. CLIMATE & HEATING -->
-      <article class="card">
+      <!-- 1. CLIMATE & HEATING (ОТКРЫТО В БАЗЕ) -->
+      <article class="card" data-module="climate">
         <div class="card-header">
           <h2>🌡️ <span data-i18n="climateTitle">Klima & Heizung</span></h2>
           <span class="badge-pill" id="climateModeLabel">Komfort</span>
@@ -411,8 +479,8 @@
         </div>
       </article>
 
-      <!-- 2. BLINDS / SHUTTERS -->
-      <article class="card">
+      <!-- 2. BLINDS / SHUTTERS (ОТКРЫТО В БАЗЕ) -->
+      <article class="card" data-module="blinds">
         <div class="card-header">
           <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
           <span class="badge-pill"><span id="blindPercent">35</span>%</span>
@@ -434,8 +502,8 @@
         </div>
       </article>
 
-      <!-- 3. ACCESS & SECURITY -->
-      <article class="card">
+      <!-- 3. ACCESS & SECURITY (ЗАКРЫТО ЗАМКОМ — КОД 2026) -->
+      <article class="card" data-module="security">
         <div class="card-header">
           <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
           <span class="badge-pill secure" id="lockStatusBadge" data-i18n="locked">Verriegelt</span>
@@ -453,8 +521,8 @@
         </div>
       </article>
 
-      <!-- 4. LIGHTS & ENERGY -->
-      <article class="card">
+      <!-- 4. LIGHTS & ENERGY (ОТКРЫТО В БАЗЕ) -->
+      <article class="card" data-module="lights">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -485,8 +553,8 @@
         <div id="lampsListContainer" class="lamps-container"></div>
       </article>
 
-      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ОТКРЫТО) -->
-      <article class="card cctv-card" id="ha-cameras-section">
+      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ЗАМКОМ — КОД 8888) -->
+      <article class="card cctv-card" id="ha-cameras-section" data-module="cctv">
         <div class="card-header">
           <h2>📹 <span id="cctvCardHeading">Videoüberwachung</span></h2>
           <span id="cctvStreamBadge" class="camera-status-pill">SNAP</span>
@@ -521,8 +589,8 @@
         </div>
       </article>
 
-      <!-- 6. МУЗЫКА И АУДИО (ОТКРЫТО) -->
-      <article class="card">
+      <!-- 6. МУЗЫКА И АУДИО (ЗАКРЫТО ЗАМКОМ — КОД 5555) -->
+      <article class="card" data-module="audio">
         <div class="card-header">
           <h2>🎵 <span id="audioCardHeading">Musik & Multiroom</span></h2>
           <span class="badge-pill" id="audioStateBadge">Pause</span>
@@ -561,8 +629,8 @@
         <audio id="ktWebAudioPlayer" preload="none"></audio>
       </article>
 
-      <!-- 7. СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ (ОТКРЫТО) -->
-      <article class="card">
+      <!-- 7. СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ (ЗАКРЫТО ЗАМКОМ — КОД 3333) -->
+      <article class="card" data-module="solar">
         <div class="card-header">
           <h2>☀️ <span id="solarCardHeading">Solar & Speicher</span></h2>
           <span class="solar-sub-pill" id="solarSourceBadge">PV LIVE</span>
@@ -731,6 +799,11 @@
         <input type="number" id="cfgTariff" step="0.01" value="0.35" />
       </div>
 
+      <div class="settings-divider">🔒 Управление платными модулями</div>
+      <div class="form-group">
+        <button type="button" id="resetLocksCfgBtn" class="mini-btn danger" style="width:100%;">🔒 Заблокировать платные модули (сброс 0000)</button>
+      </div>
+
       <div class="modal-actions">
         <button id="saveSettingsBtn" class="primary-btn" data-i18n="save">Speichern</button>
       </div>
@@ -749,6 +822,22 @@
       <p id="pinError" class="error-text hidden" data-i18n="wrongPin">Falscher PIN-Code!</p>
       <div class="modal-actions">
         <button id="confirmPinBtn" class="primary-btn" data-i18n="confirm">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: КОД АКТИВАЦИИ ДОП. МОДУЛЯ -->
+  <div id="addonCodeModal" class="modal hidden">
+    <div class="modal-content small">
+      <div class="modal-header">
+        <h3 id="addonModalTitle">🔓 Modul aktivieren</h3>
+        <button class="close-modal" id="closeAddonModalBtn">✕</button>
+      </div>
+      <p class="hint-text" id="addonModalHint">Aktivierungscode eingeben (oder 0000 zum Sperren):</p>
+      <input type="text" id="addonCodeInput" maxlength="10" placeholder="Code (2026 / 8888 / 5555 / 3333)" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
+      <p id="addonCodeError" class="error-text hidden">Falscher Aktivierungscode!</p>
+      <div class="modal-actions">
+        <button id="confirmAddonCodeBtn" class="primary-btn">Aktivieren</button>
       </div>
     </div>
   </div>
@@ -773,7 +862,7 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ И СОЛНЕЧНОЙ ПАНЕЛИ (DE / EN / RU) -->
+  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ И КОММЕРЧЕСКИХ ЗАМКОВ (DE / EN / RU) -->
   <script>
     (function () {
       const EXTRA_I18N = {
@@ -798,7 +887,19 @@
           solarSaved: "Ersparnis heute",
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Laden",
-          solarEco: "🌙 Sparmodus"
+          solarEco: "🌙 Sparmodus",
+          lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
+          lockWaBtn: "💬 Per WhatsApp bestellen",
+          lockCodeBtn: "🔑 Code eingeben",
+          modalHint: "Aktivierungscode eingeben (0000 = wieder sperren):",
+          modalErr: "Falscher Aktivierungscode!",
+          modalConfirm: "Aktivieren",
+          modules: {
+            security: "Modul «Zugang & Smart Lock»",
+            cctv: "Modul «Videoüberwachung CCTV»",
+            audio: "Modul «Musik & Multiroom»",
+            solar: "Modul «Solar & Speicher»"
+          }
         },
         en: {
           cctvHeading: "Video Surveillance",
@@ -821,7 +922,19 @@
           solarSaved: "Saved today",
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Charge",
-          solarEco: "🌙 Eco Save"
+          solarEco: "🌙 Eco Save",
+          lockDesc: "Optional paid add-on. Order activation or enter your unlock code.",
+          lockWaBtn: "💬 Order via WhatsApp",
+          lockCodeBtn: "🔑 Enter Code",
+          modalHint: "Enter activation code (or 0000 to lock again):",
+          modalErr: "Invalid activation code!",
+          modalConfirm: "Activate",
+          modules: {
+            security: "«Access & Smart Lock» Module",
+            cctv: "«CCTV Surveillance» Module",
+            audio: "«Music & Multiroom» Module",
+            solar: "«Solar & Battery» Module"
+          }
         },
         ru: {
           cctvHeading: "Видеонаблюдение",
@@ -844,7 +957,19 @@
           solarSaved: "Экономия за день",
           solarAuto: "⚡ Авто",
           solarCharge: "🔋 Заряд АКБ",
-          solarEco: "🌙 Эконом"
+          solarEco: "🌙 Эконом",
+          lockDesc: "Опция доступна за дополнительную плату. Закажите подключение или введите код активации.",
+          lockWaBtn: "💬 Заказать в WhatsApp",
+          lockCodeBtn: "🔑 Ввести код",
+          modalHint: "Введите код активации (или 0000 для сброса замков):",
+          modalErr: "Неверный код активации!",
+          modalConfirm: "Активировать",
+          modules: {
+            security: "Модуль «Доступ и умный замок»",
+            cctv: "Модуль «Видеонаблюдение CCTV»",
+            audio: "Модуль «Музыка и Аудио»",
+            solar: "Модуль «Солнечная станция»"
+          }
         }
       };
 
@@ -889,6 +1014,14 @@
         setTxt("solarModeAuto", d.solarAuto);
         setTxt("solarModeCharge", d.solarCharge);
         setTxt("solarModeEco", d.solarEco);
+
+        setTxt("addonModalHint", d.modalHint);
+        setTxt("addonCodeError", d.modalErr);
+        setTxt("confirmAddonCodeBtn", d.modalConfirm);
+
+        if (typeof window.ktReapplyLocks === "function") {
+          window.ktReapplyLocks();
+        }
       };
 
       document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -900,6 +1033,168 @@
       window.addEventListener("DOMContentLoaded", () => {
         setTimeout(window.applyExtraTranslations, 60);
       });
+    })();
+  </script>
+
+  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ДЛЯ ОСНОВНОЙ ПАНЕЛИ / APK (2026 / 8888 / 5555 / 3333 + СБРОС 0000) -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "kt_unlocked_modules_main";
+      const DEFAULT_LOCKED = ["security", "cctv", "audio", "solar"];
+      const UNLOCK_CODES = {
+        security: ["2026", "7777"],
+        cctv: ["8888", "7777"],
+        audio: ["5555", "7777"],
+        solar: ["3333", "7777"]
+      };
+      const MASTER_CODE = "7777";
+      const RESET_CODE = "0000";
+      const WHATSAPP_PHONE = "4917661566343";
+
+      let activeTargetModule = null;
+      const modal = document.getElementById("addonCodeModal");
+      const modalTitle = document.getElementById("addonModalTitle");
+      const codeInput = document.getElementById("addonCodeInput");
+      const codeError = document.getElementById("addonCodeError");
+      const confirmBtn = document.getElementById("confirmAddonCodeBtn");
+      const closeBtn = document.getElementById("closeAddonModalBtn");
+      const resetLocksCfgBtn = document.getElementById("resetLocksCfgBtn");
+
+      function getUnlockedList() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveUnlockedModule(mod) {
+        const list = getUnlockedList();
+        if (mod === "ALL") {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LOCKED));
+          return;
+        }
+        if (!list.includes(mod)) {
+          list.push(mod);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+      }
+
+      function resetAllLocks() {
+        localStorage.removeItem(STORAGE_KEY);
+        applyModuleLocks();
+      }
+
+      function applyModuleLocks() {
+        const unlocked = getUnlockedList();
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
+          lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
+          lockWaBtn: "💬 Per WhatsApp bestellen",
+          lockCodeBtn: "🔑 Code eingeben",
+          modules: {
+            security: "Modul «Zugang & Smart Lock»",
+            cctv: "Modul «Videoüberwachung CCTV»",
+            audio: "Modul «Musik & Multiroom»",
+            solar: "Modul «Solar & Speicher»"
+          }
+        };
+
+        DEFAULT_LOCKED.forEach(mod => {
+          const card = document.querySelector(`[data-module="${mod}"]`);
+          if (!card) return;
+          const existingOverlay = card.querySelector(".module-lock-overlay");
+
+          if (unlocked.includes(mod)) {
+            card.classList.remove("module-locked");
+            if (existingOverlay) existingOverlay.remove();
+            return;
+          }
+
+          card.classList.add("module-locked");
+          const title = (d.modules && d.modules[mod]) || "Add-on Module";
+          const waText = encodeURIComponent(`KlimaTor Pro: ${title}`);
+
+          if (existingOverlay) {
+            existingOverlay.querySelector(".module-lock-title").textContent = title;
+            existingOverlay.querySelector(".module-lock-desc").textContent = d.lockDesc;
+            const waLink = existingOverlay.querySelector(".wa-order-btn");
+            waLink.textContent = d.lockWaBtn;
+            waLink.href = `https://wa.me/${WHATSAPP_PHONE}?text=${waText}`;
+            existingOverlay.querySelector(".code-unlock-btn").textContent = d.lockCodeBtn;
+            return;
+          }
+
+          const overlay = document.createElement("div");
+          overlay.className = "module-lock-overlay";
+          overlay.innerHTML = `
+            <div class="module-lock-icon">🔒</div>
+            <div class="module-lock-title">${title}</div>
+            <div class="module-lock-desc">${d.lockDesc}</div>
+            <div class="module-lock-actions">
+              <a href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}" target="_blank" rel="noopener" class="wa-order-btn">${d.lockWaBtn}</a>
+              <button type="button" class="code-unlock-btn">${d.lockCodeBtn}</button>
+            </div>
+          `;
+          overlay.querySelector(".code-unlock-btn").addEventListener("click", () => {
+            activeTargetModule = mod;
+            const curDict = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : d;
+            const curTitle = (curDict.modules && curDict.modules[mod]) || title;
+            if (modalTitle) modalTitle.textContent = `🔓 ${curTitle}`;
+            if (codeError) codeError.classList.add("hidden");
+            if (codeInput) codeInput.value = "";
+            if (modal) modal.classList.remove("hidden");
+            setTimeout(() => codeInput && codeInput.focus(), 50);
+          });
+          card.appendChild(overlay);
+        });
+      }
+
+      window.ktReapplyLocks = applyModuleLocks;
+
+      if (closeBtn) closeBtn.addEventListener("click", () => modal && modal.classList.add("hidden"));
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.add("hidden");
+        });
+      }
+
+      if (resetLocksCfgBtn) {
+        resetLocksCfgBtn.addEventListener("click", () => {
+          resetAllLocks();
+          const settingsModal = document.getElementById("settingsModal");
+          if (settingsModal) settingsModal.classList.add("hidden");
+        });
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener("click", () => {
+          const entered = String(codeInput ? codeInput.value : "").trim();
+
+          if (entered === RESET_CODE) {
+            resetAllLocks();
+            if (modal) modal.classList.add("hidden");
+            return;
+          }
+
+          if (!activeTargetModule) return;
+          const validCodes = UNLOCK_CODES[activeTargetModule] || [MASTER_CODE];
+
+          if (entered === MASTER_CODE) {
+            saveUnlockedModule("ALL");
+            if (modal) modal.classList.add("hidden");
+            applyModuleLocks();
+          } else if (validCodes.includes(entered)) {
+            saveUnlockedModule(activeTargetModule);
+            if (modal) modal.classList.add("hidden");
+            applyModuleLocks();
+          } else {
+            if (codeError) codeError.classList.remove("hidden");
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", applyModuleLocks);
     })();
   </script>
 
