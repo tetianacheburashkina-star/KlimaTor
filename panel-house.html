@@ -655,14 +655,14 @@
       </article>
     </main>
 
-    <!-- EXTENDED HA ENTITIES -->
+    <!-- EXTENDED HA ENTITIES (ФИЛЬТР СЛУЖЕБНОГО МУСОРА + СВОРАЧИВАНИЕ) -->
     <section id="ha-extended-section" class="card" style="margin-top:16px;">
       <div class="card-header">
-        <h2>📡 Home Assistant: Sensors, Climate, Covers & Locks</h2>
+        <h2>📡 Home Assistant: Датчики, Климат, Шторы и Замки</h2>
         <button type="button" id="haExtRefreshBtn" class="mini-btn">🔄 Refresh</button>
       </div>
       <div id="haExtStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">
-        Waiting for Home Assistant token...
+        Ожидание токена Home Assistant...
       </div>
       <div id="haExtGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
     </section>
@@ -1242,6 +1242,8 @@
       };
 
       const EXT_PREFIXES = ["sensor.", "binary_sensor.", "climate.", "cover.", "lock."];
+      const EXT_IGNORE_RE = /^sensor\.(backup_|sun_|date|time|uptime|last_boot)|_(next_dawn|next_dusk|next_midnight|next_noon|next_rising|next_setting)$/i;
+      let showAllExtEntities = false;
 
       const cfgMode = document.getElementById("cfgMode");
       const gatewayFields = document.getElementById("gatewayFields");
@@ -2090,17 +2092,37 @@
           renderCamerasGrid();
           syncMediaPlayersFromHA();
 
-          const extEntities = allStates.filter(s =>
-            EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))
-          );
+          const extEntities = allStates.filter(s => {
+            if (!EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))) return false;
+            if (EXT_IGNORE_RE.test(s.entity_id)) return false;
+            if (s.state === "unknown" || s.state === "unavailable") return false;
+            return true;
+          });
+
           if (haExtStatus && haExtGrid) {
-            haExtStatus.textContent = `Entities (sensor / binary_sensor / climate / cover / lock): ${extEntities.length}`;
-            haExtGrid.innerHTML = extEntities.map(renderExtendedEntityCard).join("");
+            if (extEntities.length === 0) {
+              haExtStatus.innerHTML = `Активных датчиков дома пока нет <span style="opacity:0.7;">(служебные backup и sun скрыты)</span>`;
+              haExtGrid.innerHTML = "";
+            } else {
+              const visibleList = showAllExtEntities ? extEntities : extEntities.slice(0, 4);
+              const toggleBtnHtml = extEntities.length > 4
+                ? ` <button type="button" id="toggleExtCollapseBtn" class="mini-btn" style="margin-left:8px;padding:3px 8px;font-size:0.74rem;">${showAllExtEntities ? "▲ Свернуть" : `▼ Показать все (${extEntities.length})`}</button>`
+                : "";
+              haExtStatus.innerHTML = `Датчики и устройства дома: <strong>${extEntities.length}</strong>${toggleBtnHtml}`;
+              haExtGrid.innerHTML = visibleList.map(renderExtendedEntityCard).join("");
+              const toggleBtn = document.getElementById("toggleExtCollapseBtn");
+              if (toggleBtn) {
+                toggleBtn.addEventListener("click", () => {
+                  showAllExtEntities = !showAllExtEntities;
+                  syncHomeAssistantDevices(false, true);
+                });
+              }
+            }
           }
 
           if (!silent) {
             const camCount = getAllCamerasList().length;
-            addLog(`✅ HA Sync: lights — ${lights.length}, cams — ${camCount}, other — ${extEntities.length}`);
+            addLog(`✅ HA Sync: lights — ${lights.length}, cams — ${camCount}, sensors — ${extEntities.length}`);
           }
         } catch (err) {
           if (haExtStatus) haExtStatus.textContent = `⚠️ Home Assistant: ${err.message}`;
