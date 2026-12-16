@@ -1465,7 +1465,7 @@
     })();
   </script>
 
-  <!-- ЧИСТЫЙ ДРАЙВЕР БЕЗ ЛИЧНЫХ ССЫЛОК И ДУБЛИРОВАНИЯ КАМЕРЫ (ДЛЯ СБОРКИ APK) -->
+  <!-- ЧИСТЫЙ ДРАЙВЕР БЕЗ ЛИЧНЫХ ССЫЛОК И СО СТАБИЛЬНЫМ ВИДЕОПОТОКОМ (ДЛЯ СБОРКИ APK) -->
   <script>
     (function () {
       const YA_DOMA_LABEL_ID = "ya_doma";
@@ -2313,11 +2313,31 @@
           cctvMainFrame.src = spec.url;
         } else if (cctvMainImg) {
           cctvMainImg.classList.remove("hidden");
-          cctvMainImg.onerror = () => {
-            cctvMainImg.classList.add("hidden");
-            if (cctvPlaceholder) {
-              cctvPlaceholder.textContent = `No signal (${cam.source})`;
-              cctvPlaceholder.classList.remove("hidden");
+          cctvMainImg.onerror = async () => {
+            if (cam.protocol === "ha" && state.haUrl && state.haToken) {
+              try {
+                const baseUrl = state.haUrl.trim().replace(/\/+$/, "");
+                const res = await fetch(`${baseUrl}/api/camera_proxy/${cam.source}?_t=${Date.now()}`, {
+                  headers: { "Authorization": `Bearer ${state.haToken.trim()}` }
+                });
+                if (res.ok) {
+                  const blob = await res.blob();
+                  const oldUrl = cctvMainImg.dataset.blobUrl;
+                  if (oldUrl) URL.revokeObjectURL(oldUrl);
+                  const newBlobUrl = URL.createObjectURL(blob);
+                  cctvMainImg.dataset.blobUrl = newBlobUrl;
+                  cctvMainImg.onerror = null;
+                  cctvMainImg.src = newBlobUrl;
+                  return;
+                }
+              } catch (e) {}
+            }
+            if (!cctvMainImg.complete || cctvMainImg.naturalWidth === 0) {
+              cctvMainImg.classList.add("hidden");
+              if (cctvPlaceholder) {
+                cctvPlaceholder.textContent = `No signal (${cam.source})`;
+                cctvPlaceholder.classList.remove("hidden");
+              }
             }
           };
           cctvMainImg.src = spec.url;
@@ -2405,14 +2425,24 @@
 
       function restartCameraTimer() {
         if (cameraTimer) clearInterval(cameraTimer);
-        cameraTimer = setInterval(() => {
+        cameraTimer = setInterval(async () => {
           if (!camAutoRefreshToggle || !camAutoRefreshToggle.checked) return;
           if (state.mode === "demo") return;
           const cams = getAllCamerasList();
           const cam = cams[state.selectedCamIndex];
           if (!cam || liveCameraSet.has(cam.source)) return;
+
+          if (cam.protocol === "ha" && (!window._ktLastCamStateSync || Date.now() - window._ktLastCamStateSync > 30000)) {
+            window._ktLastCamStateSync = Date.now();
+            try {
+              lastHAStatesCache = await fetchHAStates();
+            } catch (e) {}
+          }
+
           const spec = buildCameraMediaSpec(cam, false);
-          if (spec.type === "img" && spec.url && cctvMainImg && !cctvMainImg.classList.contains("hidden")) {
+          if (spec.type === "img" && spec.url && cctvMainImg) {
+            cctvMainImg.classList.remove("hidden");
+            if (cctvPlaceholder) cctvPlaceholder.classList.add("hidden");
             cctvMainImg.src = spec.url;
           }
         }, 5000);
