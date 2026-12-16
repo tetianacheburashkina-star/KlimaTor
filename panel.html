@@ -1473,7 +1473,7 @@
       function escapeAttr(str) {
         const div = document.createElement("div");
         div.textContent = String(str ?? "");
-        return div.innerHTML.replace(/"/g, """);
+        return div.innerHTML.split('"').join("'");
       }
 
       const RADIO_PRESETS = [
@@ -2481,7 +2481,6 @@
           const allStates = await fetchHAStates();
           lastHAStatesCache = allStates;
 
-          // Обновляем статусы уже добавленных устройств; авто-добавляем ТОЛЬКО реальные светильники (light.*)
           const haLightEntities = allStates.filter(s => s.entity_id.startsWith("light."));
           if (state.haLamps.length > 0 || (autoAddNew && haLightEntities.length > 0)) {
             state.haLamps.forEach(lamp => {
@@ -2917,7 +2916,7 @@
         });
       }
 
-      if (quickSyncHaBtn) quickSyncHaBtn.addEventListener("click", () => syncHomeAssistantDevices(false, false));
+      if (quickSyncHaBtn) quickSyncHaBtn.addEventListener("click", () => syncHomeAssistantDevices(state.haLamps.length === 0, false));
       if (haExtRefreshBtn) haExtRefreshBtn.addEventListener("click", () => syncHomeAssistantDevices(false, false));
 
       function renderSettingsLamps() {
@@ -3089,7 +3088,7 @@
         if (settingsModal) settingsModal.classList.add("hidden");
 
         if (state.mode !== "demo") {
-          syncHomeAssistantDevices(false, false);
+          syncHomeAssistantDevices(state.haLamps.length === 0, false);
         }
       }, true);
 
@@ -3248,7 +3247,7 @@
         setTimeout(() => {
           updateHeaderStatus();
           if (state.mode !== "demo") {
-            syncHomeAssistantDevices(false, true);
+            syncHomeAssistantDevices(state.haLamps.length === 0, true);
           }
         }, 250);
       });
