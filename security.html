@@ -35,7 +35,6 @@
       padding: 16px;
     }
 
-    /* HEADER */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -79,7 +78,6 @@
     .brand h1 {
       margin: 0;
       font-size: 1.2rem;
-      letter-spacing: 0.01em;
     }
 
     .brand-sub {
@@ -145,7 +143,6 @@
     .btn.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
     .btn.active { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; }
 
-    /* MODES BAR */
     .modes-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -162,23 +159,18 @@
       font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s ease;
     }
 
-    .mode-btn:hover { border-color: var(--cyan); }
     .mode-btn.active {
       background: rgba(56, 189, 248, 0.16);
       border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
     }
 
     .mode-btn[data-security-mode="Охрана"].active {
       background: rgba(239, 68, 68, 0.2);
       border-color: var(--red);
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
     }
 
-    /* MAIN GRID */
     .layout {
       display: grid;
       grid-template-columns: 1.8fr 1fr;
@@ -212,12 +204,16 @@
 
     .cam-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
     .cam-grid.single {
       grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 640px) {
+      .cam-grid { grid-template-columns: 1fr; }
     }
 
     .cam-box {
@@ -250,9 +246,10 @@
 
     .cam-placeholder {
       text-align: center;
-      padding: 16px;
+      padding: 14px;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      line-height: 1.4;
     }
 
     .cam-tag {
@@ -283,19 +280,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       padding: 8px 10px;
       background: var(--card-2);
       border-top: 1px solid var(--border-soft);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .cam-entity {
       font-family: monospace;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--muted);
+      word-break: break-all;
     }
 
-    /* ZONES */
     .zones-list {
       display: flex;
       flex-direction: column;
@@ -324,6 +322,7 @@
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
+      white-space: nowrap;
     }
 
     .zone-badge.alert {
@@ -331,13 +330,12 @@
       color: #fca5a5;
     }
 
-    /* LOG */
     .log-card { margin-top: 14px; }
     .log-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 180px;
+      max-height: 200px;
       overflow-y: auto;
       font-family: monospace;
       font-size: 0.78rem;
@@ -349,7 +347,6 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    /* MODAL */
     .modal {
       position: fixed;
       inset: 0;
@@ -366,7 +363,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
       background: #0f172a;
@@ -433,7 +430,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- HEADER -->
     <header class="topbar">
       <div class="brand">
         <div class="logo-wrap">
@@ -457,14 +453,12 @@
       </div>
     </header>
 
-    <!-- MODES -->
     <section class="modes-bar">
       <button type="button" class="mode-btn active" data-security-mode="Дома">🏠 Дома</button>
       <button type="button" class="mode-btn" data-security-mode="Ночь">🌙 Ночь</button>
       <button type="button" class="mode-btn" data-security-mode="Охрана">🚨 Охрана</button>
     </section>
 
-    <!-- MAIN -->
     <main class="layout">
       <section class="card">
         <div class="card-head">
@@ -481,13 +475,12 @@
       <aside class="card">
         <div class="card-head">
           <h2>⚡ Зоны и датчики</h2>
-          <span class="pill" id="zoneCountPill">0</span>
+          <span class="pill" id="zoneCountPill">Зон: 4</span>
         </div>
         <div class="zones-list" id="zonesList"></div>
       </aside>
     </main>
 
-    <!-- EVENT LOG -->
     <section class="card log-card">
       <div class="card-head">
         <h2>📋 Журнал событий</h2>
@@ -497,7 +490,6 @@
     </section>
   </div>
 
-  <!-- SETTINGS MODAL -->
   <div class="modal hidden" id="settingsModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -514,9 +506,13 @@
           <label>API-токен (Long-Lived Access Token)</label>
           <input type="password" id="cfgHaToken" placeholder="Вставьте Bearer-токен из HA" />
         </div>
-        <div style="grid-column: 1 / -1;">
+        <div>
           <label>Сущность режима охраны (input_select)</label>
           <input type="text" id="cfgModeEntity" placeholder="input_select.prikhozhaia_rezhim_ohrany" />
+        </div>
+        <div>
+          <label>Прокси-путь на сервере (опционально, без CORS)</label>
+          <input type="text" id="cfgProxyBase" placeholder="например /ha-proxy" />
         </div>
       </div>
 
@@ -540,20 +536,23 @@
         haUrl: "https://ha.chebur.shop",
         haToken: "",
         modeEntity: "input_select.prikhozhaia_rezhim_ohrany",
+        proxyBase: "",
         cameras: [
-          {
-            room: "Прихожая",
-            zone: "Входная дверь",
-            entityId: "camera.lsc_smart_indoor_camera",
-            sensorId: ""
-          }
+          { room: "Прихожая", zone: "Входная дверь", entityId: "camera.lsc_smart_indoor_camera", sensorId: "" },
+          { room: "Гостиная", zone: "Основной зал", entityId: "camera.living_room_cam", sensorId: "" },
+          { room: "Двор", zone: "Периметр", entityId: "camera.yard_cam", sensorId: "" },
+          { room: "Гараж", zone: "Ворота", entityId: "camera.garage_cam", sensorId: "" }
         ]
       };
 
-      let cfg = { ...DEFAULT_CONFIG };
+      let cfg = {
+        ...DEFAULT_CONFIG,
+        cameras: DEFAULT_CONFIG.cameras.map((c) => ({ ...c }))
+      };
       let blobUrls = new Map();
       let pollTimer = null;
       let isSingleView = false;
+      let lastErrorText = "";
 
       const camGrid = document.getElementById("camGrid");
       const zonesList = document.getElementById("zonesList");
@@ -567,6 +566,7 @@
       const cfgHaUrl = document.getElementById("cfgHaUrl");
       const cfgHaToken = document.getElementById("cfgHaToken");
       const cfgModeEntity = document.getElementById("cfgModeEntity");
+      const cfgProxyBase = document.getElementById("cfgProxyBase");
       const cfgCamsList = document.getElementById("cfgCamsList");
 
       function addLog(msg) {
@@ -588,9 +588,10 @@
             cfg.haUrl = (parsed.haUrl || DEFAULT_CONFIG.haUrl).trim().replace(/\/+$/, "");
             cfg.haToken = (parsed.haToken || "").trim();
             cfg.modeEntity = (parsed.modeEntity || DEFAULT_CONFIG.modeEntity).trim();
+            cfg.proxyBase = (parsed.proxyBase || "").trim().replace(/\/+$/, "");
             cfg.cameras = Array.isArray(parsed.cameras) && parsed.cameras.length > 0
               ? parsed.cameras
-              : DEFAULT_CONFIG.cameras;
+              : DEFAULT_CONFIG.cameras.map((c) => ({ ...c }));
           }
         } catch (e) {
           addLog("Ошибка чтения localStorage: " + e.message);
@@ -612,16 +613,30 @@
         return d.innerHTML;
       }
 
-      async function haFetch(path, options = {}) {
-        if (!cfg.haUrl || !cfg.haToken) {
-          throw new Error("Не указан URL или токен Home Assistant");
+      function formatFetchError(err, path) {
+        if (err && err.name === "TypeError") {
+          return `Сеть/CORS при запросе к ${path} (проверь cors_allowed_origins в HA или прокси)`;
         }
-        const res = await fetch(`${cfg.haUrl}${path}`, {
+        return err && err.message ? err.message : String(err);
+      }
+
+      async function haFetch(path, options = {}) {
+        const base = cfg.proxyBase ? cfg.proxyBase : cfg.haUrl;
+        if (!base) {
+          throw new Error("Не указан URL шлюза Home Assistant");
+        }
+        if (!cfg.proxyBase && !cfg.haToken) {
+          throw new Error("Не указан Long-Lived Access Token");
+        }
+        const headers = {
+          ...(options.headers || {})
+        };
+        if (cfg.haToken) {
+          headers.Authorization = `Bearer ${cfg.haToken}`;
+        }
+        const res = await fetch(`${base}${path}`, {
           ...options,
-          headers: {
-            Authorization: `Bearer ${cfg.haToken}`,
-            ...(options.headers || {})
-          }
+          headers
         });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status} (${path})`);
@@ -642,9 +657,9 @@
             <div class="cam-stage">
               <img data-cam-entity="${escapeHtml(cam.entityId)}" class="hidden" alt="${escapeHtml(cam.room)}" />
               <div class="cam-placeholder" id="ph_${idx}">
-                ${cfg.haToken ? "Загрузка кадра из Home Assistant..." : "Откройте «Настройки» и введите API-токен HA"}
+                ${cfg.haToken || cfg.proxyBase ? "Ожидание ответа от Home Assistant..." : "Откройте «Настройки» и укажите токен HA"}
               </div>
-              <span class="cam-tag" id="tag_${idx}">● ${cfg.haToken ? "LIVE" : "DEMO"}</span>
+              <span class="cam-tag" id="tag_${idx}">● ${cfg.haToken || cfg.proxyBase ? "HA" : "DEMO"}</span>
               <span class="cam-time" id="time_${idx}">--:--:--</span>
             </div>
             <div class="cam-foot">
@@ -684,25 +699,31 @@
       }
 
       async function syncSecurityMode() {
-        if (!cfg.modeEntity || !cfg.haToken) return;
-        const res = await haFetch(`/api/states/${encodeURIComponent(cfg.modeEntity)}`);
-        const data = await res.json();
-        const current = data.state;
-        document.querySelectorAll("[data-security-mode]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.securityMode === current);
-        });
+        if (!cfg.modeEntity || (!cfg.haToken && !cfg.proxyBase)) return;
+        const path = `/api/states/${encodeURIComponent(cfg.modeEntity)}`;
+        try {
+          const res = await haFetch(path);
+          const data = await res.json();
+          const current = data.state;
+          document.querySelectorAll("[data-security-mode]").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.securityMode === current);
+          });
+        } catch (err) {
+          throw new Error(`Режим: ${formatFetchError(err, path)}`);
+        }
       }
 
       async function setSecurityMode(option) {
-        if (!cfg.haToken) {
+        if (!cfg.haToken && !cfg.proxyBase) {
           addLog(`ℹ️ Локально выбран режим «${option}» (токен HA не задан)`);
           document.querySelectorAll("[data-security-mode]").forEach((b) => {
             b.classList.toggle("active", b.dataset.securityMode === option);
           });
           return;
         }
+        const path = "/api/services/input_select/select_option";
         try {
-          await haFetch("/api/services/input_select/select_option", {
+          await haFetch(path, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -713,8 +734,9 @@
           addLog(`✅ Режим охраны в HA переключён на «${option}»`);
           await syncSecurityMode();
         } catch (err) {
-          addLog(`❌ Ошибка переключения режима: ${err.message}`);
-          setConnStatus("err", "Ошибка HA");
+          const detail = formatFetchError(err, path);
+          addLog(`❌ Переключение режима: ${detail}`);
+          setConnStatus("err", "Ошибка связи с HA");
         }
       }
 
@@ -722,27 +744,33 @@
         const img = camGrid.querySelector(`[data-cam-entity="${entityId}"]`);
         const ph = document.getElementById(`ph_${idx}`);
         const timeEl = document.getElementById(`time_${idx}`);
-        if (!img || !cfg.haToken || !entityId) return;
+        if (!img || (!cfg.haToken && !cfg.proxyBase) || !entityId) return;
 
-        const res = await haFetch(`/api/camera_proxy/${encodeURIComponent(entityId)}?t=${Date.now()}`);
-        const blob = await res.blob();
-        const nextUrl = URL.createObjectURL(blob);
+        const path = `/api/camera_proxy/${encodeURIComponent(entityId)}?t=${Date.now()}`;
+        try {
+          const res = await haFetch(path);
+          const blob = await res.blob();
+          const nextUrl = URL.createObjectURL(blob);
 
-        const prevUrl = blobUrls.get(entityId);
-        if (prevUrl) URL.revokeObjectURL(prevUrl);
-        blobUrls.set(entityId, nextUrl);
+          const prevUrl = blobUrls.get(entityId);
+          if (prevUrl) URL.revokeObjectURL(prevUrl);
+          blobUrls.set(entityId, nextUrl);
 
-        img.src = nextUrl;
-        img.classList.remove("hidden");
-        if (ph) ph.style.display = "none";
-        if (timeEl) timeEl.textContent = new Date().toLocaleTimeString();
+          img.src = nextUrl;
+          img.classList.remove("hidden");
+          if (ph) ph.style.display = "none";
+          if (timeEl) timeEl.textContent = new Date().toLocaleTimeString();
+        } catch (err) {
+          throw new Error(formatFetchError(err, path));
+        }
       }
 
       async function syncZoneSensors() {
         for (const cam of cfg.cameras) {
-          if (!cam.sensorId || !cfg.haToken) continue;
+          if (!cam.sensorId || (!cfg.haToken && !cfg.proxyBase)) continue;
+          const path = `/api/states/${encodeURIComponent(cam.sensorId)}`;
           try {
-            const res = await haFetch(`/api/states/${encodeURIComponent(cam.sensorId)}`);
+            const res = await haFetch(path);
             const st = await res.json();
             const badge = zonesList.querySelector(`[data-sensor-status="${cam.sensorId}"]`);
             if (badge) {
@@ -751,40 +779,57 @@
               badge.classList.toggle("alert", isAlert);
             }
           } catch (err) {
-            addLog(`⚠️ Датчик ${cam.sensorId}: ${err.message}`);
+            addLog(`⚠️ Датчик ${cam.sensorId}: ${formatFetchError(err, path)}`);
           }
         }
       }
 
       async function refreshAllLiveData(manual = false) {
-        if (!cfg.haToken) {
+        if (!cfg.haToken && !cfg.proxyBase) {
           setConnStatus("demo", "Режим демо (нет токена)");
           return;
         }
         try {
           await syncSecurityMode();
+          let okCams = 0;
+          let lastCamErr = "";
+
           for (let i = 0; i < cfg.cameras.length; i++) {
             try {
               await refreshCameraSnapshot(cfg.cameras[i].entityId, i);
+              okCams += 1;
             } catch (camErr) {
+              lastCamErr = camErr.message;
               const ph = document.getElementById(`ph_${i}`);
               if (ph) {
                 ph.style.display = "block";
-                ph.textContent = `Нет сигнала (${cfg.cameras[i].entityId}): ${camErr.message}`;
+                ph.textContent = `${cfg.cameras[i].entityId}: ${camErr.message}`;
               }
-              if (manual) addLog(`⚠️ Камера ${cfg.cameras[i].entityId}: ${camErr.message}`);
             }
           }
+
           await syncZoneSensors();
-          setConnStatus("live", "Подключено к HA");
-          if (manual) addLog("📸 Снимки и состояния обновлены");
+
+          if (okCams > 0) {
+            lastErrorText = "";
+            setConnStatus("live", `HA (${okCams}/${cfg.cameras.length})`);
+          } else {
+            setConnStatus("err", "Ошибка связи с HA");
+            if (lastCamErr && (manual || lastCamErr !== lastErrorText)) {
+              lastErrorText = lastCamErr;
+              addLog(`❌ ${lastCamErr}`);
+            }
+          }
+          if (manual) addLog("📸 Проверка завершена");
         } catch (err) {
           setConnStatus("err", "Ошибка связи с HA");
-          if (manual) addLog(`❌ HA: ${err.message}`);
+          if (manual || err.message !== lastErrorText) {
+            lastErrorText = err.message;
+            addLog(`❌ ${err.message}`);
+          }
         }
       }
 
-      /* SETTINGS MODAL */
       function appendCfgCamRow(cam = { room: "", zone: "", entityId: "", sensorId: "" }) {
         const row = document.createElement("div");
         row.className = "cam-cfg-row";
@@ -803,6 +848,7 @@
         cfgHaUrl.value = cfg.haUrl;
         cfgHaToken.value = cfg.haToken;
         cfgModeEntity.value = cfg.modeEntity;
+        cfgProxyBase.value = cfg.proxyBase;
         cfgCamsList.innerHTML = "";
         cfg.cameras.forEach((c) => appendCfgCamRow(c));
         settingsModal.classList.remove("hidden");
@@ -821,6 +867,7 @@
         cfg.haUrl = (cfgHaUrl.value || DEFAULT_CONFIG.haUrl).trim().replace(/\/+$/, "");
         cfg.haToken = (cfgHaToken.value || "").trim();
         cfg.modeEntity = (cfgModeEntity.value || DEFAULT_CONFIG.modeEntity).trim();
+        cfg.proxyBase = (cfgProxyBase.value || "").trim().replace(/\/+$/, "");
 
         const rows = cfgCamsList.querySelectorAll(".cam-cfg-row");
         const nextCams = [];
@@ -835,12 +882,13 @@
           });
         });
 
-        cfg.cameras = nextCams.length ? nextCams : DEFAULT_CONFIG.cameras;
+        cfg.cameras = nextCams.length ? nextCams : DEFAULT_CONFIG.cameras.map((c) => ({ ...c }));
         modeEntitySub.textContent = cfg.modeEntity;
+        lastErrorText = "";
         saveConfig();
         renderUI();
         closeSettings();
-        addLog("💾 Настройки сохранены");
+        addLog("💾 Настройки сохранены (4 зоны активны)");
         refreshAllLiveData(true);
       });
 
