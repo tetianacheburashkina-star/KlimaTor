@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KlimaTor Security — Панель безопасности</title>
+    <style>
+        /* Базовый сброс и системные шрифты (без внешних CDN) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #0a0d14;
+            --bg-card: #121826;
+            --bg-card-inner: #0d121d;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff007f;
+            --neon-red: #ff2a55;
+            --color-ok: #10b981;
+            --color-warn: #f59e0b;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(255, 0, 127, 0.06) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.4;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1560px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+            flex-shrink: 0;
+            display: block;
+            background: #070b12;
+        }
+
+        .brand-icon-fallback {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(255, 0, 127, 0.16));
+            border: 1px solid rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-title span {
+            color: var(--neon-cyan);
+        }
+
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 12px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pill-mono {
+            font-family: var(--font-mono);
+            letter-spacing: 0.04em;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--color-ok);
+            flex-shrink: 0;
+        }
+
+        .dot-demo {
+            background: var(--color-warn);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+        }
+
+        .dot-alarm {
+            background: var(--neon-red);
+            box-shadow: 0 0 10px var(--neon-red);
+            animation: pulseDot 1s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.25); }
+        }
+
+        /* Кнопки */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: #1a2235;
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        button:hover {
+            border-color: rgba(0, 240, 255, 0.55);
+            background: #212b42;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-cyan {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: rgba(0, 240, 255, 0.55);
+            color: var(--neon-cyan);
+        }
+
+        .btn-cyan:hover {
+            background: rgba(0, 240, 255, 0.22);
+        }
+
+        .btn-magenta {
+            background: rgba(255, 0, 127, 0.14);
+            border-color: rgba(255, 0, 127, 0.55);
+            color: #ff66b2;
+        }
+
+        .btn-magenta:hover {
+            background: rgba(255, 0, 127, 0.26);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: rgba(255, 42, 85, 0.18);
+            border-color: rgba(255, 42, 85, 0.7);
+            color: #ff809a;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 42, 85, 0.34);
+            color: #fff;
+        }
+
+        /* ===== ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ===== */
+        .mode-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .mode-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .mode-btn.active-home {
+            background: rgba(0, 240, 255, 0.14);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+        }
+
+        .mode-btn.active-night {
+            background: rgba(129, 140, 248, 0.18);
+            border-color: #818cf8;
+            color: #c7d2fe;
+            box-shadow: 0 0 18px rgba(129, 140, 248, 0.25);
+        }
+
+        .mode-btn.active-guard {
+            background: rgba(255, 0, 127, 0.16);
+            border-color: var(--neon-magenta);
+            color: #ff66b2;
+            box-shadow: 0 0 22px rgba(255, 0, 127, 0.28);
+        }
+
+        /* ===== БАННЕР ТРЕВОГИ ===== */
+        .alarm-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: rgba(255, 42, 85, 0.18);
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 24px rgba(255, 0, 127, 0.28);
+            color: #ffe4e6;
+            font-weight: 700;
+            animation: alarmGlow 1.2s infinite ease-in-out;
+        }
+
+        .alarm-banner.visible {
+            display: flex;
+        }
+
+        @keyframes alarmGlow {
+            0%, 100% { border-color: var(--neon-red); box-shadow: 0 0 24px rgba(255, 42, 85, 0.4); }
+            50% { border-color: var(--neon-magenta); box-shadow: 0 0 12px rgba(255, 0, 127, 0.2); }
+        }
+
+        /* ===== ОСНОВНАЯ 2-КОЛОНОЧНАЯ СЕТКА (65% / 35%) ===== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            font-family: var(--font-mono);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-toggle {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 11px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            gap: 4px;
+        }
+
+        .view-btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .view-btn.active {
+            background: rgba(0, 240, 255, 0.16);
+            border-color: rgba(0, 240, 255, 0.55);
+            color: var(--neon-cyan);
+        }
+
+        /* ===== СЕТКА КАМЕР 2x2 И РЕЖИМ "ОДНА КРУПНО" ===== */
+        .cameras-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .cameras-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cameras-grid.single-mode {
+            grid-template-columns: 1fr;
+        }
+
+        .cam-card {
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.2s ease, transform 0.15s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cam-card:hover {
+            border-color: rgba(0, 240, 255, 0.6);
+        }
+
+        .cam-card.is-alarm {
+            border-color: var(--neon-red);
+            box-shadow: 0 0 20px rgba(255, 42, 85, 0.45);
+        }
+
+        .cameras-grid.single-mode .cam-card {
+            display: none;
+        }
+
+        .cameras-grid.single-mode .cam-card.is-focused {
+            display: flex;
+        }
+
+        .cam-feed {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background:
+                linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                radial-gradient(circle at 50% 45%, #162238 0%, #070b12 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .cam-card.is-alarm .cam-feed {
+            background:
+                linear-gradient(rgba(255, 42, 85, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 85, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 50% 45%, #340f1c 0%, #110509 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%;
+        }
+
+        .cam-hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            pointer-events: none;
+        }
+
+        .hud-badge {
+            background: rgba(5, 8, 15, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: var(--color-ok);
+            font-weight: 700;
+        }
+
+        .cam-card.is-alarm .hud-badge {
+            color: #ff6b8b;
+            border-color: rgba(255, 42, 85, 0.5);
+        }
+
+        .hud-time {
+            background: rgba(5, 8, 15, 0.82);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: var(--neon-cyan);
+        }
+
+        .cam-center-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .cam-center-sub {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--neon-cyan);
+        }
+
+        .cam-card.is-alarm .cam-center-sub {
+            color: #ff6b8b;
+            font-weight: 700;
+        }
+
+        .cam-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #101624;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.8rem;
+        }
+
+        .cam-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cam-entity {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .single-tabs {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .single-tabs.visible {
+            display: flex;
+        }
+
+        .thumb-tab {
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            border-radius: 9px;
+            background: var(--bg-card-inner);
+            color: var(--text-secondary);
+        }
+
+        .thumb-tab.active {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.12);
+        }
+
+        /* ===== ЗОНЫ И ДАТЧИКИ ===== */
+        .zones-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .zone-card {
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.2s ease;
+        }
+
+        .zone-card.is-alarm {
+            border-color: var(--neon-red);
+            background: rgba(255, 42, 85, 0.1);
+        }
+
+        .zone-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .zone-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .zone-entity {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--neon-cyan);
+            margin-top: 3px;
+            word-break: break-all;
+        }
+
+        .status-tag {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #34d399;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .zone-card.is-alarm .status-tag {
+            background: rgba(255, 42, 85, 0.22);
+            border-color: var(--neon-red);
+            color: #ff809a;
+        }
+
+        .zone-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ===== ЖУРНАЛ СОБЫТИЙ ===== */
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .log-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+        }
+
+        .log-item.alarm {
+            border-color: rgba(255, 42, 85, 0.55);
+            background: rgba(255, 42, 85, 0.12);
+        }
+
+        .log-time {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+
+        .log-tag {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+        }
+
+        .log-item.alarm .log-tag {
+            background: rgba(255, 42, 85, 0.2);
+            color: #ff809a;
+            border-color: rgba(255, 42, 85, 0.55);
+        }
+
+        .log-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+            border: 1px dashed var(--border-subtle);
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* ===== МОДАЛЬНОЕ ОКНО НАСТРОЕК ===== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(5, 8, 15, 0.82);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            background: #101624;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            font-size: 1.3rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 18px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .cfg-cam-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cfg-cam-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr auto;
+            gap: 8px;
+            align-items: center;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        @media (max-width: 680px) {
+            .cfg-cam-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-subtle);
+            background: #101624;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. ШАПКА И ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ -->
+    <header class="card header">
+        <div class="header-top">
+            <div class="brand">
+                <img src="kt-logo.jpg" alt="KlimaTor Security" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="brand-icon-fallback" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 4L8 15V25C8 34.5 14.8 41.8 24 44C33.2 41.8 40 34.5 40 25V15L24 4Z" fill="#0d1829" stroke="#00f0ff" stroke-width="2.5" stroke-linejoin="round"/>
+                        <text x="24" y="29" text-anchor="middle" fill="#00f0ff" font-family="sans-serif" font-size="14" font-weight="800" letter-spacing="0.5">KT</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">KlimaTor <span>Security</span></div>
+                    <div class="brand-sub" id="modeEntityLabel">input_select.prikhozhaia_rezhim_ohrany</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="pill">
+                    <span class="dot dot-demo"></span>
+                    <span>Режим демо</span>
+                </div>
+                <div class="pill pill-mono" id="liveClock">12:00:00</div>
+                <div class="pill" id="alarmPill">
+                    <span class="dot" id="alarmDot"></span>
+                    <span id="alarmLabel">Спокойно</span>
+                </div>
+                <button type="button" class="btn-cyan" id="openSettingsBtn">⚙ Настройки</button>
+            </div>
+        </div>
+
+        <nav class="mode-bar" aria-label="Режим охраны">
+            <button type="button" class="mode-btn active-home" data-mode="Дома">🏠 Дома</button>
+            <button type="button" class="mode-btn" data-mode="Ночь">🌙 Ночь</button>
+            <button type="button" class="mode-btn" data-mode="Охрана">🚨 Охрана</button>
+        </nav>
+    </header>
+
+    <!-- БАННЕР ТРЕВОГИ (показывается при сработке в режиме "Охрана") -->
+    <div class="alarm-banner" id="alarmBanner" role="alert">
+        <span id="alarmBannerText">⚠ ТРЕВОГА! Зафиксировано срабатывание зоны!</span>
+        <button type="button" class="btn-danger" id="resetAlarmBtn">Сбросить тревогу</button>
+    </div>
+
+    <!-- 2. ОСНОВНАЯ 2-КОЛОНОЧНАЯ СЕТКА (65% / 35%) -->
+    <main class="main-grid">
+
+        <!-- ЛЕВАЯ КОЛОНКА: КАМЕРЫ (65%) -->
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-title">📹 Камеры наблюдения</div>
+                    <div class="section-sub" id="camSubtitle">Режим сетки • камер: 4</div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="view-toggle">
+                        <button type="button" class="view-btn active" id="viewGridBtn">Сетка</button>
+                        <button type="button" class="view-btn" id="viewSingleBtn">Одна крупно</button>
+                    </div>
+                    <button type="button" class="btn-cyan" id="snapshotBtn">📸 Снимок сейчас</button>
+                </div>
+            </div>
+
+            <!-- Статическая 2x2 сетка (видна сразу до запуска JS) -->
+            <div class="cameras-grid" id="camerasGrid">
+                <div class="cam-card is-focused" data-cam-index="0">
+                    <div class="cam-feed">
+                        <div class="cam-hud-top">
+                            <span class="hud-badge">● LIVE</span>
+                            <span class="hud-time">--:--:--</span>
+                        </div>
+                        <div class="cam-center-title">Прихожая — Входная дверь</div>
+                        <div class="cam-center-sub">snapshot • готов к работе</div>
+                    </div>
+                    <div class="cam-footer">
+                        <span class="cam-name">Прихожая</span>
+                        <span class="cam-entity">camera.lsc_smart_indoor_camera</span>
+                    </div>
+                </div>
+
+                <div class="cam-card" data-cam-index="1">
+                    <div class="cam-feed">
+                        <div class="cam-hud-top">
+                            <span class="hud-badge">● LIVE</span>
+                            <span class="hud-time">--:--:--</span>
+                        </div>
+                        <div class="cam-center-title">Гостиная — Основной зал</div>
+                        <div class="cam-center-sub">snapshot • готов к работе</div>
+                    </div>
+                    <div class="cam-footer">
+                        <span class="cam-name">Гостиная</span>
+                        <span class="cam-entity">camera.living_room_cam</span>
+                    </div>
+                </div>
+
+                <div class="cam-card" data-cam-index="2">
+                    <div class="cam-feed">
+                        <div class="cam-hud-top">
+                            <span class="hud-badge">● LIVE</span>
+                            <span class="hud-time">--:--:--</span>
+                        </div>
+                        <div class="cam-center-title">Двор — Периметр</div>
+                        <div class="cam-center-sub">snapshot • готов к работе</div>
+                    </div>
+                    <div class="cam-footer">
+                        <span class="cam-name">Двор</span>
+                        <span class="cam-entity">camera.yard_cam</span>
+                    </div>
+                </div>
+
+                <div class="cam-card" data-cam-index="3">
+                    <div class="cam-feed">
+                        <div class="cam-hud-top">
+                            <span class="hud-badge">● LIVE</span>
+                            <span class="hud-time">--:--:--</span>
+                        </div>
+                        <div class="cam-center-title">Гараж — Ворота</div>
+                        <div class="cam-center-sub">snapshot • готов к работе</div>
+                    </div>
+                    <div class="cam-footer">
+                        <span class="cam-name">Гараж</span>
+                        <span class="cam-entity">camera.garage_cam</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Переключатель камер в режиме "Одна крупно" -->
+            <div class="single-tabs" id="singleTabs"></div>
+        </section>
+
+        <!-- ПРАВАЯ КОЛОНКА: ЗОНЫ И ДАТЧИКИ (35%) -->
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <div class="section-title">⚡ Зоны и датчики</div>
+                    <div class="section-sub" id="zonesCountLabel">Зон: 4</div>
+                </div>
+            </div>
+
+            <!-- Статический список карточек зон -->
+            <div class="zones-list" id="zonesList">
+                <div class="zone-card" data-zone-index="0">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-title">Прихожая — Входная дверь</div>
+                            <div class="zone-entity">camera.lsc_smart_indoor_camera</div>
+                        </div>
+                        <span class="status-tag">Норма</span>
+                    </div>
+                    <button type="button" class="btn-magenta zone-btn" data-trigger-index="0">⚠ Тест сработки</button>
+                </div>
+
+                <div class="zone-card" data-zone-index="1">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-title">Гостиная — Основной зал</div>
+                            <div class="zone-entity">camera.living_room_cam</div>
+                        </div>
+                        <span class="status-tag">Норма</span>
+                    </div>
+                    <button type="button" class="btn-magenta zone-btn" data-trigger-index="1">⚠ Тест сработки</button>
+                </div>
+
+                <div class="zone-card" data-zone-index="2">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-title">Двор — Периметр</div>
+                            <div class="zone-entity">camera.yard_cam</div>
+                        </div>
+                        <span class="status-tag">Норма</span>
+                    </div>
+                    <button type="button" class="btn-magenta zone-btn" data-trigger-index="2">⚠ Тест сработки</button>
+                </div>
+
+                <div class="zone-card" data-zone-index="3">
+                    <div class="zone-top">
+                        <div>
+                            <div class="zone-title">Гараж — Ворота</div>
+                            <div class="zone-entity">camera.garage_cam</div>
+                        </div>
+                        <span class="status-tag">Норма</span>
+                    </div>
+                    <button type="button" class="btn-magenta zone-btn" data-trigger-index="3">⚠ Тест сработки</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3. ЖУРНАЛ СОБЫТИЙ -->
+    <section class="card">
+        <div class="section-head">
+            <div>
+                <div class="section-title">📋 Журнал событий</div>
+                <div class="section-sub">События, переключения режимов и снимки</div>
+            </div>
+            <button type="button" id="clearLogBtn">Очистить журнал</button>
+        </div>
+
+        <div class="log-list" id="logList">
+            <div class="log-item">
+                <span class="log-time">--:--:--</span>
+                <span class="log-tag">СИСТЕМА</span>
+                <span>Панель KlimaTor Security загружена. Готова к работе.</span>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- 4. МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ СИСТЕМЫ ШЛЮЗА -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+        <div class="modal-head">
+            <div class="modal-title" id="settingsModalTitle">⚙ Настройки системы шлюза</div>
+            <button type="button" class="modal-close" id="closeSettingsX" aria-label="Закрыть">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="cfgHaUrl">URL шлюза Home Assistant</label>
+                    <input type="text" id="cfgHaUrl" value="https://ha.chebur.shop" placeholder="https://ha.chebur.shop">
+                </div>
+                <div class="field">
+                    <label for="cfgHaToken">API-токен (Long-Lived Access Token)</label>
+                    <input type="password" id="cfgHaToken" placeholder="Введите токен доступа">
+                </div>
+                <div class="field field-full">
+                    <label for="cfgModeEntity">Сущность режима охраны (input_select)</label>
+                    <input type="text" id="cfgModeEntity" value="input_select.prikhozhaia_rezhim_ohrany" placeholder="input_select.prikhozhaia_rezhim_ohrany">
+                </div>
+            </div>
+
+            <div>
+                <div class="section-head" style="margin-bottom: 10px; padding-bottom: 10px;">
+                    <div class="section-title" style="font-size: 0.95rem;">Камеры и зоны охраны</div>
+                    <button type="button" class="btn-cyan" id="addCamBtn">+ Добавить камеру</button>
+                </div>
+                <div class="cfg-cam-list" id="cfgCamList"></div>
+            </div>
+        </div>
+
+        <div class="modal-foot">
+            <button type="button" id="closeSettingsBtn">Закрыть</button>
+            <button type="button" class="btn-cyan" id="saveSettingsBtn">Сохранить настройки</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    var STORAGE_KEY = 'klimator_security_v2';
+
+    var defaultConfig = {
+        haUrl: 'https://ha.chebur.shop',
+        haToken: '',
+        modeEntity: 'input_select.prikhozhaia_rezhim_ohrany',
+        cameras: [
+            { name: 'Прихожая', zone: 'Входная дверь', entity: 'camera.lsc_smart_indoor_camera' },
+            { name: 'Гостиная', zone: 'Основной зал', entity: 'camera.living_room_cam' },
+            { name: 'Двор', zone: 'Периметр', entity: 'camera.yard_cam' },
+            { name: 'Гараж', zone: 'Ворота', entity: 'camera.garage_cam' }
+        ]
+    };
+
+    function safeLoadConfig() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return defaultConfig;
+            var parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.cameras) || parsed.cameras.length === 0) {
+                return defaultConfig;
+            }
+            return {
+                haUrl: parsed.haUrl || defaultConfig.haUrl,
+                haToken: parsed.haToken || '',
+                modeEntity: parsed.modeEntity || defaultConfig.modeEntity,
+                cameras: parsed.cameras
+            };
+        } catch (err) {
+            return defaultConfig;
+        }
+    }
+
+    function safeSaveConfig(cfg) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (err) {
+            // Игнорируем SecurityError в песочнице
+        }
+    }
+
+    var config = safeLoadConfig();
+    var draftCameras = [];
+    var currentMode = 'Дома';
+    var viewMode = 'grid';
+    var focusedIndex = 0;
+    var alarmIndex = -1;
+
+    // Элементы DOM
+    var liveClock = document.getElementById('liveClock');
+    var modeEntityLabel = document.getElementById('modeEntityLabel');
+    var alarmBanner = document.getElementById('alarmBanner');
+    var alarmBannerText = document.getElementById('alarmBannerText');
+    var alarmDot = document.getElementById('alarmDot');
+    var alarmLabel = document.getElementById('alarmLabel');
+    var resetAlarmBtn = document.getElementById('resetAlarmBtn');
+    var modeBtns = document.querySelectorAll('.mode-btn');
+
+    var camSubtitle = document.getElementById('camSubtitle');
+    var viewGridBtn = document.getElementById('viewGridBtn');
+    var viewSingleBtn = document.getElementById('viewSingleBtn');
+    var snapshotBtn = document.getElementById('snapshotBtn');
+    var camerasGrid = document.getElementById('camerasGrid');
+    var singleTabs = document.getElementById('singleTabs');
+
+    var zonesCountLabel = document.getElementById('zonesCountLabel');
+    var zonesList = document.getElementById('zonesList');
+    var logList = document.getElementById('logList');
+    var clearLogBtn = document.getElementById('clearLogBtn');
+
+    var settingsModal = document.getElementById('settingsModal');
+    var openSettingsBtn = document.getElementById('openSettingsBtn');
+    var closeSettingsX = document.getElementById('closeSettingsX');
+    var closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    var saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    var addCamBtn = document.getElementById('addCamBtn');
+    var cfgHaUrl = document.getElementById('cfgHaUrl');
+    var cfgHaToken = document.getElementById('cfgHaToken');
+    var cfgModeEntity = document.getElementById('cfgModeEntity');
+    var cfgCamList = document.getElementById('cfgCamList');
+
+    function nowTime() {
+        var d = new Date();
+        return d.toLocaleTimeString('ru-RU', { hour12: false });
+    }
+
+    function escapeHtml(text) {
+        return String(text || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function updateClock() {
+        var t = nowTime();
+        liveClock.textContent = t;
+        var times = camerasGrid.querySelectorAll('.hud-time');
+        for (var i = 0; i < times.length; i++) {
+            times[i].textContent = t;
+        }
+    }
+
+    function addLog(tag, message, isAlarm) {
+        var empty = logList.querySelector('.log-empty');
+        if (empty) empty.remove();
+
+        var item = document.createElement('div');
+        item.className = 'log-item' + (isAlarm ? ' alarm' : '');
+        item.innerHTML =
+            '<span class="log-time">' + nowTime() + '</span>' +
+            '<span class="log-tag">' + escapeHtml(tag) + '</span>' +
+            '<span>' + escapeHtml(message) + '</span>';
+        logList.insertBefore(item, logList.firstChild);
+
+        while (logList.children.length > 50) {
+            logList.removeChild(logList.lastChild);
+        }
+    }
+
+    function renderCamerasAndZones() {
+        if (focusedIndex >= config.cameras.length) focusedIndex = 0;
+        modeEntityLabel.textContent = config.modeEntity;
+        zonesCountLabel.textContent = 'Зон: ' + config.cameras.length;
+
+        // 1. Рендер карточек камер
+        var camHtml = '';
+        var tabHtml = '';
+        var zoneHtml = '';
+        var t = nowTime();
+
+        for (var i = 0; i < config.cameras.length; i++) {
+            var c = config.cameras[i];
+            var isFocused = (i === focusedIndex);
+            var isAlarm = (i === alarmIndex);
+            var fullTitle = c.name + (c.zone ? ' — ' + c.zone : '');
+
+            camHtml +=
+                '<div class="cam-card' + (isFocused ? ' is-focused' : '') + (isAlarm ? ' is-alarm' : '') + '" data-cam-index="' + i + '">' +
+                    '<div class="cam-feed">' +
+                        '<div class="cam-hud-top">' +
+                            '<span class="hud-badge">' + (isAlarm ? '● ТРЕВОГА' : '● LIVE') + '</span>' +
+                            '<span class="hud-time">' + t + '</span>' +
+                        '</div>' +
+                        '<div class="cam-center-title">' + escapeHtml(fullTitle) + '</div>' +
+                        '<div class="cam-center-sub">' + (isAlarm ? '⚠ сработка • кадр обновлён' : 'snapshot • готов к работе') + '</div>' +
+                    '</div>' +
+                    '<div class="cam-footer">' +
+                        '<span class="cam-name">' + escapeHtml(c.name) + '</span>' +
+                        '<span class="cam-entity">' + escapeHtml(c.entity) + '</span>' +
+                    '</div>' +
+                '</div>';
+
+            tabHtml +=
+                '<button type="button" class="thumb-tab' + (isFocused ? ' active' : '') + '" data-tab-index="' + i + '">' +
+                    escapeHtml(c.name) +
+                '</button>';
+
+            zoneHtml +=
+                '<div class="zone-card' + (isAlarm ? ' is-alarm' : '') + '" data-zone-index="' + i + '">' +
+                    '<div class="zone-top">' +
+                        '<div>' +
+                            '<div class="zone-title">' + escapeHtml(fullTitle) + '</div>' +
+                            '<div class="zone-entity">' + escapeHtml(c.entity) + '</div>' +
+                        '</div>' +
+                        '<span class="status-tag">' + (isAlarm ? 'ТРЕВОГА' : 'Норма') + '</span>' +
+                    '</div>' +
+                    '<button type="button" class="btn-magenta zone-btn" data-trigger-index="' + i + '">⚠ Тест сработки</button>' +
+                '</div>';
+        }
+
+        camerasGrid.innerHTML = camHtml;
+        singleTabs.innerHTML = tabHtml;
+        zonesList.innerHTML = zoneHtml;
+        updateViewModeUI();
+    }
+
+    function updateViewModeUI() {
+        var activeCam = config.cameras[focusedIndex] || config.cameras[0];
+        if (viewMode === 'single') {
+            camerasGrid.classList.add('single-mode');
+            singleTabs.classList.add('visible');
+            viewSingleBtn.classList.add('active');
+            viewGridBtn.classList.remove('active');
+            camSubtitle.textContent = 'Крупно: ' + (activeCam ? activeCam.name : '') + ' (' + (activeCam ? activeCam.entity : '') + ')';
+        } else {
+            camerasGrid.classList.remove('single-mode');
+            singleTabs.classList.remove('visible');
+            viewGridBtn.classList.add('active');
+            viewSingleBtn.classList.remove('active');
+            camSubtitle.textContent = 'Режим сетки • камер: ' + config.cameras.length;
+        }
+    }
+
+    function setMode(newMode) {
+        if (currentMode === newMode) return;
+        var prev = currentMode;
+        currentMode = newMode;
+        for (var i = 0; i < modeBtns.length; i++) {
+            var btn = modeBtns[i];
+            btn.classList.remove('active-home', 'active-night', 'active-guard');
+            if (btn.getAttribute('data-mode') === newMode) {
+                if (newMode === 'Дома') btn.classList.add('active-home');
+                if (newMode === 'Ночь') btn.classList.add('active-night');
+                if (newMode === 'Охрана') btn.classList.add('active-guard');
+            }
+        }
+        addLog('РЕЖИМ', 'Переключён режим охраны: ' + prev + ' → ' + newMode, false);
+    }
+
+    function triggerZone(idx) {
+        var cam = config.cameras[idx];
+        if (!cam) return;
+        var title = cam.name + (cam.zone ? ' — ' + cam.zone : '');
+
+        if (currentMode === 'Охрана') {
+            alarmIndex = idx;
+            focusedIndex = idx;
+            viewMode = 'single';
+            alarmBanner.classList.add('visible');
+            alarmBannerText.textContent = '⚠ ТРЕВОГА! Сработала зона «' + title + '» (' + cam.entity + ').';
+            alarmDot.className = 'dot dot-alarm';
+            alarmLabel.textContent = 'ТРЕВОГА';
+            renderCamerasAndZones();
+            addLog('ТРЕВОГА', 'Сработка в зоне «' + title + '» (режим: Охрана). Камера сфокусирована, кадр обновлён.', true);
+        } else {
+            addLog('ИНФО', 'Тест датчика в зоне «' + title + '» без тревоги (текущий режим: ' + currentMode + ').', false);
+        }
+    }
+
+    function resetAlarm() {
+        alarmIndex = -1;
+        alarmBanner.classList.remove('visible');
+        alarmDot.className = 'dot';
+        alarmLabel.textContent = 'Спокойно';
+        renderCamerasAndZones();
+        addLog('СИСТЕМА', 'Тревога сброшена. Все зоны переведены в статус «Норма».', false);
+    }
+
+    // ===== НАСТРОЙКИ ШЛЮЗА =====
+    function renderCfgCamList() {
+        var html = '';
+        for (var i = 0; i < draftCameras.length; i++) {
+            var c = draftCameras[i];
+            html +=
+                '<div class="cfg-cam-row">' +
+                    '<input type="text" data-field="name" data-idx="' + i + '" value="' + escapeHtml(c.name) + '" placeholder="Название (Прихожая)">' +
+                    '<input type="text" data-field="zone" data-idx="' + i + '" value="' + escapeHtml(c.zone) + '" placeholder="Зона (Входная дверь)">' +
+                    '<input type="text" data-field="entity" data-idx="' + i + '" value="' + escapeHtml(c.entity) + '" placeholder="camera.lsc_smart_indoor_camera">' +
+                    '<button type="button" class="btn-danger" data-del-idx="' + i + '" title="Удалить">✕</button>' +
+                '</div>';
+        }
+        cfgCamList.innerHTML = html;
+    }
+
+    function openSettings() {
+        cfgHaUrl.value = config.haUrl;
+        cfgHaToken.value = config.haToken;
+        cfgModeEntity.value = config.modeEntity;
+        draftCameras = config.cameras.map(function (c) {
+            return { name: c.name, zone: c.zone, entity: c.entity };
+        });
+        renderCfgCamList();
+        settingsModal.classList.add('open');
+    }
+
+    function closeSettings() {
+        settingsModal.classList.remove('open');
+    }
+
+    // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+    for (var i = 0; i < modeBtns.length; i++) {
+        modeBtns[i].addEventListener('click', function () {
+            setMode(this.getAttribute('data-mode'));
+        });
+    }
+
+    viewGridBtn.addEventListener('click', function () {
+        viewMode = 'grid';
+        updateViewModeUI();
+    });
+
+    viewSingleBtn.addEventListener('click', function () {
+        viewMode = 'single';
+        updateViewModeUI();
+    });
+
+    snapshotBtn.addEventListener('click', function () {
+        updateClock();
+        var cam = config.cameras[focusedIndex] || config.cameras[0];
+        addLog('СНИМОК', 'Выполнен ручной снимок (' + (viewMode === 'single' && cam ? cam.entity : 'все камеры') + ').', false);
+    });
+
+    resetAlarmBtn.addEventListener('click', resetAlarm);
+
+    clearLogBtn.addEventListener('click', function () {
+        logList.innerHTML = '<div class="log-empty">Журнал очищен.</div>';
+    });
+
+    camerasGrid.addEventListener('click', function (e) {
+        var card = e.target.closest('.cam-card');
+        if (!card) return;
+        focusedIndex = Number(card.getAttribute('data-cam-index')) || 0;
+        if (viewMode === 'grid') {
+            viewMode = 'single';
+            renderCamerasAndZones();
+        }
+    });
+
+    singleTabs.addEventListener('click', function (e) {
+        var tab = e.target.closest('.thumb-tab');
+        if (!tab) return;
+        focusedIndex = Number(tab.getAttribute('data-tab-index')) || 0;
+        renderCamerasAndZones();
+    });
+
+    zonesList.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-trigger-index]');
+        if (!btn) return;
+        triggerZone(Number(btn.getAttribute('data-trigger-index')) || 0);
+    });
+
+    openSettingsBtn.addEventListener('click', openSettings);
+    closeSettingsX.addEventListener('click', closeSettings);
+    closeSettingsBtn.addEventListener('click', closeSettings);
+    settingsModal.addEventListener('click', function (e) {
+        if (e.target === settingsModal) closeSettings();
+    });
+
+    addCamBtn.addEventListener('click', function () {
+        var n = draftCameras.length + 1;
+        draftCameras.push({
+            name: 'Камера ' + n,
+            zone: 'Новая зона',
+            entity: 'camera.zone_' + n
+        });
+        renderCfgCamList();
+    });
+
+    cfgCamList.addEventListener('input', function (e) {
+        var idx = e.target.getAttribute('data-idx');
+        var field = e.target.getAttribute('data-field');
+        if (idx !== null && field && draftCameras[idx]) {
+            draftCameras[idx][field] = e.target.value;
+        }
+    });
+
+    cfgCamList.addEventListener('click', function (e) {
+        var del = e.target.closest('[data-del-idx]');
+        if (!del) return;
+        var idx = Number(del.getAttribute('data-del-idx'));
+        if (draftCameras.length > 1) {
+            draftCameras.splice(idx, 1);
+            renderCfgCamList();
+        }
+    });
+
+    saveSettingsBtn.addEventListener('click', function () {
+        config.haUrl = cfgHaUrl.value.trim() || defaultConfig.haUrl;
+        config.haToken = cfgHaToken.value.trim();
+        config.modeEntity = cfgModeEntity.value.trim() || defaultConfig.modeEntity;
+        config.cameras = draftCameras.length > 0 ? draftCameras.slice() : defaultConfig.cameras.slice();
+        alarmIndex = -1;
+        alarmBanner.classList.remove('visible');
+        alarmDot.className = 'dot';
+        alarmLabel.textContent = 'Спокойно';
+        safeSaveConfig(config);
+        renderCamerasAndZones();
+        closeSettings();
+        addLog('СИСТЕМА', 'Настройки шлюза сохранены. Камер: ' + config.cameras.length + '.', false);
+    });
+
+    // Старт
+    renderCamerasAndZones();
+    updateClock();
+    setInterval(updateClock, 1000);
+});
+</script>
+</body>
+</html>
