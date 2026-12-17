@@ -518,7 +518,7 @@
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;">
         <strong style="font-size:0.88rem;color:var(--cyan);">Камеры и зоны охраны</strong>
-        <button type="button" class="btn" id="addCamBtn">+ Добавить камеру</button>
+        <button type="button" class="btn" id="addCamBtn">+ Добавить камеру / датчик</button>
       </div>
       <div id="cfgCamsList"></div>
 
@@ -651,20 +651,23 @@
         zoneCountPill.textContent = `Зон: ${cfg.cameras.length}`;
 
         cfg.cameras.forEach((cam, idx) => {
+          const hasCamera = Boolean(cam.entityId && cam.entityId.trim());
           const box = document.createElement("div");
           box.className = "cam-box";
           box.innerHTML = `
             <div class="cam-stage">
               <img data-cam-entity="${escapeHtml(cam.entityId)}" class="hidden" alt="${escapeHtml(cam.room)}" />
               <div class="cam-placeholder" id="ph_${idx}">
-                ${cfg.haToken || cfg.proxyBase ? "Ожидание ответа от Home Assistant..." : "Откройте «Настройки» и укажите токен HA"}
+                ${hasCamera
+                  ? (cfg.haToken || cfg.proxyBase ? "Ожидание ответа от Home Assistant..." : "Откройте «Настройки» и укажите токен HA")
+                  : "Только датчик (без камеры)"}
               </div>
-              <span class="cam-tag" id="tag_${idx}">● ${cfg.haToken || cfg.proxyBase ? "HA" : "DEMO"}</span>
+              <span class="cam-tag" id="tag_${idx}">● ${hasCamera ? (cfg.haToken || cfg.proxyBase ? "HA" : "DEMO") : "SENSOR"}</span>
               <span class="cam-time" id="time_${idx}">--:--:--</span>
             </div>
             <div class="cam-foot">
               <strong>${escapeHtml(cam.room)} — ${escapeHtml(cam.zone)}</strong>
-              <span class="cam-entity">${escapeHtml(cam.entityId)}</span>
+              <span class="cam-entity">${escapeHtml(cam.entityId || cam.sensorId)}</span>
             </div>
           `;
           camGrid.appendChild(box);
@@ -688,7 +691,9 @@
             badge.textContent = "ТРЕВОГА";
             badge.classList.add("alert");
             addLog(`🚨 Тест сработки: ${cam.room} — ${cam.zone}`);
-            refreshCameraSnapshot(cam.entityId, idx).catch(() => {});
+            if (hasCamera) {
+              refreshCameraSnapshot(cam.entityId, idx).catch(() => {});
+            }
             setTimeout(() => {
               badge.textContent = "Норма";
               badge.classList.remove("alert");
@@ -791,28 +796,32 @@
         }
         try {
           await syncSecurityMode();
+          let totalCams = 0;
           let okCams = 0;
           let lastCamErr = "";
 
           for (let i = 0; i < cfg.cameras.length; i++) {
+            const entityId = (cfg.cameras[i].entityId || "").trim();
+            if (!entityId) continue;
+            totalCams += 1;
             try {
-              await refreshCameraSnapshot(cfg.cameras[i].entityId, i);
+              await refreshCameraSnapshot(entityId, i);
               okCams += 1;
             } catch (camErr) {
               lastCamErr = camErr.message;
               const ph = document.getElementById(`ph_${i}`);
               if (ph) {
                 ph.style.display = "block";
-                ph.textContent = `${cfg.cameras[i].entityId}: ${camErr.message}`;
+                ph.textContent = `${entityId}: ${camErr.message}`;
               }
             }
           }
 
           await syncZoneSensors();
 
-          if (okCams > 0) {
+          if (totalCams === 0 || okCams > 0) {
             lastErrorText = "";
-            setConnStatus("live", `HA (${okCams}/${cfg.cameras.length})`);
+            setConnStatus("live", totalCams > 0 ? `HA (${okCams}/${totalCams})` : "HA (только датчики)");
           } else {
             setConnStatus("err", "Ошибка связи с HA");
             if (lastCamErr && (manual || lastCamErr !== lastErrorText)) {
@@ -836,7 +845,7 @@
         row.innerHTML = `
           <input type="text" class="c-room" placeholder="Комната" value="${escapeHtml(cam.room)}" />
           <input type="text" class="c-zone" placeholder="Зона" value="${escapeHtml(cam.zone)}" />
-          <input type="text" class="c-entity" placeholder="camera.entity_id" value="${escapeHtml(cam.entityId)}" />
+          <input type="text" class="c-entity" placeholder="camera.entity_id (опц.)" value="${escapeHtml(cam.entityId)}" />
           <input type="text" class="c-sensor" placeholder="binary_sensor... (опц.)" value="${escapeHtml(cam.sensorId || "")}" />
           <button type="button" class="btn danger">✕</button>
         `;
@@ -873,12 +882,13 @@
         const nextCams = [];
         rows.forEach((r) => {
           const entityId = r.querySelector(".c-entity").value.trim();
-          if (!entityId) return;
+          const sensorId = r.querySelector(".c-sensor").value.trim();
+          if (!entityId && !sensorId) return;
           nextCams.push({
             room: r.querySelector(".c-room").value.trim() || "Зона",
-            zone: r.querySelector(".c-zone").value.trim() || "Камера",
+            zone: r.querySelector(".c-zone").value.trim() || (entityId ? "Камера" : "Датчик"),
             entityId,
-            sensorId: r.querySelector(".c-sensor").value.trim()
+            sensorId
           });
         });
 
@@ -888,7 +898,7 @@
         saveConfig();
         renderUI();
         closeSettings();
-        addLog("💾 Настройки сохранены (4 зоны активны)");
+        addLog(`💾 Настройки сохранены (${cfg.cameras.length} зон(ы) активны)`);
         refreshAllLiveData(true);
       });
 
