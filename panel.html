@@ -204,6 +204,78 @@
       margin-top: 10px;
     }
 
+    /* CARETOR SOS CARD IN KLIMATOR */
+    .caretor-sos-card {
+      background: linear-gradient(155deg, rgba(239, 68, 68, 0.14), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(248, 113, 113, 0.45) !important;
+    }
+    .caretor-sos-card.alert-active {
+      border-color: #fca5a5 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+    .kt-sos-trigger {
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .kt-sos-reset {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .kt-sos-reset.urgent {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+    .kt-sos-contacts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kt-sos-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #d1fae5;
+    }
+    .kt-sos-link.call {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+    .kt-sos-meta {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-family: monospace;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* МОДУЛЬ МУЗЫКИ И АУДИО */
     .audio-now-playing {
       background: rgba(15, 23, 42, 0.65);
@@ -216,298 +288,75 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .audio-track-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-    .audio-track-sub {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .audio-transport {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin: 10px 0;
-    }
+    .audio-track-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+    .audio-track-sub { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+    .audio-transport { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
     .audio-transport button {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
+      flex: 1; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
-    .audio-transport button.play-main {
-      background: #0ea5e9;
-      color: #082f49;
-      border-color: #38bdf8;
-    }
-    .audio-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .audio-transport button.play-main { background: #0ea5e9; color: #082f49; border-color: #38bdf8; }
+    .audio-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
     .audio-preset-btn {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      border-radius: 8px;
-      padding: 7px 8px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1; border-radius: 8px; padding: 7px 8px; font-size: 0.76rem; font-weight: 600;
+      text-align: left; cursor: pointer;
     }
-    .audio-preset-btn.active,
-    .audio-preset-btn:hover {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(56, 189, 248, 0.18);
-      color: #ffffff;
+    .audio-preset-btn.active, .audio-preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.18); color: #ffffff;
     }
 
-    /* МОДУЛЬ СОЛНЕЧНОЙ ПАНЕЛИ И БАТАРЕИ */
-    .solar-hero {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 6px 0 12px;
-    }
-    .solar-watts-big {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #fbbf24;
-      letter-spacing: -0.02em;
-    }
+    /* СОЛНЕЧНАЯ ПАНЕЛЬ */
+    .solar-hero { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 0 12px; }
+    .solar-watts-big { font-size: 2rem; font-weight: 800; color: #fbbf24; letter-spacing: -0.02em; }
     .solar-sub-pill {
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      color: #fcd34d;
-      font-weight: 700;
+      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fcd34d; font-weight: 700;
     }
-    .solar-bat-box {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .solar-bat-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-    .solar-bat-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .solar-bat-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
-      border-radius: 999px;
-      transition: width 0.4s ease;
-    }
-    .solar-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .solar-stat-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .solar-stat-lbl {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      display: block;
-    }
-    .solar-stat-val {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #f8fafc;
-      margin-top: 2px;
-      display: block;
-    }
+    .solar-bat-box { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .solar-bat-head { display: flex; justify-content: space-between; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 6px; }
+    .solar-bat-track { width: 100%; height: 10px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .solar-bat-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 999px; transition: width 0.4s ease; }
+    .solar-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .solar-stat-box { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 8px 10px; }
+    .solar-stat-lbl { font-size: 0.72rem; color: #94a3b8; display: block; }
+    .solar-stat-val { font-size: 1rem; font-weight: 700; color: #f8fafc; margin-top: 2px; display: block; }
 
-    /* БЛОК №8: ВЫБОР ДОПОЛНИТЕЛЬНЫХ МОДУЛЕЙ ПОД ЗАКАЗ */
+    /* ПРОМО И РЕКЛАМА */
     .promo-slot-card {
       background: linear-gradient(155deg, rgba(14, 165, 233, 0.12), rgba(16, 185, 129, 0.08));
       border: 1px dashed rgba(56, 189, 248, 0.48) !important;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .promo-badge {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #34d399;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .promo-lead {
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      line-height: 1.42;
-      margin: 4px 0 10px;
-    }
-    .promo-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .promo-list li {
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .promo-cta-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #0ea5e9, #10b981);
-      color: #042f2e;
-      font-weight: 800;
-      font-size: 0.82rem;
-      text-decoration: none;
-      text-align: center;
-    }
-    .promo-cta-btn:hover { opacity: 0.92; }
-
-    /* БЛОК №9: МЕСТО ДЛЯ ВНЕШНИХ РЕКЛАМОДАТЕЛЕЙ (AD SPACE) */
+    .promo-badge { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .promo-lead { font-size: 0.82rem; color: #cbd5e1; line-height: 1.42; margin: 4px 0 10px; }
+    .promo-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+    .promo-list li { background: rgba(15, 23, 42, 0.58); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+    .promo-cta-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 9px 12px; border-radius: 8px; background: linear-gradient(90deg, #0ea5e9, #10b981); color: #042f2e; font-weight: 800; font-size: 0.82rem; text-decoration: none; text-align: center; }
     .ad-space-card {
       background: linear-gradient(155deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.08));
       border: 1px dashed rgba(245, 158, 11, 0.55) !important;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .ad-space-badge {
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fbbf24;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-    .ad-space-cta {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #f59e0b, #10b981);
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 0.82rem;
-      text-decoration: none;
-      text-align: center;
-    }
-    .ad-space-cta:hover { opacity: 0.92; }
+    .ad-space-badge { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: #fbbf24; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+    .ad-space-cta { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 9px 12px; border-radius: 8px; background: linear-gradient(90deg, #f59e0b, #10b981); color: #0f172a; font-weight: 800; font-size: 0.82rem; text-decoration: none; text-align: center; }
 
-    /* КОММЕРЧЕСКИЙ ЗАМОК НА ПЛАТНЫЕ МОДУЛИ (ДЛЯ СБОРКИ APK НА ПРОДАЖУ) */
-    .card.module-locked {
-      position: relative;
-      overflow: hidden;
-    }
+    /* ЗАМКИ МОДУЛЕЙ */
+    .card.module-locked { position: relative; overflow: hidden; }
     .module-lock-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(8, 18, 26, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      border-radius: inherit;
+      position: absolute; inset: 0; z-index: 25; background: rgba(8, 18, 26, 0.86);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; border-radius: inherit;
     }
-    .module-lock-icon {
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-    .module-lock-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-    .module-lock-desc {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      max-width: 310px;
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-    .module-lock-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .wa-order-btn {
-      background: #10b981;
-      color: #042f2e;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 8px 14px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .wa-order-btn:hover { background: #34d399; }
-    .code-unlock-btn {
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #38bdf8;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .code-unlock-btn:hover { background: rgba(56, 189, 248, 0.3); }
+    .module-lock-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .module-lock-title { font-size: 1.05rem; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+    .module-lock-desc { font-size: 0.84rem; color: #cbd5e1; max-width: 310px; margin-bottom: 14px; line-height: 1.45; }
+    .module-lock-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .wa-order-btn { background: #10b981; color: #042f2e; text-decoration: none; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; }
+    .code-unlock-btn { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #38bdf8; font-weight: 700; font-size: 0.82rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -523,11 +372,11 @@
       </div>
 
       <div class="topbar-controls">
-        <a href="index.html" target="_top" class="icon-btn" title="Zurück zur Hauptseite" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
-        <a href="guide.html" target="_top" class="icon-btn" title="Anleitung / Guide" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">📖 Guide</a>
-        <a href="./security.html" target="_top" class="icon-btn" title="KlimaTor Security" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">🛡️ Security</a>
-        <a id="caretorLinkBtn" href="caretor.html" target="_top" class="icon-btn" title="CareTor / Senior Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">💚 CareTor</a>
-        <a id="energyLinkBtn" href="energytor.html" target="_top" class="icon-btn" title="EnergyTor / Solar & Energy Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">⚡ EnergyTor</a>
+        <a href="index.html" target="_top" class="icon-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
+        <a href="guide.html" target="_top" class="icon-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">📖 Guide</a>
+        <a href="./security.html" target="_top" class="icon-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">🛡️ Security</a>
+        <a id="caretorLinkBtn" href="caretor.html" target="_top" class="icon-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">💚 CareTor</a>
+        <a id="energyLinkBtn" href="energytor.html" target="_top" class="icon-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">⚡ EnergyTor</a>
         <div id="connectionBadge" class="status-badge demo">
           <span class="dot"></span>
           <span id="connectionText">DEMO MODE</span>
@@ -553,15 +402,14 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (КОММЕРЧЕСКАЯ СБОРКА ПОД APK: ЗАМКИ НА ДВЕРЬ, ВИДЕО, МУЗЫКУ И СОЛЯР) -->
+    <!-- MAIN DASHBOARD GRID -->
     <main class="dashboard-grid">
-      <!-- 1. CLIMATE & HEATING (ОТКРЫТО В БАЗЕ) -->
+      <!-- 1. CLIMATE & HEATING -->
       <article class="card" data-module="climate">
         <div class="card-header">
           <h2>🌡️ <span data-i18n="climateTitle">Klima & Heizung</span></h2>
           <span class="badge-pill" id="climateModeLabel">Komfort</span>
         </div>
-
         <div class="climate-readout">
           <div class="big-temp"><span id="targetTemp">21.5</span>°C</div>
           <div class="sub-metrics">
@@ -569,9 +417,7 @@
             <div><span data-i18n="humidity">Luftfeuchte</span>: <strong id="humidityVal">48%</strong></div>
           </div>
         </div>
-
         <input type="range" id="tempSlider" min="15" max="28" step="0.5" value="21.5" class="slider" />
-
         <div class="mode-group">
           <button class="mode-btn" data-hmode="eco">Eco (18°)</button>
           <button class="mode-btn active" data-hmode="comfort">Komfort (21.5°)</button>
@@ -579,22 +425,19 @@
         </div>
       </article>
 
-      <!-- 2. BLINDS / SHUTTERS (ОТКРЫТО В БАЗЕ) -->
+      <!-- 2. BLINDS / SHUTTERS -->
       <article class="card" data-module="blinds">
         <div class="card-header">
           <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
           <span class="badge-pill"><span id="blindPercent">35</span>%</span>
         </div>
-
         <div class="blind-visual">
           <div class="window-frame">
             <div class="blind-curtain" id="blindCurtain" style="height: 35%;"></div>
             <span class="window-label" data-i18n="livingRoom">Wohnzimmer</span>
           </div>
         </div>
-
         <input type="range" id="blindSlider" min="0" max="100" step="5" value="35" class="slider" />
-
         <div class="mode-group">
           <button class="mode-btn" id="blindOpenBtn" data-i18n="open">Öffnen (0%)</button>
           <button class="mode-btn" id="blindHalfBtn">50%</button>
@@ -602,26 +445,24 @@
         </div>
       </article>
 
-      <!-- 3. ACCESS & SECURITY (ЗАКРЫТО ЗАМКОМ — КОД 2026) -->
+      <!-- 3. ACCESS & SECURITY -->
       <article class="card" data-module="security">
         <div class="card-header">
           <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
           <span class="badge-pill secure" id="lockStatusBadge" data-i18n="locked">Verriegelt</span>
         </div>
-
         <div class="security-box">
           <div class="lock-icon" id="lockIcon">🔒</div>
           <p class="lock-desc" id="lockDesc" data-i18n="lockProtected">Haustür gesichert (PIN erforderlich)</p>
           <button id="toggleLockBtn" class="primary-btn danger" data-i18n="unlockBtn">Tür entriegeln</button>
         </div>
-
         <div class="sensors-row">
           <div class="sensor-chip">🚪 <span data-i18n="frontDoor">Haustür</span>: <strong id="doorSensor">OK</strong></div>
           <div class="sensor-chip">🪟 <span data-i18n="bedroomWin">Fenster</span>: <strong id="winSensor">OK</strong></div>
         </div>
       </article>
 
-      <!-- 4. LIGHTS & ENERGY (ОТКРЫТО В БАЗЕ) -->
+      <!-- 4. LIGHTS & ENERGY -->
       <article class="card" data-module="lights">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
@@ -633,7 +474,6 @@
             </label>
           </div>
         </div>
-
         <div class="energy-metrics">
           <div class="metric-box">
             <span class="metric-label" data-i18n="livePower">Aktuelle Leistung</span>
@@ -644,29 +484,47 @@
             <strong class="metric-val accent" id="monthlyEuro">35.28 €</strong>
           </div>
         </div>
-
         <div class="dimmer-row" style="display:none;">
           <span data-i18n="brightness">Helligkeit</span>: <strong id="dimmerVal">75%</strong>
           <input type="range" id="dimmerSlider" min="10" max="100" step="5" value="75" class="slider" />
         </div>
-
         <div id="lampsListContainer" class="lamps-container"></div>
       </article>
 
-      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ЗАМКОМ — КОД 8888) -->
+      <!-- CARETOR SOS (ВСТРОЕННЫЙ БЛОК В KLIMATOR + СЛОТ ПОД ZIGBEE-КНОПКУ) -->
+      <article class="card caretor-sos-card" id="ktCaretorCard" data-module="caretor">
+        <div class="card-header">
+          <h2>🆘 <span id="ktSosHeading">CareTor SOS</span></h2>
+          <span class="badge-pill" id="ktSosStatusBadge">Bereit</span>
+        </div>
+        <button type="button" id="ktSosTriggerBtn" class="kt-sos-trigger">
+          🚨 <span id="ktSosTriggerTxt">Hilfe rufen</span>
+        </button>
+        <button type="button" id="ktSosResetBtn" class="kt-sos-reset">
+          🔕 <span id="ktSosResetTxt">Alarm zurücksetzen</span>
+        </button>
+        <div class="kt-sos-contacts">
+          <a id="ktSosCallLink" href="tel:+4917661566343" class="kt-sos-link call">📞 <span id="ktSosCallTxt">Anrufen</span></a>
+          <a id="ktSosWaLink" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="kt-sos-link">💬 WhatsApp</a>
+        </div>
+        <div class="kt-sos-meta">
+          <span id="ktSosLampInfo">Lampe: light.white</span>
+          <span id="ktZigbeeInfo">Zigbee: —</span>
+        </div>
+      </article>
+
+      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ -->
       <article class="card cctv-card" id="ha-cameras-section" data-module="cctv">
         <div class="card-header">
           <h2>📹 <span id="cctvCardHeading">Videoüberwachung</span></h2>
           <span id="cctvStreamBadge" class="camera-status-pill">SNAP</span>
         </div>
-
         <div class="cctv-toolbar">
           <select id="cctvCameraSelect" class="cctv-select"></select>
           <button type="button" id="camRefreshAllBtn" class="mini-btn">🔄 <span id="cctvSnapBtnTxt">Bild</span></button>
           <button type="button" id="cctvLiveBtn" class="mini-btn">▶ Live</button>
           <button type="button" id="cctvFullscreenBtn" class="mini-btn">⛶ <span id="cctvFullBtnTxt">Vollbild</span></button>
         </div>
-
         <div class="camera-viewport">
           <div class="camera-placeholder" id="cctvPlaceholder">
             Keine Kameras verbunden. Klicken Sie auf + Kameras oder ⚙️.
@@ -676,7 +534,6 @@
           <iframe id="cctvMainFrame" class="hidden" allow="autoplay; fullscreen"></iframe>
           <span class="cctv-overlay-label" id="cctvOverlayLabel">—</span>
         </div>
-
         <div class="cctv-footer">
           <span id="haCamerasStatus" style="font-size:0.78rem;color:#94a3b8;">Suche Kameras in Home Assistant...</span>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -689,17 +546,15 @@
         </div>
       </article>
 
-      <!-- 6. МУЗЫКА И АУДИО (ЗАКРЫТО ЗАМКОМ — КОД 5555) -->
+      <!-- 6. МУЗЫКА И АУДИО -->
       <article class="card" data-module="audio">
         <div class="card-header">
           <h2>🎵 <span id="audioCardHeading">Musik & Multiroom</span></h2>
           <span class="badge-pill" id="audioStateBadge">Pause</span>
         </div>
-
         <select id="audioZoneSelect" class="cctv-select" style="width:100%;">
           <option value="web">🔊 Web-Radio (Browser / Tablet)</option>
         </select>
-
         <div class="audio-now-playing">
           <div>
             <div class="audio-track-title" id="audioTrackTitle">🎻 Klassik Radio (Classic)</div>
@@ -707,18 +562,15 @@
           </div>
           <span style="font-size:1.35rem;">🎶</span>
         </div>
-
         <div class="audio-transport">
           <button type="button" id="audioPrevBtn">⏮</button>
           <button type="button" id="audioPlayPauseBtn" class="play-main">▶ Play</button>
           <button type="button" id="audioNextBtn">⏭</button>
         </div>
-
         <div class="lamp-slider-row" style="margin-top:8px;">
           <span>🔊 <span id="audioVolLabel">Lautstärke</span>: <strong id="audioVolVal">60%</strong></span>
           <input type="range" id="audioVolSlider" min="0" max="100" step="5" value="60" class="slider" />
         </div>
-
         <div class="audio-presets" id="audioPresetsGrid">
           <button type="button" class="audio-preset-btn active" data-preset="0">🎻 Klassik Radio</button>
           <button type="button" class="audio-preset-btn" data-preset="1">🎷 Smooth Jazz</button>
@@ -727,22 +579,19 @@
           <button type="button" class="audio-preset-btn" data-preset="4">🎸 Rock Radio</button>
           <button type="button" class="audio-preset-btn" data-preset="5">🎙️ Шансон</button>
         </div>
-
         <audio id="ktWebAudioPlayer" preload="none"></audio>
       </article>
 
-      <!-- 7. СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ (ЗАКРЫТО ЗАМКОМ — КОД 3333) -->
+      <!-- 7. СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ -->
       <article class="card" data-module="solar">
         <div class="card-header">
           <h2>☀️ <span id="solarCardHeading">Solar & Speicher</span></h2>
           <span class="solar-sub-pill" id="solarSourceBadge">PV LIVE</span>
         </div>
-
         <div class="solar-hero">
           <div class="solar-watts-big" id="solarCurrentWatts">1 240 W</div>
           <span style="font-size:0.78rem;color:#94a3b8;" id="solarGridStatus">⚡ Eigenverbrauch & Netz</span>
         </div>
-
         <div class="solar-bat-box">
           <div class="solar-bat-head">
             <span>🔋 <span id="solarBatLabel">Heimspeicher (Akku)</span></span>
@@ -752,7 +601,6 @@
             <div class="solar-bat-fill" id="solarBatFill" style="width: 82%;"></div>
           </div>
         </div>
-
         <div class="solar-grid-2">
           <div class="solar-stat-box">
             <span class="solar-stat-lbl" id="solarTodayLbl">Ertrag heute</span>
@@ -763,7 +611,6 @@
             <strong class="solar-stat-val" style="color:#34d399;" id="solarSavedEur">+2.94 €</strong>
           </div>
         </div>
-
         <div class="mode-group">
           <button type="button" class="mode-btn active" data-solar-mode="auto" id="solarModeAuto">⚡ Auto</button>
           <button type="button" class="mode-btn" data-solar-mode="charge" id="solarModeCharge">🔋 Laden</button>
@@ -771,60 +618,40 @@
         </div>
       </article>
 
-      <!-- 8. ВЫБОР ДОПОЛНИТЕЛЬНЫХ МОДУЛЕЙ ПОД ЗАКАЗ (DE / EN / RU) -->
+      <!-- 8. ПРОМО -->
       <article class="card promo-slot-card" data-module="promo">
         <div>
           <div class="card-header">
             <h2>✨ <span id="promoTitle">Ihr Wunsch-Modul</span></h2>
             <span class="promo-badge" id="promoBadge">CUSTOM PRO</span>
           </div>
-          <p class="promo-lead" id="promoLead">
-            Dieser Platz gehört Ihren Ideen! Wir integrieren beliebige Geräte direkt in Ihr Panel:
-          </p>
-          <ul class="promo-list" id="promoList">
-            <li>🌿 Gartenbewässerung & Bodenfeuchte</li>
-            <li>🌬️ Luftqualität (CO₂) & Wohnraumlüftung</li>
-            <li>🚗 Garagentor, Hof & E-Auto Wallbox</li>
-            <li>🏊 Sauna, Pool & Fußbodenheizung</li>
-            <li>🤖 Sprachsteuerung & Profi-Szenarien</li>
-          </ul>
+          <p class="promo-lead" id="promoLead">Dieser Platz gehört Ihren Ideen! Wir integrieren beliebige Geräte direkt in Ihr Panel:</p>
+          <ul class="promo-list" id="promoList"></ul>
         </div>
-        <a id="promoCtaBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="promo-cta-btn">
-          💬 Wunsch-Modul anfragen (WhatsApp)
-        </a>
+        <a id="promoCtaBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="promo-cta-btn">💬 Wunsch-Modul anfragen (WhatsApp)</a>
       </article>
 
-      <!-- 9. МЕСТО ДЛЯ ВНЕШНИХ РЕКЛАМОДАТЕЛЕЙ (AD SPACE • DE / EN / RU) -->
+      <!-- 9. РЕКЛАМА -->
       <article class="card ad-space-card" data-module="adspace">
         <div>
           <div class="card-header">
             <h2>📢 <span id="adTitle">Werbefläche frei</span></h2>
             <span class="ad-space-badge" id="adBadge">WERBUNG</span>
           </div>
-          <p class="promo-lead" id="adLead">
-            Platzieren Sie Ihre Werbung direkt auf dem Startbildschirm der KlimaTor Smart-Home-App:
-          </p>
-          <ul class="promo-list" id="adList">
-            <li>👁️ Tägliche Sichtbarkeit bei Haus- & Wohnungsbesitzern</li>
-            <li>🔗 Ihr Banner, Logo & direkter Link zur Website</li>
-            <li>📍 Ideal für Handwerker, Shops & lokale Services</li>
-          </ul>
+          <p class="promo-lead" id="adLead">Platzieren Sie Ihre Werbung direkt auf dem Startbildschirm der KlimaTor Smart-Home-App:</p>
+          <ul class="promo-list" id="adList"></ul>
         </div>
-        <a id="adCtaBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="ad-space-cta">
-          💬 Werbeplatz anfragen (WhatsApp)
-        </a>
+        <a id="adCtaBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="ad-space-cta">💬 Werbeplatz anfragen (WhatsApp)</a>
       </article>
     </main>
 
-    <!-- EXTENDED HA ENTITIES (ФИЛЬТР СЛУЖЕБНОГО МУСОРА + СВОРАЧИВАНИЕ) -->
+    <!-- EXTENDED HA ENTITIES -->
     <section id="ha-extended-section" class="card" style="margin-top:16px;">
       <div class="card-header">
         <h2>📡 Home Assistant: Sensors, Climate, Covers & Locks</h2>
         <button type="button" id="haExtRefreshBtn" class="mini-btn">🔄 Refresh</button>
       </div>
-      <div id="haExtStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">
-        Waiting for Home Assistant token...
-      </div>
+      <div id="haExtStatus" style="font-size:0.8rem;color:#94a3b8;margin-bottom:10px;">Waiting for Home Assistant token...</div>
       <div id="haExtGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
     </section>
 
@@ -838,7 +665,7 @@
     </section>
   </div>
 
-  <!-- MODAL: SETTINGS (ЧИСТЫЕ ПОЛЯ БЕЗ ЛИЧНЫХ ССЫЛОК И ТОКЕНОВ) -->
+  <!-- MODAL: SETTINGS -->
   <div id="settingsModal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
@@ -862,7 +689,40 @@
         </select>
       </div>
 
-      <!-- 1. HOME ASSISTANT / GATEWAY -->
+      <!-- CARETOR SOS & ZIGBEE SETTINGS -->
+      <div class="settings-divider">🆘 CareTor SOS & Zigbee Button</div>
+      <div class="form-group">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="cfgCaretorShowCard" checked />
+          <span>Show CareTor SOS block on KlimaTor dashboard</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>SOS Flag / Helper (input_boolean.*)</label>
+        <input type="text" id="cfgSosActiveEntity" placeholder="input_boolean.caretor_sos_active" />
+      </div>
+      <div class="form-group">
+        <label>SOS Script / Entity (script.*)</label>
+        <input type="text" id="cfgSosScriptEntity" placeholder="script.caretor_sos_lamp" />
+      </div>
+      <div class="form-group">
+        <label>SOS Stop Script / Entity (script.*)</label>
+        <input type="text" id="cfgSosStopEntity" placeholder="script.caretor_sos_stop" />
+      </div>
+      <div class="form-group">
+        <label>SOS Lamp Entity (light.*)</label>
+        <input type="text" id="cfgSosLampEntity" placeholder="light.white" />
+      </div>
+      <div class="form-group">
+        <label>Zigbee SOS Button Entity (optional: event.* / sensor.* / binary_sensor.*)</label>
+        <input type="text" id="cfgZigbeeSosEntity" placeholder="event.sos_button_action" />
+      </div>
+      <div class="form-group">
+        <label>Emergency Phone (tel: / WhatsApp)</label>
+        <input type="text" id="cfgSosPhone" placeholder="+4917661566343" />
+      </div>
+
+      <!-- 1. HOME ASSISTANT -->
       <div id="gatewayFields" class="gateway-fields">
         <div class="settings-divider">🏠 Home Assistant Gateway</div>
         <div class="form-group">
@@ -873,61 +733,45 @@
           <label>API Token / Auth Key</label>
           <input type="password" id="cfgToken" placeholder="Bearer token..." />
         </div>
-
         <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 8px;">
           <span style="font-size:0.8rem; color:#94a3b8;">Auto-Sync Home Assistant:</span>
           <button type="button" id="scanHaDevicesBtn" class="mini-btn">🔄 Load from HA</button>
         </div>
         <div id="discoveredHaBox" class="discovered-box hidden"></div>
-
         <div class="settings-divider">💡 Home Assistant Lights & Switches</div>
         <div id="cfgHaLampsList"></div>
         <button type="button" id="addHaLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add HA Entity</button>
-
         <div class="settings-divider">📹 Cameras & Streams</div>
         <div id="cfgCamerasList"></div>
         <button type="button" id="addCameraCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add Camera</button>
       </div>
 
-      <!-- 2. TUYA / SMART LIFE -->
+      <!-- 2. TUYA -->
       <div id="tuyaFields" class="gateway-fields">
         <div class="settings-divider">☁️ Tuya / Smart Life Bridge</div>
         <div class="form-group">
           <label>Tuya Bridge URL (VPS Server)</label>
           <input type="text" id="cfgTuyaUrl" placeholder="https://your-tuya-bridge.domain" />
         </div>
-
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <span style="font-size:0.8rem; color:#94a3b8;">Auto-Discovery Smart Life:</span>
           <button type="button" id="scanTuyaDevicesBtn" class="mini-btn">🔄 Load from Smart Life</button>
         </div>
         <div id="discoveredDevicesBox" class="discovered-box hidden"></div>
-
         <div class="settings-divider">💡 Tuya Lights</div>
         <div id="cfgLampsList"></div>
         <button type="button" id="addLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add Lamp</button>
-
         <div class="settings-divider">🎛️ Tuya Climate, Blinds & Lock</div>
-        <div class="form-group">
-          <label>🌡️ Climate (Device ID)</label>
-          <input type="text" id="cfgTuyaClimateId" placeholder="Optional" />
-        </div>
-        <div class="form-group">
-          <label>🪟 Blinds / Cover (Device ID)</label>
-          <input type="text" id="cfgTuyaBlindsId" placeholder="Optional" />
-        </div>
-        <div class="form-group">
-          <label>🛡️ Smart Lock (Device ID)</label>
-          <input type="text" id="cfgTuyaLockId" placeholder="Optional" />
-        </div>
+        <div class="form-group"><label>🌡️ Climate (Device ID)</label><input type="text" id="cfgTuyaClimateId" placeholder="Optional" /></div>
+        <div class="form-group"><label>🪟 Blinds / Cover (Device ID)</label><input type="text" id="cfgTuyaBlindsId" placeholder="Optional" /></div>
+        <div class="form-group"><label>🛡️ Smart Lock (Device ID)</label><input type="text" id="cfgTuyaLockId" placeholder="Optional" /></div>
       </div>
 
-      <!-- 3. SHELLY LOCAL WI-FI -->
+      <!-- 3. SHELLY -->
       <div id="shellyFields" class="gateway-fields">
         <div class="settings-divider">⚡ Shelly Local Wi-Fi</div>
         <div id="cfgShellyLampsList"></div>
         <button type="button" id="addShellyLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add Shelly</button>
-
         <div class="form-group" style="margin-top:10px;">
           <label>🌡️ Boiler / Heating Relay IP</label>
           <input type="text" id="cfgShellyClimateIp" placeholder="192.168.1.50" />
@@ -940,24 +784,21 @@
         <input type="password" id="cfgPinCode" maxlength="6" placeholder="Leave empty to keep current" />
         <p id="cfgPinError" class="error-text hidden" style="margin-top:4px;font-size:0.78rem;">PIN muss mindestens 4 Ziffern haben!</p>
       </div>
-
       <div class="form-group" style="margin-top:12px;">
         <label data-i18n="tariffLabel">Strompreis (€ / kWh)</label>
         <input type="number" id="cfgTariff" step="0.01" value="0.35" />
       </div>
-
       <div class="settings-divider">🔒 Add-on Modules Lock Control</div>
       <div class="form-group">
         <button type="button" id="resetLocksCfgBtn" class="mini-btn danger" style="width:100%;">🔒 Lock Paid Modules (Reset 0000)</button>
       </div>
-
       <div class="modal-actions">
         <button id="saveSettingsBtn" class="primary-btn" data-i18n="save">Speichern</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PIN FOR DOOR LOCK -->
+  <!-- MODAL: PIN -->
   <div id="pinModal" class="modal hidden">
     <div class="modal-content small">
       <div class="modal-header">
@@ -967,13 +808,11 @@
       <p class="hint-text">PIN-Code eingeben</p>
       <input type="password" id="pinInput" maxlength="6" placeholder="••••" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmPinBtn').click();" />
       <p id="pinError" class="error-text hidden" data-i18n="wrongPin">Falscher PIN-Code!</p>
-      <div class="modal-actions">
-        <button id="confirmPinBtn" class="primary-btn" data-i18n="confirm">Bestätigen</button>
-      </div>
+      <div class="modal-actions"><button id="confirmPinBtn" class="primary-btn" data-i18n="confirm">Bestätigen</button></div>
     </div>
   </div>
 
-  <!-- MODAL: КОД АКТИВАЦИИ ДОП. МОДУЛЯ -->
+  <!-- MODAL: ADDON CODE -->
   <div id="addonCodeModal" class="modal hidden">
     <div class="modal-content small">
       <div class="modal-header">
@@ -983,9 +822,7 @@
       <p class="hint-text" id="addonModalHint">Aktivierungscode eingeben (oder 0000 zum Sperren):</p>
       <input type="text" id="addonCodeInput" maxlength="10" placeholder="••••" class="pin-input" onkeydown="if(event.key==='Enter') document.getElementById('confirmAddonCodeBtn').click();" />
       <p id="addonCodeError" class="error-text hidden">Falscher Aktivierungscode!</p>
-      <div class="modal-actions">
-        <button id="confirmAddonCodeBtn" class="primary-btn">Aktivieren</button>
-      </div>
+      <div class="modal-actions"><button id="confirmAddonCodeBtn" class="primary-btn">Aktivieren</button></div>
     </div>
   </div>
 
@@ -1009,212 +846,93 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ, ЗАМКА, ОБОИХ РЕКЛАМНЫХ СЛОТОВ И ПЛАТНЫХ МОДУЛЕЙ (DE / EN / RU) -->
   <script>
     (function () {
       const WHATSAPP_PHONE = "4917661566343";
-
       const EXTRA_I18N = {
         de: {
-          caretorBtn: "💚 CareTor",
-          energyBtn: "⚡ EnergyTor",
-          cctvHeading: "Videoüberwachung",
-          cctvSnap: "Bild",
-          cctvFull: "Vollbild",
-          cctvAuto: "Auto (5s)",
-          cctvAddCam: "Kameras",
+          caretorBtn: "💚 CareTor", energyBtn: "⚡ EnergyTor",
+          cctvHeading: "Videoüberwachung", cctvSnap: "Bild", cctvFull: "Vollbild", cctvAuto: "Auto (5s)", cctvAddCam: "Kameras",
           cctvEmpty: "Keine Kameras verbunden. Klicken Sie auf + Kameras oder ⚙️.",
-          audioHeading: "Musik & Multiroom",
-          audioPause: "Pause",
-          audioPlay: "● Läuft",
-          audioBtnPlay: "▶ Play",
-          audioBtnPause: "⏸ Pause",
-          audioVol: "Lautstärke",
-          audioReady: "Stream bereit",
-          audioWebOpt: "🔊 Web-Radio (Browser / Tablet)",
-          doorLocked: "Verriegelt",
-          doorUnlocked: "Entriegelt",
-          doorDescLocked: "Haustür gesichert (PIN erforderlich)",
-          doorDescUnlocked: "Haustür geöffnet",
-          doorBtnLock: "Tür verriegeln",
-          doorBtnUnlock: "Tür entriegeln",
+          audioHeading: "Musik & Multiroom", audioPause: "Pause", audioPlay: "● Läuft", audioBtnPlay: "▶ Play", audioBtnPause: "⏸ Pause",
+          audioVol: "Lautstärke", audioReady: "Stream bereit", audioWebOpt: "🔊 Web-Radio (Browser / Tablet)",
+          doorLocked: "Verriegelt", doorUnlocked: "Entriegelt", doorDescLocked: "Haustür gesichert (PIN erforderlich)",
+          doorDescUnlocked: "Haustür geöffnet", doorBtnLock: "Tür verriegeln", doorBtnUnlock: "Tür entriegeln",
           pinShortErr: "PIN muss mindestens 4 Ziffern haben!",
-          solarHeading: "Solar & Speicher",
-          solarGrid: "⚡ Eigenverbrauch & Netz",
-          solarBat: "Heimspeicher (Akku)",
-          solarToday: "Ertrag heute",
-          solarSaved: "Ersparnis heute",
-          solarAuto: "⚡ Auto",
-          solarCharge: "🔋 Laden",
-          solarEco: "🌙 Sparmodus",
-          promoTitle: "Ihr Wunsch-Modul",
-          promoBadge: "CUSTOM PRO",
+          solarHeading: "Solar & Speicher", solarGrid: "⚡ Eigenverbrauch & Netz", solarBat: "Heimspeicher (Akku)",
+          solarToday: "Ertrag heute", solarSaved: "Ersparnis heute", solarAuto: "⚡ Auto", solarCharge: "🔋 Laden", solarEco: "🌙 Sparmodus",
+          sosHeading: "CareTor SOS", sosReady: "Bereit", sosActive: "SOS", sosTrigger: "Hilfe rufen", sosReset: "Alarm zurücksetzen", sosCall: "Anrufen",
+          waSosText: "ACHTUNG! Ich brauche dringend Unterstuetzung (CareTor-Signal).",
+          promoTitle: "Ihr Wunsch-Modul", promoBadge: "CUSTOM PRO",
           promoLead: "Dieser Platz gehört Ihren Ideen! Wir integrieren beliebige Geräte direkt in Ihr Panel:",
-          promoItems: [
-            "🌿 Gartenbewässerung & Bodenfeuchte",
-            "🌬️ Luftqualität (CO₂) & Wohnraumlüftung",
-            "🚗 Garagentor, Hof & E-Auto Wallbox",
-            "🏊 Sauna, Pool & Fußbodenheizung",
-            "🤖 Sprachsteuerung & Profi-Szenarien"
-          ],
+          promoItems: ["🌿 Gartenbewässerung & Bodenfeuchte", "🌬️ Luftqualität (CO₂) & Wohnraumlüftung", "🚗 Garagentor, Hof & E-Auto Wallbox", "🏊 Sauna, Pool & Fußbodenheizung", "🤖 Sprachsteuerung & Profi-Szenarien"],
           promoCta: "💬 Wunsch-Modul anfragen (WhatsApp)",
-          promoWaText: "Hallo! Ich interessiere mich für ein individuelles Zusatzmodul (Bewässerung / Lüftung / Garage / Sauna) im KlimaTor Panel.",
-          adTitle: "Werbefläche frei",
-          adBadge: "WERBUNG",
+          promoWaText: "Hallo! Ich interessiere mich für ein individuelles Zusatzmodul im KlimaTor Panel.",
+          adTitle: "Werbefläche frei", adBadge: "WERBUNG",
           adLead: "Platzieren Sie Ihre Werbung direkt auf dem Startbildschirm der KlimaTor Smart-Home-App:",
-          adItems: [
-            "👁️ Tägliche Sichtbarkeit bei Haus- & Wohnungsbesitzern",
-            "🔗 Ihr Banner, Logo & direkter Link zur Website",
-            "📍 Ideal für Handwerker, Shops & lokale Services"
-          ],
+          adItems: ["👁️ Tägliche Sichtbarkeit bei Haus- & Wohnungsbesitzern", "🔗 Ihr Banner, Logo & direkter Link zur Website", "📍 Ideal für Handwerker, Shops & lokale Services"],
           adCta: "💬 Werbeplatz anfragen (WhatsApp)",
-          adWaText: "Hallo! Ich möchte Werbung in der KlimaTor App schalten. Bitte senden Sie mir Konditionen und Preise.",
+          adWaText: "Hallo! Ich möchte Werbung in der KlimaTor App schalten.",
           lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
-          lockWaBtn: "💬 Per WhatsApp bestellen",
-          lockCodeBtn: "🔑 Code eingeben",
-          modalHint: "Aktivierungscode eingeben (0000 = wieder sperren):",
-          modalErr: "Falscher Aktivierungscode!",
-          modalConfirm: "Aktivieren",
-          modules: {
-            security: "Modul «Zugang & Smart Lock»",
-            cctv: "Modul «Videoüberwachung CCTV»",
-            audio: "Modul «Musik & Multiroom»",
-            solar: "Modul «Solar & Speicher»"
-          }
+          lockWaBtn: "💬 Per WhatsApp bestellen", lockCodeBtn: "🔑 Code eingeben",
+          modalHint: "Aktivierungscode eingeben (0000 = wieder sperren):", modalErr: "Falscher Aktivierungscode!", modalConfirm: "Aktivieren",
+          modules: { security: "Modul «Zugang & Smart Lock»", cctv: "Modul «Videoüberwachung CCTV»", audio: "Modul «Musik & Multiroom»", solar: "Modul «Solar & Speicher»" }
         },
         en: {
-          caretorBtn: "💚 CareTor",
-          energyBtn: "⚡ EnergyTor",
-          cctvHeading: "Video Surveillance",
-          cctvSnap: "Snap",
-          cctvFull: "Fullscreen",
-          cctvAuto: "Auto (5s)",
-          cctvAddCam: "Cameras",
+          caretorBtn: "💚 CareTor", energyBtn: "⚡ EnergyTor",
+          cctvHeading: "Video Surveillance", cctvSnap: "Snap", cctvFull: "Fullscreen", cctvAuto: "Auto (5s)", cctvAddCam: "Cameras",
           cctvEmpty: "No cameras connected. Click + Cameras or ⚙️ to add a stream.",
-          audioHeading: "Music & Multiroom",
-          audioPause: "Paused",
-          audioPlay: "● Playing",
-          audioBtnPlay: "▶ Play",
-          audioBtnPause: "⏸ Pause",
-          audioVol: "Volume",
-          audioReady: "Stream ready",
-          audioWebOpt: "🔊 Web Radio (Browser / Tablet)",
-          doorLocked: "Locked",
-          doorUnlocked: "Unlocked",
-          doorDescLocked: "Front door secured (PIN required)",
-          doorDescUnlocked: "Front door unlocked",
-          doorBtnLock: "Lock door",
-          doorBtnUnlock: "Unlock door",
+          audioHeading: "Music & Multiroom", audioPause: "Paused", audioPlay: "● Playing", audioBtnPlay: "▶ Play", audioBtnPause: "⏸ Pause",
+          audioVol: "Volume", audioReady: "Stream ready", audioWebOpt: "🔊 Web Radio (Browser / Tablet)",
+          doorLocked: "Locked", doorUnlocked: "Unlocked", doorDescLocked: "Front door secured (PIN required)",
+          doorDescUnlocked: "Front door unlocked", doorBtnLock: "Lock door", doorBtnUnlock: "Unlock door",
           pinShortErr: "PIN must be at least 4 digits!",
-          solarHeading: "Solar & Battery",
-          solarGrid: "⚡ Self-Consumption & Grid",
-          solarBat: "Home Battery",
-          solarToday: "Yield today",
-          solarSaved: "Saved today",
-          solarAuto: "⚡ Auto",
-          solarCharge: "🔋 Charge",
-          solarEco: "🌙 Eco Save",
-          promoTitle: "Custom Expansion Slot",
-          promoBadge: "CUSTOM PRO",
+          solarHeading: "Solar & Battery", solarGrid: "⚡ Self-Consumption & Grid", solarBat: "Home Battery",
+          solarToday: "Yield today", solarSaved: "Saved today", solarAuto: "⚡ Auto", solarCharge: "🔋 Charge", solarEco: "🌙 Eco Save",
+          sosHeading: "CareTor SOS", sosReady: "Ready", sosActive: "SOS", sosTrigger: "Call for Help", sosReset: "Reset SOS", sosCall: "Call",
+          waSosText: "URGENT! Assistance needed via CareTor.",
+          promoTitle: "Custom Expansion Slot", promoBadge: "CUSTOM PRO",
           promoLead: "Reserve this space for your home! We integrate any smart equipment directly into your panel:",
-          promoItems: [
-            "🌿 Garden Irrigation & Soil Moisture",
-            "🌬️ Air Quality (CO₂) & Home Ventilation",
-            "🚗 Garage Door, Gate & EV Wallbox",
-            "🏊 Sauna, Pool & Floor Heating",
-            "🤖 Voice Control & Pro Automations"
-          ],
+          promoItems: ["🌿 Garden Irrigation & Soil Moisture", "🌬️ Air Quality (CO₂) & Home Ventilation", "🚗 Garage Door, Gate & EV Wallbox", "🏊 Sauna, Pool & Floor Heating", "🤖 Voice Control & Pro Automations"],
           promoCta: "💬 Request Custom Module (WhatsApp)",
-          promoWaText: "Hello! I would like to order a custom module (Irrigation / Ventilation / Garage / Sauna) for my KlimaTor Panel.",
-          adTitle: "Ad Space Available",
-          adBadge: "AD SLOT",
+          promoWaText: "Hello! I would like to order a custom module for my KlimaTor Panel.",
+          adTitle: "Ad Space Available", adBadge: "AD SLOT",
           adLead: "Place your advertisement directly on the main screen of the KlimaTor Smart Home App:",
-          adItems: [
-            "👁️ Daily visibility among homeowners & apartment users",
-            "🔗 Your banner, logo & direct link to your website",
-            "📍 Ideal for local services, shops & contractors"
-          ],
+          adItems: ["👁️ Daily visibility among homeowners & apartment users", "🔗 Your banner, logo & direct link to your website", "📍 Ideal for local services, shops & contractors"],
           adCta: "💬 Book Ad Space (WhatsApp)",
-          adWaText: "Hello! I would like to place an advertisement in the KlimaTor App. Please share rates and details.",
+          adWaText: "Hello! I would like to place an advertisement in the KlimaTor App.",
           lockDesc: "Optional paid add-on. Order activation or enter your unlock code.",
-          lockWaBtn: "💬 Order via WhatsApp",
-          lockCodeBtn: "🔑 Enter Code",
-          modalHint: "Enter activation code (or 0000 to lock again):",
-          modalErr: "Invalid activation code!",
-          modalConfirm: "Activate",
-          modules: {
-            security: "«Access & Smart Lock» Module",
-            cctv: "«CCTV Surveillance» Module",
-            audio: "«Music & Multiroom» Module",
-            solar: "«Solar & Battery» Module"
-          }
+          lockWaBtn: "💬 Order via WhatsApp", lockCodeBtn: "🔑 Enter Code",
+          modalHint: "Enter activation code (or 0000 to lock again):", modalErr: "Invalid activation code!", modalConfirm: "Activate",
+          modules: { security: "«Access & Smart Lock» Module", cctv: "«CCTV Surveillance» Module", audio: "«Music & Multiroom» Module", solar: "«Solar & Battery» Module" }
         },
         ru: {
-          caretorBtn: "💚 CareTor",
-          energyBtn: "⚡ EnergyTor",
-          cctvHeading: "Видеонаблюдение",
-          cctvSnap: "Кадр",
-          cctvFull: "Экран",
-          cctvAuto: "Авто (5с)",
-          cctvAddCam: "Камеры",
+          caretorBtn: "💚 CareTor", energyBtn: "⚡ EnergyTor",
+          cctvHeading: "Видеонаблюдение", cctvSnap: "Кадр", cctvFull: "Экран", cctvAuto: "Авто (5с)", cctvAddCam: "Камеры",
           cctvEmpty: "Камеры не подключены. Нажмите + Камеры или ⚙️ для настройки.",
-          audioHeading: "Музыка и Аудио",
-          audioPause: "Пауза",
-          audioPlay: "● Играет",
-          audioBtnPlay: "▶ Играть",
-          audioBtnPause: "⏸ Пауза",
-          audioVol: "Громкость",
-          audioReady: "Поток готов",
-          audioWebOpt: "🔊 Встроенное радио (Браузер / Планшет)",
-          doorLocked: "Заблокировано",
-          doorUnlocked: "Открыто",
-          doorDescLocked: "Входная дверь закрыта (нужен PIN)",
-          doorDescUnlocked: "Входная дверь открыта",
-          doorBtnLock: "Закрыть дверь",
-          doorBtnUnlock: "Открыть дверь",
+          audioHeading: "Музыка и Аудио", audioPause: "Пауза", audioPlay: "● Играет", audioBtnPlay: "▶ Играть", audioBtnPause: "⏸ Пауза",
+          audioVol: "Громкость", audioReady: "Поток готов", audioWebOpt: "🔊 Встроенное радио (Браузер / Планшет)",
+          doorLocked: "Заблокировано", doorUnlocked: "Открыто", doorDescLocked: "Входная дверь закрыта (нужен PIN)",
+          doorDescUnlocked: "Входная дверь открыта", doorBtnLock: "Закрыть дверь", doorBtnUnlock: "Открыть дверь",
           pinShortErr: "PIN должен содержать минимум 4 цифры!",
-          solarHeading: "Солнечная станция",
-          solarGrid: "⚡ Своя генерация и сеть",
-          solarBat: "Домашний аккумулятор",
-          solarToday: "Выработка за день",
-          solarSaved: "Экономия за день",
-          solarAuto: "⚡ Авто",
-          solarCharge: "🔋 Заряд АКБ",
-          solarEco: "🌙 Эконом",
-          promoTitle: "Ваш будущий модуль",
-          promoBadge: "ПОД ЗАКАЗ",
+          solarHeading: "Солнечная станция", solarGrid: "⚡ Своя генерация и сеть", solarBat: "Домашний аккумулятор",
+          solarToday: "Выработка за день", solarSaved: "Экономия за день", solarAuto: "⚡ Авто", solarCharge: "🔋 Заряд АКБ", solarEco: "🌙 Эконом",
+          sosHeading: "CareTor SOS", sosReady: "Готово", sosActive: "SOS", sosTrigger: "Позвать на помощь", sosReset: "Сбросить тревогу", sosCall: "Позвонить",
+          waSosText: "СРОЧНО! Нужна помощь (сигнал CareTor).",
+          promoTitle: "Ваш будущий модуль", promoBadge: "ПОД ЗАКАЗ",
           promoLead: "Это место для ваших задач! Подключим любое оборудование дома прямо в эту панель:",
-          promoItems: [
-            "🌿 Сад, автополив и влажность почвы",
-            "🌬️ Качество воздуха (CO₂) и вентиляция",
-            "🚗 Въездные ворота, гараж и зарядка авто",
-            "🏊 Бассейн, сауна и тёплый пол",
-            "🤖 Голосовое управление и сценарии"
-          ],
+          promoItems: ["🌿 Сад, автополив и влажность почвы", "🌬️ Качество воздуха (CO₂) и вентиляция", "🚗 Въездные ворота, гараж и зарядка авто", "🏊 Бассейн, сауна и тёплый пол", "🤖 Голосовое управление и сценарии"],
           promoCta: "💬 Заказать свой модуль (WhatsApp)",
-          promoWaText: "Здравствуйте! Хочу заказать индивидуальный модуль (Автополив / Вентиляция / Ворота / Сауна) для панели KlimaTor.",
-          adTitle: "Место для вашей рекламы",
-          adBadge: "РЕКЛАМА",
+          promoWaText: "Здравствуйте! Хочу заказать индивидуальный модуль для панели KlimaTor.",
+          adTitle: "Место для вашей рекламы", adBadge: "РЕКЛАМА",
           adLead: "Разместите рекламу вашего бизнеса прямо на главном экране приложения KlimaTor:",
-          adItems: [
-            "👁️ Ежедневные показы владельцам квартир и домов",
-            "🔗 Ваш баннер, логотип и прямая ссылка на сайт",
-            "📍 Отлично подходит для мастеров, магазинов и сервисов"
-          ],
+          adItems: ["👁️ Ежедневные показы владельцам квартир и домов", "🔗 Ваш баннер, логотип и прямая ссылка на сайт", "📍 Отлично подходит для мастеров, магазинов и сервисов"],
           adCta: "💬 Разместить рекламу (WhatsApp)",
-          adWaText: "Здравствуйте! Хочу разместить свою рекламу в приложении KlimaTor. Подскажите условия и стоимость.",
+          adWaText: "Здравствуйте! Хочу разместить свою рекламу в приложении KlimaTor.",
           lockDesc: "Опция доступна за дополнительную плату. Закажите подключение или введите код активации.",
-          lockWaBtn: "💬 Заказать в WhatsApp",
-          lockCodeBtn: "🔑 Ввести код",
-          modalHint: "Введите код активации (или 0000 для сброса замков):",
-          modalErr: "Неверный код активации!",
-          modalConfirm: "Активировать",
-          modules: {
-            security: "Модуль «Доступ и умный замок»",
-            cctv: "Модуль «Видеонаблюдение CCTV»",
-            audio: "Модуль «Музыка и Аудио»",
-            solar: "Модуль «Солнечная станция»"
-          }
+          lockWaBtn: "💬 Заказать в WhatsApp", lockCodeBtn: "🔑 Ввести код",
+          modalHint: "Введите код активации (или 0000 для сброса замков):", modalErr: "Неверный код активации!", modalConfirm: "Активировать",
+          modules: { security: "Модуль «Доступ и умный замок»", cctv: "Модуль «Видеонаблюдение CCTV»", audio: "Модуль «Музыка и Аудио»", solar: "Модуль «Солнечная станция»" }
         }
       };
 
@@ -1223,18 +941,11 @@
         const lang = (activeBtn && activeBtn.dataset.lang) || localStorage.getItem("klimator_lang") || "de";
         return EXTRA_I18N[lang] ? lang : "de";
       }
-
-      window.getKtExtraDict = function () {
-        return EXTRA_I18N[getActiveLang()];
-      };
+      window.getKtExtraDict = () => EXTRA_I18N[getActiveLang()];
 
       window.applyExtraTranslations = function () {
         const d = window.getKtExtraDict();
-        const setTxt = (id, val) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = val;
-        };
-
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         setTxt("caretorLinkBtn", d.caretorBtn);
         setTxt("energyLinkBtn", d.energyBtn);
         setTxt("cctvCardHeading", d.cctvHeading);
@@ -1242,19 +953,13 @@
         setTxt("cctvFullBtnTxt", d.cctvFull);
         setTxt("cctvAutoLbl", d.cctvAuto);
         setTxt("cctvAddCamBtnTxt", d.cctvAddCam);
-
         const placeholder = document.getElementById("cctvPlaceholder");
-        if (placeholder && !placeholder.classList.contains("hidden")) {
-          placeholder.textContent = d.cctvEmpty;
-        }
-
+        if (placeholder && !placeholder.classList.contains("hidden")) placeholder.textContent = d.cctvEmpty;
         setTxt("audioCardHeading", d.audioHeading);
         setTxt("audioVolLabel", d.audioVol);
         const webOpt = document.querySelector('#audioZoneSelect option[value="web"]');
         if (webOpt) webOpt.textContent = d.audioWebOpt;
-
         setTxt("cfgPinError", d.pinShortErr);
-
         setTxt("solarCardHeading", d.solarHeading);
         setTxt("solarGridStatus", d.solarGrid);
         setTxt("solarBatLabel", d.solarBat);
@@ -1263,72 +968,50 @@
         setTxt("solarModeAuto", d.solarAuto);
         setTxt("solarModeCharge", d.solarCharge);
         setTxt("solarModeEco", d.solarEco);
-
+        setTxt("ktSosHeading", d.sosHeading);
+        setTxt("ktSosTriggerTxt", d.sosTrigger);
+        setTxt("ktSosResetTxt", d.sosReset);
+        setTxt("ktSosCallTxt", d.sosCall);
         setTxt("promoTitle", d.promoTitle);
         setTxt("promoBadge", d.promoBadge);
         setTxt("promoLead", d.promoLead);
         const promoList = document.getElementById("promoList");
-        if (promoList && Array.isArray(d.promoItems)) {
-          promoList.innerHTML = d.promoItems.map(item => `<li>${item}</li>`).join("");
-        }
+        if (promoList && Array.isArray(d.promoItems)) promoList.innerHTML = d.promoItems.map(item => `<li>${item}</li>`).join("");
         const promoCta = document.getElementById("promoCtaBtn");
         if (promoCta) {
           promoCta.textContent = d.promoCta;
           promoCta.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(d.promoWaText)}`;
         }
-
         setTxt("adTitle", d.adTitle);
         setTxt("adBadge", d.adBadge);
         setTxt("adLead", d.adLead);
         const adList = document.getElementById("adList");
-        if (adList && Array.isArray(d.adItems)) {
-          adList.innerHTML = d.adItems.map(item => `<li>${item}</li>`).join("");
-        }
+        if (adList && Array.isArray(d.adItems)) adList.innerHTML = d.adItems.map(item => `<li>${item}</li>`).join("");
         const adCta = document.getElementById("adCtaBtn");
         if (adCta) {
           adCta.textContent = d.adCta;
           adCta.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(d.adWaText)}`;
         }
-
         setTxt("addonModalHint", d.modalHint);
         setTxt("addonCodeError", d.modalErr);
         setTxt("confirmAddonCodeBtn", d.modalConfirm);
-
-        if (typeof window.ktReapplyLocks === "function") {
-          window.ktReapplyLocks();
-        }
-        if (typeof window.ktRefreshLockUI === "function") {
-          window.ktRefreshLockUI();
-        }
+        if (typeof window.ktReapplyLocks === "function") window.ktReapplyLocks();
+        if (typeof window.ktRefreshLockUI === "function") window.ktRefreshLockUI();
+        if (typeof window.ktSyncSosCardUI === "function") window.ktSyncSosCardUI();
       };
 
-      document.querySelectorAll(".lang-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          setTimeout(window.applyExtraTranslations, 20);
-        });
-      });
-
-      window.addEventListener("DOMContentLoaded", () => {
-        setTimeout(window.applyExtraTranslations, 60);
-      });
+      document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => setTimeout(window.applyExtraTranslations, 20)));
+      window.addEventListener("DOMContentLoaded", () => setTimeout(window.applyExtraTranslations, 60));
     })();
   </script>
 
-  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ДЛЯ ОСНОВНОЙ ПАНЕЛИ / APK (2026 / 8888 / 5555 / 3333 + СБРОС 0000) -->
+  <!-- ЗАМКИ МОДУЛЕЙ -->
   <script>
     (function () {
       const STORAGE_KEY = "kt_unlocked_modules_main";
       const DEFAULT_LOCKED = ["security", "cctv", "audio", "solar"];
-      const UNLOCK_CODES = {
-        security: ["2026", "7777"],
-        cctv: ["8888", "7777"],
-        audio: ["5555", "7777"],
-        solar: ["3333", "7777"]
-      };
-      const MASTER_CODE = "7777";
-      const RESET_CODE = "0000";
-      const WHATSAPP_PHONE = "4917661566343";
-
+      const UNLOCK_CODES = { security: ["2026", "7777"], cctv: ["8888", "7777"], audio: ["5555", "7777"], solar: ["3333", "7777"] };
+      const MASTER_CODE = "7777", RESET_CODE = "0000", WHATSAPP_PHONE = "4917661566343";
       let activeTargetModule = null;
       const modal = document.getElementById("addonCodeModal");
       const modalTitle = document.getElementById("addonModalTitle");
@@ -1339,86 +1022,41 @@
       const resetLocksCfgBtn = document.getElementById("resetLocksCfgBtn");
 
       function getUnlockedList() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
-        }
+        try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(p) ? p : []; } catch (e) { return []; }
       }
-
       function saveUnlockedModule(mod) {
         const list = getUnlockedList();
-        if (mod === "ALL") {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LOCKED));
-          return;
-        }
-        if (!list.includes(mod)) {
-          list.push(mod);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        }
+        if (mod === "ALL") { localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_LOCKED)); return; }
+        if (!list.includes(mod)) { list.push(mod); localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
       }
-
-      function resetAllLocks() {
-        localStorage.removeItem(STORAGE_KEY);
-        applyModuleLocks();
-      }
-
+      function resetAllLocks() { localStorage.removeItem(STORAGE_KEY); applyModuleLocks(); }
       function applyModuleLocks() {
         const unlocked = getUnlockedList();
         const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
-          lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
-          lockWaBtn: "💬 Per WhatsApp bestellen",
-          lockCodeBtn: "🔑 Code eingeben",
-          modules: {
-            security: "Modul «Zugang & Smart Lock»",
-            cctv: "Modul «Videoüberwachung CCTV»",
-            audio: "Modul «Musik & Multiroom»",
-            solar: "Modul «Solar & Speicher»"
-          }
+          lockDesc: "Optional paid add-on.", lockWaBtn: "💬 Order via WhatsApp", lockCodeBtn: "🔑 Enter Code", modules: {}
         };
-
         DEFAULT_LOCKED.forEach(mod => {
           const card = document.querySelector(`[data-module="${mod}"]`);
           if (!card) return;
           const existingOverlay = card.querySelector(".module-lock-overlay");
-
-          if (unlocked.includes(mod)) {
-            card.classList.remove("module-locked");
-            if (existingOverlay) existingOverlay.remove();
-            return;
-          }
-
+          if (unlocked.includes(mod)) { card.classList.remove("module-locked"); if (existingOverlay) existingOverlay.remove(); return; }
           card.classList.add("module-locked");
           const title = (d.modules && d.modules[mod]) || "Add-on Module";
           const waText = encodeURIComponent(`KlimaTor Pro: ${title}`);
-
           if (existingOverlay) {
             existingOverlay.querySelector(".module-lock-title").textContent = title;
             existingOverlay.querySelector(".module-lock-desc").textContent = d.lockDesc;
             const waLink = existingOverlay.querySelector(".wa-order-btn");
-            waLink.textContent = d.lockWaBtn;
-            waLink.href = `https://wa.me/${WHATSAPP_PHONE}?text=${waText}`;
+            waLink.textContent = d.lockWaBtn; waLink.href = `https://wa.me/${WHATSAPP_PHONE}?text=${waText}`;
             existingOverlay.querySelector(".code-unlock-btn").textContent = d.lockCodeBtn;
             return;
           }
-
           const overlay = document.createElement("div");
           overlay.className = "module-lock-overlay";
-          overlay.innerHTML = `
-            <div class="module-lock-icon">🔒</div>
-            <div class="module-lock-title">${title}</div>
-            <div class="module-lock-desc">${d.lockDesc}</div>
-            <div class="module-lock-actions">
-              <a href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}" target="_blank" rel="noopener" class="wa-order-btn">${d.lockWaBtn}</a>
-              <button type="button" class="code-unlock-btn">${d.lockCodeBtn}</button>
-            </div>
-          `;
+          overlay.innerHTML = `<div class="module-lock-icon">🔒</div><div class="module-lock-title">${title}</div><div class="module-lock-desc">${d.lockDesc}</div><div class="module-lock-actions"><a href="https://wa.me/${WHATSAPP_PHONE}?text=${waText}" target="_blank" rel="noopener" class="wa-order-btn">${d.lockWaBtn}</a><button type="button" class="code-unlock-btn">${d.lockCodeBtn}</button></div>`;
           overlay.querySelector(".code-unlock-btn").addEventListener("click", () => {
             activeTargetModule = mod;
-            const curDict = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : d;
-            const curTitle = (curDict.modules && curDict.modules[mod]) || title;
-            if (modalTitle) modalTitle.textContent = `🔓 ${curTitle}`;
+            if (modalTitle) modalTitle.textContent = `🔓 ${title}`;
             if (codeError) codeError.classList.add("hidden");
             if (codeInput) codeInput.value = "";
             if (modal) modal.classList.remove("hidden");
@@ -1427,60 +1065,28 @@
           card.appendChild(overlay);
         });
       }
-
       window.ktReapplyLocks = applyModuleLocks;
-
       if (closeBtn) closeBtn.addEventListener("click", () => modal && modal.classList.add("hidden"));
-      if (modal) {
-        modal.addEventListener("click", (e) => {
-          if (e.target === modal) modal.classList.add("hidden");
-        });
-      }
-
-      if (resetLocksCfgBtn) {
-        resetLocksCfgBtn.addEventListener("click", () => {
-          resetAllLocks();
-          const settingsModal = document.getElementById("settingsModal");
-          if (settingsModal) settingsModal.classList.add("hidden");
-        });
-      }
-
+      if (resetLocksCfgBtn) resetLocksCfgBtn.addEventListener("click", () => { resetAllLocks(); const s = document.getElementById("settingsModal"); if (s) s.classList.add("hidden"); });
       if (confirmBtn) {
         confirmBtn.addEventListener("click", () => {
           const entered = String(codeInput ? codeInput.value : "").trim();
-
-          if (entered === RESET_CODE) {
-            resetAllLocks();
-            if (modal) modal.classList.add("hidden");
-            return;
-          }
-
+          if (entered === RESET_CODE) { resetAllLocks(); modal.classList.add("hidden"); return; }
           if (!activeTargetModule) return;
           const validCodes = UNLOCK_CODES[activeTargetModule] || [MASTER_CODE];
-
-          if (entered === MASTER_CODE) {
-            saveUnlockedModule("ALL");
-            if (modal) modal.classList.add("hidden");
-            applyModuleLocks();
-          } else if (validCodes.includes(entered)) {
-            saveUnlockedModule(activeTargetModule);
-            if (modal) modal.classList.add("hidden");
-            applyModuleLocks();
-          } else {
-            if (codeError) codeError.classList.remove("hidden");
-          }
+          if (entered === MASTER_CODE) { saveUnlockedModule("ALL"); modal.classList.add("hidden"); applyModuleLocks(); }
+          else if (validCodes.includes(entered)) { saveUnlockedModule(activeTargetModule); modal.classList.add("hidden"); applyModuleLocks(); }
+          else if (codeError) codeError.classList.remove("hidden");
         });
       }
-
       window.addEventListener("DOMContentLoaded", applyModuleLocks);
     })();
   </script>
 
-  <!-- ЧИСТЫЙ ДРАЙВЕР БЕЗ ЛИЧНЫХ ССЫЛОК И СО СТАБИЛЬНЫМ ВИДЕОПОТОКОМ (ДЛЯ СБОРКИ APK) -->
+  <!-- ОСНОВНОЙ ДРАЙВЕР + CARETOR SOS / ZIGBEE -->
   <script>
     (function () {
       const YA_DOMA_LABEL_ID = "ya_doma";
-
       function escapeAttr(str) {
         const div = document.createElement("div");
         div.textContent = String(str ?? "");
@@ -1488,59 +1094,24 @@
       }
 
       const RADIO_PRESETS = [
-        {
-          title: "🎻 Klassik Radio (Classic)",
-          sub: "WDR 3 / Klassik Live • 128 kbps",
-          url: "https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3",
-          fallback: "https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid"
-        },
-        {
-          title: "🎷 Groove Salad (Lounge)",
-          sub: "SomaFM • 128 kbps",
-          url: "https://ice1.somafm.com/groovesalad-128-mp3",
-          fallback: "https://ice2.somafm.com/groovesalad-128-mp3"
-        },
-        {
-          title: "📻 NDR Info (Norddeutschland)",
-          sub: "NDR Live • 128 kbps",
-          url: "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3",
-          fallback: "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3"
-        },
-        {
-          title: "🎹 Piano & Relax",
-          sub: "SomaFM Drone Zone • 128 kbps",
-          url: "https://ice1.somafm.com/dronezone-128-mp3",
-          fallback: "https://ice2.somafm.com/dronezone-128-mp3"
-        },
-        {
-          title: "🎸 ROCK ANTENNE",
-          sub: "Rock Radio Live • 128 kbps",
-          url: "https://stream.rockantenne.de/rockantenne/stream/mp3",
-          fallback: "https://s1-webradio.rockantenne.de/rockantenne/stream/mp3"
-        },
-        {
-          title: "🎙️ Радио Шансон",
-          sub: "Шансон Live • 128 kbps",
-          url: "https://radiorecord.hostingradio.ru/chanson96.aacp",
-          fallback: "https://stream.pcradio.ru/shanson_ru-med"
-        }
+        { title: "🎻 Klassik Radio (Classic)", sub: "WDR 3 / Klassik Live • 128 kbps", url: "https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3", fallback: "https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid" },
+        { title: "🎷 Groove Salad (Lounge)", sub: "SomaFM • 128 kbps", url: "https://ice1.somafm.com/groovesalad-128-mp3", fallback: "https://ice2.somafm.com/groovesalad-128-mp3" },
+        { title: "📻 NDR Info (Norddeutschland)", sub: "NDR Live • 128 kbps", url: "https://icecast.ndr.de/ndr/ndrinfo/niedersachsen/mp3/128/stream.mp3", fallback: "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3" },
+        { title: "🎹 Piano & Relax", sub: "SomaFM Drone Zone • 128 kbps", url: "https://ice1.somafm.com/dronezone-128-mp3", fallback: "https://ice2.somafm.com/dronezone-128-mp3" },
+        { title: "🎸 ROCK ANTENNE", sub: "Rock Radio Live • 128 kbps", url: "https://stream.rockantenne.de/rockantenne/stream/mp3", fallback: "https://s1-webradio.rockantenne.de/rockantenne/stream/mp3" },
+        { title: "🎙️ Радио Шансон", sub: "Шансон Live • 128 kbps", url: "https://radiorecord.hostingradio.ru/chanson96.aacp", fallback: "https://stream.pcradio.ru/shanson_ru-med" }
       ];
 
       const DEFAULTS = {
-        brandName: "KlimaTor",
-        tariff: 0.35,
-        mode: "demo",
-        url: "",
-        haUrl: "",
-        pinCode: "1234",
-        lamps: [],
-        haLamps: [],
-        shellyLamps: [],
-        cameras: [],
-        climateId: "",
-        blindsId: "",
-        lockId: "",
-        shellyClimateIp: ""
+        brandName: "KlimaTor", tariff: 0.35, mode: "demo", url: "", haUrl: "", pinCode: "1234",
+        lamps: [], haLamps: [], shellyLamps: [], cameras: [], climateId: "", blindsId: "", lockId: "", shellyClimateIp: "",
+        caretorShowCard: true,
+        sosActiveEntity: "input_boolean.caretor_sos_active",
+        sosScriptEntity: "script.caretor_sos_lamp",
+        sosStopEntity: "script.caretor_sos_stop",
+        sosLampEntity: "light.white",
+        zigbeeSosEntity: "",
+        sosPhone: "+4917661566343"
       };
 
       const EXT_PREFIXES = ["sensor.", "binary_sensor.", "climate.", "cover.", "lock."];
@@ -1557,6 +1128,23 @@
       const cfgUrl = document.getElementById("cfgUrl");
       const cfgToken = document.getElementById("cfgToken");
       const cfgTuyaUrl = document.getElementById("cfgTuyaUrl");
+
+      const cfgCaretorShowCard = document.getElementById("cfgCaretorShowCard");
+      const cfgSosActiveEntity = document.getElementById("cfgSosActiveEntity");
+      const cfgSosScriptEntity = document.getElementById("cfgSosScriptEntity");
+      const cfgSosStopEntity = document.getElementById("cfgSosStopEntity");
+      const cfgSosLampEntity = document.getElementById("cfgSosLampEntity");
+      const cfgZigbeeSosEntity = document.getElementById("cfgZigbeeSosEntity");
+      const cfgSosPhone = document.getElementById("cfgSosPhone");
+
+      const ktCaretorCard = document.getElementById("ktCaretorCard");
+      const ktSosStatusBadge = document.getElementById("ktSosStatusBadge");
+      const ktSosTriggerBtn = document.getElementById("ktSosTriggerBtn");
+      const ktSosResetBtn = document.getElementById("ktSosResetBtn");
+      const ktSosCallLink = document.getElementById("ktSosCallLink");
+      const ktSosWaLink = document.getElementById("ktSosWaLink");
+      const ktSosLampInfo = document.getElementById("ktSosLampInfo");
+      const ktZigbeeInfo = document.getElementById("ktZigbeeInfo");
 
       const cfgHaLampsList = document.getElementById("cfgHaLampsList");
       const addHaLampCfgBtn = document.getElementById("addHaLampCfgBtn");
@@ -1578,7 +1166,6 @@
       const cctvMainVideo = document.getElementById("cctvMainVideo");
       const cctvMainFrame = document.getElementById("cctvMainFrame");
       const cctvOverlayLabel = document.getElementById("cctvOverlayLabel");
-
       const camRefreshAllBtn = document.getElementById("camRefreshAllBtn");
       const camAutoRefreshToggle = document.getElementById("camAutoRefreshToggle");
       const cameraFullscreenModal = document.getElementById("cameraFullscreenModal");
@@ -1643,465 +1230,216 @@
       const lockDesc = document.getElementById("lockDesc");
 
       let isDoorUnlocked = false;
+      let sosActive = false;
       let lastHAStatesCache = [];
       let liveCameraSet = new Set();
       let cameraTimer = null;
       let mainHlsInstance = null;
       let modalHlsInstance = null;
-
       let currentPresetIndex = 0;
       let isWebAudioPlaying = false;
 
       let state = {
-        brandName: DEFAULTS.brandName,
-        tariff: DEFAULTS.tariff,
-        mode: DEFAULTS.mode,
-        url: DEFAULTS.url,
-        haUrl: DEFAULTS.haUrl,
-        haToken: "",
-        pinCode: DEFAULTS.pinCode,
-        lamps: [],
-        haLamps: [],
-        shellyLamps: [],
-        cameras: [],
-        selectedCamIndex: 0,
-        climateId: "",
-        blindsId: "",
-        lockId: "",
-        shellyClimateIp: ""
+        brandName: DEFAULTS.brandName, tariff: DEFAULTS.tariff, mode: DEFAULTS.mode,
+        url: DEFAULTS.url, haUrl: DEFAULTS.haUrl, haToken: "", pinCode: DEFAULTS.pinCode,
+        lamps: [], haLamps: [], shellyLamps: [], cameras: [], selectedCamIndex: 0,
+        climateId: "", blindsId: "", lockId: "", shellyClimateIp: "",
+        caretorShowCard: DEFAULTS.caretorShowCard,
+        sosActiveEntity: DEFAULTS.sosActiveEntity,
+        sosScriptEntity: DEFAULTS.sosScriptEntity,
+        sosStopEntity: DEFAULTS.sosStopEntity,
+        sosLampEntity: DEFAULTS.sosLampEntity,
+        zigbeeSosEntity: DEFAULTS.zigbeeSosEntity,
+        sosPhone: DEFAULTS.sosPhone
       };
 
       function addLog(msg) {
         if (!logList) return;
         const li = document.createElement("li");
-        const time = new Date().toLocaleTimeString();
-        li.textContent = `[${time}] ${msg}`;
+        li.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
         logList.prepend(li);
       }
 
-      /* ===================== СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ ===================== */
+      /* ===================== CARETOR SOS & ZIGBEE ===================== */
+      function syncSosCardUI() {
+        if (ktCaretorCard) {
+          ktCaretorCard.classList.toggle("hidden", !state.caretorShowCard);
+          ktCaretorCard.classList.toggle("alert-active", sosActive);
+        }
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : { sosReady: "Bereit", sosActive: "SOS", waSosText: "CareTor SOS" };
+        if (ktSosStatusBadge) {
+          ktSosStatusBadge.textContent = sosActive ? d.sosActive : d.sosReady;
+          ktSosStatusBadge.classList.toggle("warn", sosActive);
+        }
+        if (ktSosResetBtn) ktSosResetBtn.classList.toggle("urgent", sosActive);
+        if (ktSosLampInfo) ktSosLampInfo.textContent = `Lampe: ${state.sosLampEntity || "light.white"}`;
+        if (ktZigbeeInfo) ktZigbeeInfo.textContent = `Zigbee: ${state.zigbeeSosEntity || "—"}`;
+
+        const cleanPhone = (state.sosPhone || "+4917661566343").replace(/[^\d+]/g, "");
+        const waDigits = cleanPhone.replace(/\D/g, "");
+        if (ktSosCallLink) ktSosCallLink.href = `tel:${cleanPhone}`;
+        if (ktSosWaLink) ktSosWaLink.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(d.waSosText)}`;
+      }
+      window.ktSyncSosCardUI = syncSosCardUI;
+
+      async function triggerCaretorSos() {
+        sosActive = true;
+        syncSosCardUI();
+        addLog("🚨 CareTor SOS triggered");
+        if (state.mode === "demo") return;
+
+        if (state.sosActiveEntity) {
+          try {
+            await callHAExtendedService("input_boolean", "turn_on", { entity_id: state.sosActiveEntity });
+          } catch (e) { addLog(`❌ SOS flag: ${e.message}`); }
+        }
+        if (state.sosScriptEntity) {
+          try {
+            await callHAExtendedService("script", "turn_on", { entity_id: state.sosScriptEntity });
+          } catch (e) { addLog(`❌ SOS script: ${e.message}`); }
+        }
+      }
+
+      async function resetCaretorSos() {
+        sosActive = false;
+        syncSosCardUI();
+        addLog("🔕 CareTor SOS reset");
+        if (state.mode === "demo") return;
+
+        if (state.sosScriptEntity && state.sosScriptEntity.startsWith("script.")) {
+          try { await callHAExtendedService("script", "turn_off", { entity_id: state.sosScriptEntity }); } catch (e) {}
+        }
+        if (state.sosStopEntity) {
+          try { await callHAExtendedService("script", "turn_on", { entity_id: state.sosStopEntity }); } catch (e) {}
+        }
+        if (state.sosActiveEntity) {
+          try { await callHAExtendedService("input_boolean", "turn_off", { entity_id: state.sosActiveEntity }); } catch (e) {}
+        }
+        if (state.sosLampEntity) {
+          const dom = state.sosLampEntity.startsWith("switch.") ? "switch" : "light";
+          try { await callHAExtendedService(dom, "turn_off", { entity_id: state.sosLampEntity }); } catch (e) {}
+        }
+      }
+
+      if (ktSosTriggerBtn) ktSosTriggerBtn.addEventListener("click", triggerCaretorSos);
+      if (ktSosResetBtn) ktSosResetBtn.addEventListener("click", resetCaretorSos);
+
+      /* ===================== SOLAR ===================== */
       function updateSolarCardFromHA() {
         const tariff = parseFloat(cfgTariff ? cfgTariff.value : state.tariff) || 0.35;
-
-        const pvPowerSensor = lastHAStatesCache.find(s =>
-          s.entity_id.startsWith("sensor.") &&
-          /solar|pv|inverter|sun/i.test(s.entity_id) &&
-          !EXT_IGNORE_RE.test(s.entity_id) &&
-          (s.attributes?.unit_of_measurement === "W" || s.attributes?.unit_of_measurement === "kW") &&
-          !isNaN(parseFloat(s.state))
-        );
-
-        const batSensor = lastHAStatesCache.find(s =>
-          s.entity_id.startsWith("sensor.") &&
-          /battery|akku|speicher|soc/i.test(s.entity_id) &&
-          s.attributes?.unit_of_measurement === "%" &&
-          !isNaN(parseFloat(s.state))
-        );
-
-        const energyTodaySensor = lastHAStatesCache.find(s =>
-          s.entity_id.startsWith("sensor.") &&
-          /solar|pv|yield|ertrag/i.test(s.entity_id) &&
-          s.attributes?.unit_of_measurement === "kWh" &&
-          !isNaN(parseFloat(s.state))
-        );
-
-        let watts = 0;
-        let batPct = 82;
-        let kwhToday = 8.4;
-        let isRealHA = false;
-
-        if (pvPowerSensor) {
-          isRealHA = true;
-          const rawVal = parseFloat(pvPowerSensor.state);
-          watts = pvPowerSensor.attributes?.unit_of_measurement === "kW"
-            ? Math.round(rawVal * 1000)
-            : Math.round(rawVal);
-        } else {
-          const hour = new Date().getHours();
-          if (hour >= 8 && hour <= 17) {
-            const peakFactor = Math.sin(((hour - 7) / 11) * Math.PI);
-            watts = Math.max(120, Math.round(1450 * peakFactor));
-          } else {
-            watts = 0;
-          }
-        }
-
-        if (batSensor) {
-          isRealHA = true;
-          batPct = Math.max(0, Math.min(100, Math.round(parseFloat(batSensor.state))));
-        }
-
-        if (energyTodaySensor) {
-          isRealHA = true;
-          kwhToday = parseFloat(energyTodaySensor.state);
-        }
-
-        const savedEur = (kwhToday * tariff).toFixed(2);
-
+        const pvPowerSensor = lastHAStatesCache.find(s => s.entity_id.startsWith("sensor.") && /solar|pv|inverter|sun/i.test(s.entity_id) && !EXT_IGNORE_RE.test(s.entity_id) && (s.attributes?.unit_of_measurement === "W" || s.attributes?.unit_of_measurement === "kW") && !isNaN(parseFloat(s.state)));
+        const batSensor = lastHAStatesCache.find(s => s.entity_id.startsWith("sensor.") && /battery|akku|speicher|soc/i.test(s.entity_id) && s.attributes?.unit_of_measurement === "%" && !isNaN(parseFloat(s.state)));
+        const energyTodaySensor = lastHAStatesCache.find(s => s.entity_id.startsWith("sensor.") && /solar|pv|yield|ertrag/i.test(s.entity_id) && s.attributes?.unit_of_measurement === "kWh" && !isNaN(parseFloat(s.state)));
+        let watts = 0, batPct = 82, kwhToday = 8.4, isRealHA = false;
+        if (pvPowerSensor) { isRealHA = true; const v = parseFloat(pvPowerSensor.state); watts = pvPowerSensor.attributes?.unit_of_measurement === "kW" ? Math.round(v * 1000) : Math.round(v); }
+        else { const h = new Date().getHours(); watts = (h >= 8 && h <= 17) ? Math.max(120, Math.round(1450 * Math.sin(((h - 7) / 11) * Math.PI))) : 0; }
+        if (batSensor) { isRealHA = true; batPct = Math.max(0, Math.min(100, Math.round(parseFloat(batSensor.state)))); }
+        if (energyTodaySensor) { isRealHA = true; kwhToday = parseFloat(energyTodaySensor.state); }
         if (solarCurrentWatts) solarCurrentWatts.textContent = `${watts.toLocaleString("de-DE")} W`;
         if (solarBatPct) solarBatPct.textContent = `${batPct}%`;
         if (solarBatFill) solarBatFill.style.width = `${batPct}%`;
         if (solarTodayKwh) solarTodayKwh.textContent = `${kwhToday.toFixed(1)} kWh`;
-        if (solarSavedEur) solarSavedEur.textContent = `+${savedEur} €`;
+        if (solarSavedEur) solarSavedEur.textContent = `+${(kwhToday * tariff).toFixed(2)} €`;
         if (solarSourceBadge) solarSourceBadge.textContent = isRealHA ? "HA SOLAR" : "PV LIVE";
       }
+      document.querySelectorAll("[data-solar-mode]").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-solar-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }));
 
-      document.querySelectorAll("[data-solar-mode]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-solar-mode]").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          addLog(`☀️ Solar Mode: ${btn.dataset.solarMode.toUpperCase()}`);
-        });
-      });
-
-      /* ===================== МОДУЛЬ МУЗЫКИ И АУДИО ===================== */
+      /* ===================== AUDIO ===================== */
       function updateAudioUI(playing, titleOverride = null, subOverride = null) {
-        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
-          audioPause: "Pause",
-          audioPlay: "● Live",
-          audioBtnPlay: "▶ Play",
-          audioBtnPause: "⏸ Pause",
-          audioReady: "Stream bereit"
-        };
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : { audioPause: "Pause", audioPlay: "● Live", audioBtnPlay: "▶ Play", audioBtnPause: "⏸ Pause", audioReady: "Stream bereit" };
         const preset = RADIO_PRESETS[currentPresetIndex] || RADIO_PRESETS[0];
         if (audioTrackTitle) audioTrackTitle.textContent = titleOverride || preset.title;
         if (audioTrackSub) audioTrackSub.textContent = subOverride || (playing ? preset.sub : d.audioReady);
-        if (audioStateBadge) {
-          audioStateBadge.textContent = playing ? d.audioPlay : d.audioPause;
-          audioStateBadge.classList.toggle("secure", playing);
-        }
-        if (audioPlayPauseBtn) {
-          audioPlayPauseBtn.textContent = playing ? d.audioBtnPause : d.audioBtnPlay;
-        }
-        if (audioPresetsGrid) {
-          audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => {
-            btn.classList.toggle("active", parseInt(btn.dataset.preset, 10) === currentPresetIndex);
-          });
-        }
+        if (audioStateBadge) { audioStateBadge.textContent = playing ? d.audioPlay : d.audioPause; audioStateBadge.classList.toggle("secure", playing); }
+        if (audioPlayPauseBtn) audioPlayPauseBtn.textContent = playing ? d.audioBtnPause : d.audioBtnPlay;
+        if (audioPresetsGrid) audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => btn.classList.toggle("active", parseInt(btn.dataset.preset, 10) === currentPresetIndex));
       }
-
-      document.querySelectorAll(".lang-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          setTimeout(() => updateAudioFromSelectedZone(), 30);
-        });
-      });
-
+      document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => setTimeout(() => updateAudioFromSelectedZone(), 30)));
       function syncMediaPlayersFromHA() {
         if (!audioZoneSelect) return;
         const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : { audioWebOpt: "🔊 Web-Radio (Browser / Tablet)" };
         const prevVal = audioZoneSelect.value || "web";
         const players = lastHAStatesCache.filter(s => s.entity_id.startsWith("media_player."));
         let html = `<option value="web">${d.audioWebOpt}</option>`;
-        players.forEach(p => {
-          const name = p.attributes?.friendly_name || p.entity_id;
-          html += `<option value="${escapeAttr(p.entity_id)}">🏠 HA: ${escapeAttr(name)} (${escapeAttr(p.state)})</option>`;
-        });
+        players.forEach(p => { html += `<option value="${escapeAttr(p.entity_id)}">🏠 HA: ${escapeAttr(p.attributes?.friendly_name || p.entity_id)}</option>`; });
         audioZoneSelect.innerHTML = html;
-        if ([...audioZoneSelect.options].some(o => o.value === prevVal)) {
-          audioZoneSelect.value = prevVal;
-        }
+        if ([...audioZoneSelect.options].some(o => o.value === prevVal)) audioZoneSelect.value = prevVal;
         updateAudioFromSelectedZone();
       }
-
       function updateAudioFromSelectedZone() {
         const zone = audioZoneSelect ? audioZoneSelect.value : "web";
-        if (zone === "web") {
-          updateAudioUI(isWebAudioPlaying);
-          return;
-        }
+        if (zone === "web") { updateAudioUI(isWebAudioPlaying); return; }
         const haPlayer = lastHAStatesCache.find(s => s.entity_id === zone);
         if (!haPlayer) return;
-        const playing = haPlayer.state === "playing";
-        const mediaTitle = haPlayer.attributes?.media_title || haPlayer.attributes?.friendly_name || zone;
-        const artist = haPlayer.attributes?.media_artist ? `${haPlayer.attributes.media_artist} • ` : "";
-        if (typeof haPlayer.attributes?.volume_level === "number" && audioVolSlider && audioVolVal) {
-          const volPct = Math.round(haPlayer.attributes.volume_level * 100);
-          audioVolSlider.value = String(volPct);
-          audioVolVal.textContent = `${volPct}%`;
-        }
-        updateAudioUI(playing, `🎵 ${mediaTitle}`, `${artist}Home Assistant (${haPlayer.state})`);
+        updateAudioUI(haPlayer.state === "playing", `🎵 ${haPlayer.attributes?.media_title || zone}`, `HA (${haPlayer.state})`);
       }
-
       async function playPresetOnCurrentZone(idx) {
         currentPresetIndex = (idx + RADIO_PRESETS.length) % RADIO_PRESETS.length;
         const preset = RADIO_PRESETS[currentPresetIndex];
         const zone = audioZoneSelect ? audioZoneSelect.value : "web";
-
-        if (zone === "web") {
-          if (!ktWebAudioPlayer) return;
-          ktWebAudioPlayer.pause();
-          ktWebAudioPlayer.src = preset.url;
+        if (zone === "web" && ktWebAudioPlayer) {
+          ktWebAudioPlayer.pause(); ktWebAudioPlayer.src = preset.url;
           ktWebAudioPlayer.volume = (parseInt(audioVolSlider ? audioVolSlider.value : "60", 10) || 60) / 100;
-          try {
-            await ktWebAudioPlayer.play();
-            isWebAudioPlaying = true;
-            updateAudioUI(true);
-            addLog(`🎵 Radio: ${preset.title}`);
-          } catch (err) {
-            if (preset.fallback) {
-              try {
-                ktWebAudioPlayer.src = preset.fallback;
-                await ktWebAudioPlayer.play();
-                isWebAudioPlaying = true;
-                updateAudioUI(true);
-                addLog(`🎵 Radio (Reserve): ${preset.title}`);
-                return;
-              } catch (err2) {
-                err = err2;
-              }
-            }
-            isWebAudioPlaying = false;
-            updateAudioUI(false, preset.title, preset.sub);
-            addLog(`⚠️ Audio: ${err.message}`);
-          }
-        } else {
-          if (ktWebAudioPlayer) {
-            ktWebAudioPlayer.pause();
-            isWebAudioPlaying = false;
-          }
-          try {
-            await callHAExtendedService("media_player", "play_media", {
-              entity_id: zone,
-              media_content_id: preset.url,
-              media_content_type: "music"
-            });
-            updateAudioUI(true, preset.title, `HA -> ${zone}`);
-          } catch (err) {
-            addLog(`❌ HA Media (${zone}): ${err.message}`);
-          }
+          try { await ktWebAudioPlayer.play(); isWebAudioPlaying = true; updateAudioUI(true); }
+          catch (e) { isWebAudioPlaying = false; updateAudioUI(false); }
         }
       }
-
-      async function togglePlayPauseAudio() {
-        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
-        if (zone === "web") {
-          if (!ktWebAudioPlayer) return;
-          if (isWebAudioPlaying) {
-            ktWebAudioPlayer.pause();
-            isWebAudioPlaying = false;
-            updateAudioUI(false);
-            addLog("⏸ Radio Pause");
-          } else {
-            await playPresetOnCurrentZone(currentPresetIndex);
-          }
-        } else {
-          try {
-            await callHAExtendedService("media_player", "media_play_pause", { entity_id: zone });
-          } catch (err) {
-            addLog(`❌ HA Media Play/Pause: ${err.message}`);
-          }
-        }
-      }
-
-      function stopAllAudioOnLeave() {
-        if (ktWebAudioPlayer && isWebAudioPlaying) {
-          ktWebAudioPlayer.pause();
-          isWebAudioPlaying = false;
-          updateAudioUI(false);
-        }
-        const zone = audioZoneSelect ? audioZoneSelect.value : "web";
-        if (zone !== "web" && state.haToken) {
-          callHAExtendedService("media_player", "media_pause", { entity_id: zone }).catch(() => {});
-        }
-      }
-
-      if (audioPlayPauseBtn) audioPlayPauseBtn.addEventListener("click", togglePlayPauseAudio);
+      function stopAllAudioOnLeave() { if (ktWebAudioPlayer && isWebAudioPlaying) { ktWebAudioPlayer.pause(); isWebAudioPlaying = false; updateAudioUI(false); } }
+      if (audioPlayPauseBtn) audioPlayPauseBtn.addEventListener("click", () => isWebAudioPlaying ? stopAllAudioOnLeave() : playPresetOnCurrentZone(currentPresetIndex));
       if (audioPrevBtn) audioPrevBtn.addEventListener("click", () => playPresetOnCurrentZone(currentPresetIndex - 1));
       if (audioNextBtn) audioNextBtn.addEventListener("click", () => playPresetOnCurrentZone(currentPresetIndex + 1));
+      if (audioPresetsGrid) audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => btn.addEventListener("click", () => playPresetOnCurrentZone(parseInt(btn.dataset.preset, 10) || 0)));
+      if (audioVolSlider) audioVolSlider.addEventListener("input", () => {
+        const pct = parseInt(audioVolSlider.value, 10) || 0;
+        if (audioVolVal) audioVolVal.textContent = `${pct}%`;
+        if (ktWebAudioPlayer) ktWebAudioPlayer.volume = pct / 100;
+      });
 
-      if (audioPresetsGrid) {
-        audioPresetsGrid.querySelectorAll(".audio-preset-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const idx = parseInt(btn.dataset.preset, 10) || 0;
-            playPresetOnCurrentZone(idx);
-          });
-        });
-      }
-
-      if (audioZoneSelect) {
-        audioZoneSelect.addEventListener("change", () => {
-          if (ktWebAudioPlayer && isWebAudioPlaying) {
-            ktWebAudioPlayer.pause();
-            isWebAudioPlaying = false;
-          }
-          updateAudioFromSelectedZone();
-        });
-      }
-
-      if (audioVolSlider) {
-        audioVolSlider.addEventListener("input", () => {
-          const pct = parseInt(audioVolSlider.value, 10) || 0;
-          if (audioVolVal) audioVolVal.textContent = `${pct}%`;
-          if (ktWebAudioPlayer) ktWebAudioPlayer.volume = pct / 100;
-        });
-        audioVolSlider.addEventListener("change", () => {
-          const pct = parseInt(audioVolSlider.value, 10) || 0;
-          const zone = audioZoneSelect ? audioZoneSelect.value : "web";
-          if (zone !== "web") {
-            callHAExtendedService("media_player", "volume_set", {
-              entity_id: zone,
-              volume_level: Math.round(pct) / 100
-            }).catch(err => addLog(`❌ Volume HA: ${err.message}`));
-          }
-        });
-      }
-
-      /* ===================== PIN ЗАМКА ===================== */
-      function normalizePin(val, fallback = DEFAULTS.pinCode) {
-        const cleaned = String(val ?? "").replace(/\D/g, "").slice(0, 6);
-        return cleaned.length >= 4 ? cleaned : fallback;
-      }
-
-      function getCurrentPin() {
-        const directPin = localStorage.getItem("kt_lock_pin");
-        let cfgObj = {};
-        try {
-          cfgObj = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
-        } catch (e) {
-          cfgObj = {};
-        }
-        const resolved = normalizePin(
-          directPin || cfgObj.pinCode || cfgObj.pin || state.pinCode || DEFAULTS.pinCode,
-          DEFAULTS.pinCode
-        );
-        state.pinCode = resolved;
-        if (String(cfgObj.pinCode || "") !== resolved || directPin !== resolved) {
-          cfgObj.pinCode = resolved;
-          localStorage.setItem("klimator_cfg", JSON.stringify(cfgObj));
-          localStorage.setItem("kt_lock_pin", resolved);
-        }
-        return resolved;
-      }
-
-      function setLockPin(newPinRaw) {
-        const cleaned = String(newPinRaw ?? "").replace(/\D/g, "").slice(0, 6);
-        if (cleaned.length < 4) return false;
-        state.pinCode = cleaned;
-        localStorage.setItem("kt_lock_pin", cleaned);
-        let cfgObj = {};
-        try {
-          cfgObj = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
-        } catch (e) {
-          cfgObj = {};
-        }
-        cfgObj.pinCode = cleaned;
-        localStorage.setItem("klimator_cfg", JSON.stringify(cfgObj));
-        return true;
-      }
-
+      /* ===================== PIN & STATE ===================== */
+      function normalizePin(val, fallback = DEFAULTS.pinCode) { const c = String(val ?? "").replace(/\D/g, "").slice(0, 6); return c.length >= 4 ? c : fallback; }
+      function getCurrentPin() { return normalizePin(localStorage.getItem("kt_lock_pin") || state.pinCode || DEFAULTS.pinCode); }
+      function setLockPin(raw) { const c = String(raw ?? "").replace(/\D/g, "").slice(0, 6); if (c.length < 4) return false; state.pinCode = c; localStorage.setItem("kt_lock_pin", c); return true; }
       function updateLockUI(unlocked) {
         isDoorUnlocked = Boolean(unlocked);
-        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
-          doorLocked: "Verriegelt",
-          doorUnlocked: "Entriegelt",
-          doorDescLocked: "Haustür gesichert (PIN erforderlich)",
-          doorDescUnlocked: "Haustür geöffnet",
-          doorBtnLock: "Tür verriegeln",
-          doorBtnUnlock: "Tür entriegeln"
-        };
-
-        if (lockStatusBadge) {
-          lockStatusBadge.textContent = isDoorUnlocked ? d.doorUnlocked : d.doorLocked;
-          lockStatusBadge.classList.toggle("secure", !isDoorUnlocked);
-        }
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : { doorLocked: "Verriegelt", doorUnlocked: "Entriegelt", doorDescLocked: "PIN erforderlich", doorDescUnlocked: "Geöffnet", doorBtnLock: "Verriegeln", doorBtnUnlock: "Entriegeln" };
+        if (lockStatusBadge) { lockStatusBadge.textContent = isDoorUnlocked ? d.doorUnlocked : d.doorLocked; lockStatusBadge.classList.toggle("secure", !isDoorUnlocked); }
         if (lockIcon) lockIcon.textContent = isDoorUnlocked ? "🔓" : "🔒";
-        if (lockDesc) {
-          lockDesc.textContent = isDoorUnlocked ? d.doorDescUnlocked : d.doorDescLocked;
-        }
-        if (toggleLockBtn) {
-          toggleLockBtn.textContent = isDoorUnlocked ? d.doorBtnLock : d.doorBtnUnlock;
-          toggleLockBtn.classList.toggle("danger", !isDoorUnlocked);
-        }
+        if (lockDesc) lockDesc.textContent = isDoorUnlocked ? d.doorDescUnlocked : d.doorDescLocked;
+        if (toggleLockBtn) { toggleLockBtn.textContent = isDoorUnlocked ? d.doorBtnLock : d.doorBtnUnlock; toggleLockBtn.classList.toggle("danger", !isDoorUnlocked); }
       }
-
-      window.ktRefreshLockUI = function () {
-        updateLockUI(isDoorUnlocked);
-      };
-
-      function openPinModal() {
-        if (!pinModal) return;
-        pinModal.classList.remove("hidden");
-        if (pinError) pinError.classList.add("hidden");
-        if (pinInput) {
-          pinInput.value = "";
-          setTimeout(() => pinInput.focus(), 50);
-        }
-      }
-
-      function closePinModal() {
-        if (!pinModal) return;
-        pinModal.classList.add("hidden");
-        if (pinError) pinError.classList.add("hidden");
-        if (pinInput) pinInput.value = "";
-      }
+      window.ktRefreshLockUI = () => updateLockUI(isDoorUnlocked);
 
       function loadState() {
-        const savedBrand = localStorage.getItem("kt_brand_name");
-        const savedTariff = localStorage.getItem("kt_tariff");
-        const savedMode = localStorage.getItem("kt_custom_mode");
-        const savedUrl = localStorage.getItem("kt_tuya_url");
-        const savedHaUrl = localStorage.getItem("kt_ha_url");
-        const savedHaToken = localStorage.getItem("kt_ha_token");
-        const savedLamps = localStorage.getItem("kt_tuya_lamps");
-        const savedHaLamps = localStorage.getItem("kt_ha_lamps");
-        const savedShellyLamps = localStorage.getItem("kt_shelly_lamps");
-        const savedCameras = localStorage.getItem("kt_ha_cameras");
         let mainCfg = {};
-        try {
-          mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
-        } catch (e) {
-          mainCfg = {};
-        }
-
-        state.brandName = savedBrand || mainCfg.brandName || DEFAULTS.brandName;
-        const parsedTariff = parseFloat(savedTariff ?? mainCfg.tariff);
-        state.tariff = !isNaN(parsedTariff) && parsedTariff > 0 ? parsedTariff : DEFAULTS.tariff;
-
-        state.mode = savedMode || mainCfg.mode || DEFAULTS.mode;
-        state.url = (savedUrl && savedUrl.startsWith("http")) ? savedUrl : DEFAULTS.url;
-        state.haUrl = (savedHaUrl && savedHaUrl.startsWith("http")) ? savedHaUrl : (mainCfg.url || DEFAULTS.haUrl);
-        state.haToken = savedHaToken || mainCfg.token || "";
+        try { mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}"); } catch (e) {}
+        state.brandName = localStorage.getItem("kt_brand_name") || mainCfg.brandName || DEFAULTS.brandName;
+        const t = parseFloat(localStorage.getItem("kt_tariff") ?? mainCfg.tariff);
+        state.tariff = !isNaN(t) && t > 0 ? t : DEFAULTS.tariff;
+        state.mode = localStorage.getItem("kt_custom_mode") || mainCfg.mode || DEFAULTS.mode;
+        state.url = localStorage.getItem("kt_tuya_url") || "";
+        state.haUrl = localStorage.getItem("kt_ha_url") || mainCfg.url || "";
+        state.haToken = localStorage.getItem("kt_ha_token") || mainCfg.token || "";
         state.pinCode = getCurrentPin();
-
-        if (savedLamps) {
-          try {
-            const parsed = JSON.parse(savedLamps);
-            if (Array.isArray(parsed)) state.lamps = parsed;
-          } catch (e) {}
-        }
-
-        if (savedHaLamps) {
-          try {
-            const parsedHa = JSON.parse(savedHaLamps);
-            if (Array.isArray(parsedHa)) state.haLamps = parsedHa;
-          } catch (e) {}
-        }
-
-        if (savedShellyLamps) {
-          try {
-            const parsedS = JSON.parse(savedShellyLamps);
-            if (Array.isArray(parsedS)) state.shellyLamps = parsedS;
-          } catch (e) {}
-        }
-
-        if (savedCameras) {
-          try {
-            const parsedC = JSON.parse(savedCameras);
-            if (Array.isArray(parsedC)) {
-              state.cameras = parsedC.map(c => ({
-                name: c.name || "Camera",
-                protocol: c.protocol || ((c.source || "").startsWith("camera.") ? "ha" : "mjpeg"),
-                source: c.source || ""
-              }));
-            }
-          } catch (e) {}
-        }
-
+        try { state.lamps = JSON.parse(localStorage.getItem("kt_tuya_lamps") || "[]"); } catch (e) {}
+        try { state.haLamps = JSON.parse(localStorage.getItem("kt_ha_lamps") || "[]"); } catch (e) {}
+        try { state.shellyLamps = JSON.parse(localStorage.getItem("kt_shelly_lamps") || "[]"); } catch (e) {}
+        try { state.cameras = JSON.parse(localStorage.getItem("kt_ha_cameras") || "[]"); } catch (e) {}
         state.selectedCamIndex = parseInt(localStorage.getItem("kt_selected_cam") || "0", 10) || 0;
         state.climateId = localStorage.getItem("kt_tuya_climate") || "";
         state.blindsId = localStorage.getItem("kt_tuya_blinds") || "";
         state.lockId = localStorage.getItem("kt_tuya_lock") || "";
         state.shellyClimateIp = localStorage.getItem("kt_shelly_climate") || "";
+
+        state.caretorShowCard = localStorage.getItem("kt_caretor_show_card") !== "0";
+        state.sosActiveEntity = localStorage.getItem("ct_sos_active_entity") || DEFAULTS.sosActiveEntity;
+        state.sosScriptEntity = localStorage.getItem("ct_sos_entity") || DEFAULTS.sosScriptEntity;
+        state.sosStopEntity = localStorage.getItem("ct_sos_stop_entity") || DEFAULTS.sosStopEntity;
+        state.sosLampEntity = localStorage.getItem("ct_corridor_entity") || DEFAULTS.sosLampEntity;
+        state.zigbeeSosEntity = localStorage.getItem("kt_zigbee_sos_entity") || "";
+        state.sosPhone = localStorage.getItem("ct_phone") || DEFAULTS.sosPhone;
       }
 
       function saveState() {
@@ -2122,645 +1460,75 @@
         localStorage.setItem("kt_tuya_lock", state.lockId);
         localStorage.setItem("kt_shelly_climate", state.shellyClimateIp);
 
+        localStorage.setItem("kt_caretor_show_card", state.caretorShowCard ? "1" : "0");
+        localStorage.setItem("ct_sos_active_entity", state.sosActiveEntity);
+        localStorage.setItem("ct_sos_entity", state.sosScriptEntity);
+        localStorage.setItem("ct_sos_stop_entity", state.sosStopEntity);
+        localStorage.setItem("ct_corridor_entity", state.sosLampEntity);
+        localStorage.setItem("kt_zigbee_sos_entity", state.zigbeeSosEntity);
+        localStorage.setItem("ct_phone", state.sosPhone);
+
         let mainCfg = {};
-        try {
-          mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
-        } catch (e) {
-          mainCfg = {};
-        }
-        mainCfg.brandName = state.brandName;
-        mainCfg.tariff = state.tariff;
-        mainCfg.mode = state.mode;
-        mainCfg.url = state.haUrl;
-        mainCfg.token = state.haToken;
-        mainCfg.pinCode = state.pinCode;
+        try { mainCfg = JSON.parse(localStorage.getItem("klimator_cfg") || "{}"); } catch (e) {}
+        mainCfg.brandName = state.brandName; mainCfg.tariff = state.tariff; mainCfg.mode = state.mode;
+        mainCfg.url = state.haUrl; mainCfg.token = state.haToken; mainCfg.pinCode = state.pinCode;
         localStorage.setItem("klimator_cfg", JSON.stringify(mainCfg));
       }
 
       function syncModeVisibility() {
         const mode = cfgMode.value;
-        const isDemo = mode === "demo";
-
-        if (gatewayFields) {
-          gatewayFields.classList.toggle("hidden", !(mode === "local" || mode === "cloud"));
-        }
-        if (tuyaFields) {
-          tuyaFields.classList.toggle("hidden", mode !== "tuya");
-        }
-        if (shellyFields) {
-          shellyFields.classList.toggle("hidden", mode !== "shelly");
-        }
-        if (haExtSection) {
-          haExtSection.classList.toggle("hidden", isDemo);
-        }
-        if (haCamerasSection) {
-          haCamerasSection.classList.remove("hidden");
-        }
+        if (gatewayFields) gatewayFields.classList.toggle("hidden", !(mode === "local" || mode === "cloud"));
+        if (tuyaFields) tuyaFields.classList.toggle("hidden", mode !== "tuya");
+        if (shellyFields) shellyFields.classList.toggle("hidden", mode !== "shelly");
+        if (haExtSection) haExtSection.classList.toggle("hidden", mode === "demo");
       }
 
       async function fetchHAStates(urlOverride, tokenOverride) {
         const baseUrl = (urlOverride || state.haUrl || "").trim().replace(/\/+$/, "");
-        const token = (tokenOverride || state.haToken || "").trim();
-        if (!baseUrl || !token) throw new Error("Home Assistant URL / API Token missing");
-
-        const res = await fetch(`${baseUrl}/api/states`, {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-          }
-        });
+        const token = (tokenOverride || state.haToken || "").replace(/^Bearer\s+/i, "").trim();
+        if (!baseUrl || !token) throw new Error("HA URL / Token missing");
+        const res = await fetch(`${baseUrl}/api/states`, { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       }
 
-      function buildCameraMediaSpec(camObj, isLive) {
+      async function callHAExtendedService(domain, service, payload) {
         const baseUrl = (state.haUrl || "").trim().replace(/\/+$/, "");
-        const source = (camObj.source || "").trim();
-        const proto = (camObj.protocol || (source.startsWith("camera.") ? "ha" : "mjpeg")).toLowerCase();
-        if (!source) return { type: "none", url: "" };
-
-        if (proto === "hls") return { type: "hls", url: source };
-        if (proto === "webrtc") return { type: "iframe", url: source };
-        if (proto === "rtsp") {
-          const proxyBase = (state.url || "").trim().replace(/\/+$/, "");
-          if (!proxyBase) return { type: "none", url: "" };
-          return {
-            type: "img",
-            url: `${proxyBase}/api/rtsp/stream?url=${encodeURIComponent(source)}&_t=${Date.now()}`
-          };
-        }
-        if (proto === "mjpeg" || source.startsWith("http://") || source.startsWith("https://")) {
-          const sep = source.includes("?") ? "&" : "?";
-          return { type: "img", url: isLive ? source : `${source}${sep}_t=${Date.now()}` };
-        }
-
-        if (!baseUrl) return { type: "none", url: "" };
-        const haState = lastHAStatesCache.find(s => s.entity_id === source);
-        const pic = haState?.attributes?.entity_picture;
-        if (!pic) return { type: "none", url: "" };
-
-        const resolvedPath = isLive
-          ? pic.replace("/api/camera_proxy/", "/api/camera_proxy_stream/")
-          : pic;
-        const sep = resolvedPath.includes("?") ? "&" : "?";
-        return { type: "img", url: `${baseUrl}${resolvedPath}${sep}_t=${Date.now()}` };
-      }
-
-      function getAllCamerasList() {
-        const result = [];
-        const seen = new Set();
-
-        state.cameras.forEach(c => {
-          if (!c.source) return;
-          seen.add(c.source);
-          result.push({
-            name: c.name || c.source,
-            protocol: c.protocol || (c.source.startsWith("camera.") ? "ha" : "mjpeg"),
-            source: c.source,
-            custom: true
-          });
+        const token = (state.haToken || "").replace(/^Bearer\s+/i, "").trim();
+        if (!baseUrl || !token) return;
+        const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
         });
-
-        lastHAStatesCache
-          .filter(s => s.entity_id.startsWith("camera."))
-          .forEach(s => {
-            if (seen.has(s.entity_id)) return;
-            seen.add(s.entity_id);
-            result.push({
-              name: s.attributes?.friendly_name || s.entity_id,
-              protocol: "ha",
-              source: s.entity_id,
-              custom: false
-            });
-          });
-
-        return result;
-      }
-
-      function hideCctvMainMedia() {
-        if (mainHlsInstance) {
-          mainHlsInstance.destroy();
-          mainHlsInstance = null;
-        }
-        [cctvMainImg, cctvMainVideo, cctvMainFrame, cctvPlaceholder].forEach(el => {
-          if (el) el.classList.add("hidden");
-        });
-      }
-
-      function renderCamerasGrid() {
-        const cams = getAllCamerasList();
-        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
-          cctvEmpty: "Keine Kameras verbunden. Klicken Sie auf + Kameras oder ⚙️."
-        };
-
-        if (cctvCameraSelect) {
-          cctvCameraSelect.innerHTML = cams.length === 0
-            ? `<option value="">— 0 —</option>`
-            : cams.map((c, idx) => `<option value="${idx}">📹 ${escapeAttr(c.name)} [${escapeAttr(c.protocol.toUpperCase())}]</option>`).join("");
-
-          if (cams.length > 0) {
-            if (state.selectedCamIndex >= cams.length) state.selectedCamIndex = 0;
-            cctvCameraSelect.value = String(state.selectedCamIndex);
-          }
-        }
-
-        if (cams.length === 0) {
-          if (haCamerasStatus) haCamerasStatus.textContent = "0 cameras";
-          hideCctvMainMedia();
-          if (cctvPlaceholder) {
-            cctvPlaceholder.textContent = d.cctvEmpty;
-            cctvPlaceholder.classList.remove("hidden");
-          }
-          if (cctvOverlayLabel) cctvOverlayLabel.textContent = "—";
-          if (cctvStreamBadge) {
-            cctvStreamBadge.textContent = "OFFLINE";
-            cctvStreamBadge.classList.remove("live");
-          }
-          return;
-        }
-
-        const cam = cams[state.selectedCamIndex] || cams[0];
-        const isLive = liveCameraSet.has(cam.source);
-        const spec = buildCameraMediaSpec(cam, isLive);
-
-        if (haCamerasStatus) {
-          haCamerasStatus.textContent = `Cams: ${cams.length} • ${cam.protocol.toUpperCase()}`;
-        }
-        if (cctvOverlayLabel) {
-          cctvOverlayLabel.textContent = `${cam.name} • ${cam.protocol.toUpperCase()}`;
-        }
-        if (cctvStreamBadge) {
-          const activeLive = isLive || spec.type === "hls" || spec.type === "iframe";
-          cctvStreamBadge.textContent = activeLive ? "● LIVE" : "SNAP";
-          cctvStreamBadge.classList.toggle("live", activeLive);
-        }
-        if (cctvLiveBtn) {
-          cctvLiveBtn.textContent = isLive ? "⏸ Stop" : "▶ Live";
-          cctvLiveBtn.classList.toggle("active", isLive);
-        }
-
-        hideCctvMainMedia();
-
-        if (spec.type === "none" || !spec.url) {
-          if (cctvPlaceholder) {
-            cctvPlaceholder.textContent = `${cam.name} (${cam.source})...`;
-            cctvPlaceholder.classList.remove("hidden");
-          }
-          return;
-        }
-
-        if (spec.type === "hls" && cctvMainVideo) {
-          cctvMainVideo.classList.remove("hidden");
-          if (window.Hls && window.Hls.isSupported()) {
-            mainHlsInstance = new window.Hls();
-            mainHlsInstance.loadSource(spec.url);
-            mainHlsInstance.attachMedia(cctvMainVideo);
-          } else {
-            cctvMainVideo.src = spec.url;
-          }
-        } else if (spec.type === "iframe" && cctvMainFrame) {
-          cctvMainFrame.classList.remove("hidden");
-          cctvMainFrame.src = spec.url;
-        } else if (cctvMainImg) {
-          cctvMainImg.classList.remove("hidden");
-          cctvMainImg.onerror = async () => {
-            if (cam.protocol === "ha" && state.haUrl && state.haToken) {
-              try {
-                const baseUrl = state.haUrl.trim().replace(/\/+$/, "");
-                const res = await fetch(`${baseUrl}/api/camera_proxy/${cam.source}?_t=${Date.now()}`, {
-                  headers: { "Authorization": `Bearer ${state.haToken.trim()}` }
-                });
-                if (res.ok) {
-                  const blob = await res.blob();
-                  const oldUrl = cctvMainImg.dataset.blobUrl;
-                  if (oldUrl) URL.revokeObjectURL(oldUrl);
-                  const newBlobUrl = URL.createObjectURL(blob);
-                  cctvMainImg.dataset.blobUrl = newBlobUrl;
-                  cctvMainImg.onerror = null;
-                  cctvMainImg.src = newBlobUrl;
-                  return;
-                }
-              } catch (e) {}
-            }
-            if (!cctvMainImg.complete || cctvMainImg.naturalWidth === 0) {
-              cctvMainImg.classList.add("hidden");
-              if (cctvPlaceholder) {
-                cctvPlaceholder.textContent = `No signal (${cam.source})`;
-                cctvPlaceholder.classList.remove("hidden");
-              }
-            }
-          };
-          cctvMainImg.src = spec.url;
-        }
-      }
-
-      if (cctvCameraSelect) {
-        cctvCameraSelect.addEventListener("change", () => {
-          state.selectedCamIndex = parseInt(cctvCameraSelect.value, 10) || 0;
-          saveState();
-          renderCamerasGrid();
-        });
-      }
-
-      if (cctvLiveBtn) {
-        cctvLiveBtn.addEventListener("click", () => {
-          const cams = getAllCamerasList();
-          const cam = cams[state.selectedCamIndex];
-          if (!cam) return;
-          if (liveCameraSet.has(cam.source)) liveCameraSet.delete(cam.source);
-          else liveCameraSet.add(cam.source);
-          renderCamerasGrid();
-        });
-      }
-
-      if (cctvOpenCfgBtn) {
-        cctvOpenCfgBtn.addEventListener("click", () => {
-          const settingsModal = document.getElementById("settingsModal");
-          if (settingsModal) settingsModal.classList.remove("hidden");
-        });
-      }
-
-      if (cctvFullscreenBtn) {
-        cctvFullscreenBtn.addEventListener("click", () => {
-          const cams = getAllCamerasList();
-          const cam = cams[state.selectedCamIndex];
-          if (!cam || !cameraFullscreenModal) return;
-          const spec = buildCameraMediaSpec(cam, true);
-          if (!spec.url) return;
-          if (modalHlsInstance) {
-            modalHlsInstance.destroy();
-            modalHlsInstance = null;
-          }
-          [camModalImg, camModalVideo, camModalFrame].forEach(el => el && el.classList.add("hidden"));
-          if (camModalTitle) camModalTitle.textContent = `📹 ${cam.name} [${cam.protocol.toUpperCase()}]`;
-
-          if (spec.type === "hls" && camModalVideo) {
-            camModalVideo.classList.remove("hidden");
-            if (window.Hls && window.Hls.isSupported()) {
-              modalHlsInstance = new window.Hls();
-              modalHlsInstance.loadSource(spec.url);
-              modalHlsInstance.attachMedia(camModalVideo);
-            } else {
-              camModalVideo.src = spec.url;
-            }
-          } else if (spec.type === "iframe" && camModalFrame) {
-            camModalFrame.classList.remove("hidden");
-            camModalFrame.src = spec.url;
-          } else if (camModalImg) {
-            camModalImg.classList.remove("hidden");
-            camModalImg.src = spec.url;
-          }
-          cameraFullscreenModal.classList.remove("hidden");
-        });
-      }
-
-      if (closeCamModalBtn) {
-        closeCamModalBtn.addEventListener("click", () => {
-          if (modalHlsInstance) {
-            modalHlsInstance.destroy();
-            modalHlsInstance = null;
-          }
-          if (cameraFullscreenModal) cameraFullscreenModal.classList.add("hidden");
-          if (camModalImg) camModalImg.src = "";
-          if (camModalVideo) camModalVideo.src = "";
-          if (camModalFrame) camModalFrame.src = "";
-        });
-      }
-
-      if (camRefreshAllBtn) {
-        camRefreshAllBtn.addEventListener("click", () => {
-          syncHomeAssistantDevices(false, true).then(() => renderCamerasGrid());
-        });
-      }
-
-      function restartCameraTimer() {
-        if (cameraTimer) clearInterval(cameraTimer);
-        cameraTimer = setInterval(async () => {
-          if (!camAutoRefreshToggle || !camAutoRefreshToggle.checked) return;
-          if (state.mode === "demo") return;
-          const cams = getAllCamerasList();
-          const cam = cams[state.selectedCamIndex];
-          if (!cam || liveCameraSet.has(cam.source)) return;
-
-          if (cam.protocol === "ha" && (!window._ktLastCamStateSync || Date.now() - window._ktLastCamStateSync > 30000)) {
-            window._ktLastCamStateSync = Date.now();
-            try {
-              lastHAStatesCache = await fetchHAStates();
-            } catch (e) {}
-          }
-
-          const spec = buildCameraMediaSpec(cam, false);
-          if (spec.type === "img" && spec.url && cctvMainImg) {
-            cctvMainImg.classList.remove("hidden");
-            if (cctvPlaceholder) cctvPlaceholder.classList.add("hidden");
-            cctvMainImg.src = spec.url;
-          }
-        }, 5000);
-      }
-
-      function renderExtendedEntityCard(item) {
-        const id = item.entity_id;
-        const domain = id.split(".")[0];
-        const name = item.attributes?.friendly_name || id;
-        const unit = item.attributes?.unit_of_measurement ? ` ${item.attributes.unit_of_measurement}` : "";
-        const stateText = `${item.state}${unit}`;
-
-        let controlsHtml = `<div style="font-size:0.95rem;font-weight:700;color:#38bdf8;margin-top:6px;">${escapeAttr(stateText)}</div>`;
-
-        if (domain === "climate") {
-          const target = item.attributes?.temperature ?? 21;
-          controlsHtml = `
-            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">State: <strong>${escapeAttr(item.state)}</strong> • Target: <strong>${target}</strong>°C</div>
-            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
-              <input type="number" step="0.5" min="5" max="35" value="${target}"
-                onchange="window.haExtSetTemp('${escapeAttr(id)}', this.value)"
-                style="width:82px;padding:5px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
-              <button type="button" class="mini-btn" onclick="window.haExtSetTemp('${escapeAttr(id)}', ${parseFloat(target) + 0.5})">+0.5°</button>
-              <button type="button" class="mini-btn" onclick="window.haExtSetTemp('${escapeAttr(id)}', ${parseFloat(target) - 0.5})">-0.5°</button>
-            </div>
-          `;
-        } else if (domain === "cover") {
-          const pos = typeof item.attributes?.current_position === "number" ? item.attributes.current_position : 50;
-          controlsHtml = `
-            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">Status: <strong>${escapeAttr(item.state)}</strong> (${pos}%)</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-              <button type="button" class="mini-btn" onclick="window.haExtCoverAction('${escapeAttr(id)}', 'open_cover')">Open</button>
-              <button type="button" class="mini-btn" onclick="window.haExtCoverAction('${escapeAttr(id)}', 'close_cover')">Close</button>
-            </div>
-            <input type="range" min="0" max="100" step="5" value="${pos}" class="slider" style="margin-top:8px;"
-              onchange="window.haExtCoverPos('${escapeAttr(id)}', this.value)" />
-          `;
-        } else if (domain === "lock") {
-          const isLocked = item.state === "locked";
-          controlsHtml = `
-            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:6px;">Status: <strong>${isLocked ? "🔒 Locked" : "🔓 Unlocked"}</strong></div>
-            <div style="display:flex;gap:6px;margin-top:8px;">
-              <button type="button" class="mini-btn" onclick="window.haExtLockAction('${escapeAttr(id)}', true)">Lock</button>
-              <button type="button" class="mini-btn danger" onclick="window.haExtLockAction('${escapeAttr(id)}', false)">Unlock</button>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="lamp-item">
-            <div class="lamp-title">${escapeAttr(name)}</div>
-            <div class="lamp-sub">${escapeAttr(id)}</div>
-            ${controlsHtml}
-          </div>
-        `;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        addLog(`[HA] ${domain}.${service} -> ${payload.entity_id} OK`);
       }
 
       async function syncHomeAssistantDevices(autoAddNew = false, silent = false) {
-        if (state.mode === "demo") {
-          renderCamerasGrid();
-          syncMediaPlayersFromHA();
-          updateSolarCardFromHA();
-          return;
-        }
+        if (state.mode === "demo") { updateSolarCardFromHA(); syncSosCardUI(); return; }
         try {
           const allStates = await fetchHAStates();
           lastHAStatesCache = allStates;
+
+          if (state.sosActiveEntity) {
+            const flagSt = allStates.find(s => s.entity_id === state.sosActiveEntity);
+            if (flagSt) { sosActive = flagSt.state === "on"; syncSosCardUI(); }
+          }
 
           const haLightEntities = allStates.filter(s => s.entity_id.startsWith("light."));
           if (state.haLamps.length > 0 || (autoAddNew && haLightEntities.length > 0)) {
             state.haLamps.forEach(lamp => {
               const found = allStates.find(s => s.entity_id === lamp.entity_id);
-              if (!found) return;
-              lamp.on = found.state === "on";
-              if (found.attributes?.brightness) {
-                lamp.brightness = Math.max(10, Math.round((found.attributes.brightness / 255) * 100));
-              }
-              if (found.attributes?.friendly_name) {
-                lamp.name = found.attributes.friendly_name;
-              }
+              if (found) { lamp.on = found.state === "on"; if (found.attributes?.friendly_name) lamp.name = found.attributes.friendly_name; }
             });
-
-            if (autoAddNew) {
-              haLightEntities.forEach(item => {
-                const exists = state.haLamps.some(l => l.entity_id === item.entity_id);
-                if (!exists) {
-                  const bri = item.attributes?.brightness
-                    ? Math.max(10, Math.round((item.attributes.brightness / 255) * 100))
-                    : 85;
-                  state.haLamps.push({
-                    name: item.attributes?.friendly_name || item.entity_id,
-                    entity_id: item.entity_id,
-                    on: item.state === "on",
-                    brightness: bri
-                  });
-                }
-              });
-            }
-
-            saveState();
-            renderSettingsHaLamps();
             renderDashboardLamps();
           }
-
-          renderCamerasGrid();
           syncMediaPlayersFromHA();
           updateSolarCardFromHA();
-
-          const extEntities = allStates.filter(s => {
-            if (!EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))) return false;
-            if (EXT_IGNORE_RE.test(s.entity_id)) return false;
-            if (s.state === "unknown" || s.state === "unavailable") return false;
-            return true;
-          });
-
-          if (haExtStatus && haExtGrid) {
-            if (extEntities.length === 0) {
-              haExtStatus.innerHTML = `No active home sensors yet <span style="opacity:0.7;">(system backup/sun hidden)</span>`;
-              haExtGrid.innerHTML = "";
-            } else {
-              const visibleList = showAllExtEntities ? extEntities : extEntities.slice(0, 4);
-              const toggleBtnHtml = extEntities.length > 4
-                ? ` <button type="button" id="toggleExtCollapseBtn" class="mini-btn" style="margin-left:8px;padding:3px 8px;font-size:0.74rem;">${showAllExtEntities ? "▲ Collapse" : `▼ Show all (${extEntities.length})`}</button>`
-                : "";
-              haExtStatus.innerHTML = `Home sensors & devices: <strong>${extEntities.length}</strong>${toggleBtnHtml}`;
-              haExtGrid.innerHTML = visibleList.map(renderExtendedEntityCard).join("");
-              const toggleBtn = document.getElementById("toggleExtCollapseBtn");
-              if (toggleBtn) {
-                toggleBtn.addEventListener("click", () => {
-                  showAllExtEntities = !showAllExtEntities;
-                  syncHomeAssistantDevices(false, true);
-                });
-              }
-            }
-          }
-
-          if (!silent) {
-            const camCount = getAllCamerasList().length;
-            addLog(`✅ HA Sync: lights — ${haLightEntities.length}, cams — ${camCount}, sensors — ${extEntities.length}`);
-          }
+          if (!silent) addLog(`✅ HA Sync (${allStates.length} states)`);
         } catch (err) {
-          if (haExtStatus) haExtStatus.textContent = `⚠️ Home Assistant: ${err.message}`;
-          if (haCamerasStatus) haCamerasStatus.textContent = `⚠️ HA Cameras: ${err.message}`;
           if (!silent) addLog(`⚠️ HA sync: ${err.message}`);
-        }
-      }
-
-      async function callHAExtendedService(domain, service, payload) {
-        const baseUrl = (state.haUrl || "").trim().replace(/\/+$/, "");
-        const token = (state.haToken || "").trim();
-        if (!baseUrl || !token) return;
-        const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        addLog(`[LOCAL HA] ${domain}.${service} -> ${payload.entity_id} OK`);
-        setTimeout(() => syncHomeAssistantDevices(false, true), 400);
-      }
-
-      async function runByLabel(labelId, { action = "turn_on", brightnessPct = null } = {}) {
-        const baseUrl = (state.haUrl || "").trim().replace(/\/+$/, "");
-        const token = (state.haToken || "").trim();
-        if (!baseUrl || !token) return;
-
-        const headers = {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        };
-
-        const tplRes = await fetch(`${baseUrl}/api/template`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            template: `{{ label_entities('${labelId}') | tojson }}`
-          })
-        });
-        if (!tplRes.ok) throw new Error(`Template HTTP ${tplRes.status}`);
-
-        const rawEntities = JSON.parse(await tplRes.text());
-        if (!Array.isArray(rawEntities) || rawEntities.length === 0) return;
-
-        const allStates = lastHAStatesCache.length > 0 ? lastHAStatesCache : await fetchHAStates();
-        const availableEntities = rawEntities.filter(id => {
-          const st = allStates.find(s => s.entity_id === id);
-          return !st || st.state !== "unavailable";
-        });
-
-        if (availableEntities.length === 0) return;
-
-        if (action === "turn_on" && brightnessPct !== null) {
-          const lights = availableEntities.filter(id => id.startsWith("light."));
-          const others = availableEntities.filter(id => !id.startsWith("light."));
-
-          if (lights.length > 0) {
-            await fetch(`${baseUrl}/api/services/light/turn_on`, {
-              method: "POST",
-              headers,
-              body: JSON.stringify({
-                entity_id: lights,
-                brightness_pct: Math.max(1, Math.min(100, Math.round(brightnessPct)))
-              })
-            });
-          }
-
-          if (others.length > 0) {
-            await fetch(`${baseUrl}/api/services/homeassistant/turn_on`, {
-              method: "POST",
-              headers,
-              body: JSON.stringify({ entity_id: others })
-            });
-          }
-        } else {
-          const service = action === "turn_off" ? "turn_off" : "turn_on";
-          await fetch(`${baseUrl}/api/services/homeassistant/${service}`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ entity_id: availableEntities })
-          });
-        }
-
-        addLog(`🏠 Label «${labelId}»: ${availableEntities.join(", ")}`);
-        setTimeout(() => syncHomeAssistantDevices(false, true), 500);
-      }
-
-      window.haExtSetTemp = (entityId, temp) =>
-        callHAExtendedService("climate", "set_temperature", { entity_id: entityId, temperature: parseFloat(temp) })
-          .catch(e => addLog(`❌ Climate ${entityId}: ${e.message}`));
-
-      window.haExtCoverAction = (entityId, action) =>
-        callHAExtendedService("cover", action, { entity_id: entityId })
-          .catch(e => addLog(`❌ Cover ${entityId}: ${e.message}`));
-
-      window.haExtCoverPos = (entityId, pos) =>
-        callHAExtendedService("cover", "set_cover_position", { entity_id: entityId, position: parseInt(pos, 10) })
-          .catch(e => addLog(`❌ Cover ${entityId}: ${e.message}`));
-
-      window.haExtLockAction = (entityId, lockIt) =>
-        callHAExtendedService("lock", lockIt ? "lock" : "unlock", { entity_id: entityId })
-          .catch(e => addLog(`❌ Lock ${entityId}: ${e.message}`));
-
-      async function sendHACommand(entityId, turnOn, brightnessPct = null, label = "") {
-        const baseUrl = (state.haUrl || "").trim().replace(/\/+$/, "");
-        const token = (state.haToken || "").trim();
-        if (!baseUrl || !token || !entityId) return;
-
-        const domain = entityId.split(".")[0];
-        const service = turnOn ? "turn_on" : "turn_off";
-        const payload = { entity_id: entityId };
-        if (turnOn && brightnessPct !== null && domain === "light") {
-          payload.brightness_pct = Math.max(1, Math.min(100, Math.round(brightnessPct)));
-        }
-
-        try {
-          const res = await fetch(`${baseUrl}/api/services/${domain}/${service}`, {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${token}`,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          addLog(`[LOCAL HA] ${domain}.${service} -> ${entityId} (${label || "OK"})`);
-        } catch (err) {
-          addLog(`❌ [LOCAL HA] ${entityId}: ${err.message}`);
-        }
-      }
-
-      async function sendTuyaCommand(deviceId, commands, label) {
-        if (state.mode === "demo" || !deviceId || !state.url) return;
-        try {
-          const res = await fetch(`${state.url}/api/tuya/control`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ device_id: deviceId, commands: commands })
-          });
-          const data = await res.json();
-          if (data && data.success) addLog(`✅ ${label || "Tuya"}: OK`);
-        } catch (err) {
-          addLog(`❌ Bridge: ${err.message}`);
-        }
-      }
-
-      async function sendShellyCommand(ip, gen, type, value, label) {
-        if (!ip) return;
-        let url = "";
-        if (type === "switch") {
-          url = gen === 1
-            ? `http://${ip}/relay/0?turn=${value ? "on" : "off"}`
-            : `http://${ip}/rpc/Switch.Set?id=0&on=${value ? "true" : "false"}`;
-        } else if (type === "brightness") {
-          const lvl = Math.max(0, Math.min(100, Math.round(value)));
-          url = gen === 1
-            ? `http://${ip}/light/0?turn=on&brightness=${lvl}`
-            : `http://${ip}/rpc/Light.Set?id=0&on=true&brightness=${lvl}`;
-        }
-
-        try {
-          await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
-          addLog(`✅ Shelly (${label || ip}): OK`);
-        } catch (err) {
-          addLog(`❌ Shelly (${ip}): ${err.message}`);
         }
       }
 
@@ -2773,491 +1541,93 @@
       function renderDashboardLamps() {
         if (!lampsListContainer) return;
         lampsListContainer.innerHTML = "";
-
-        const isShelly = state.mode === "shelly";
-        const isTuya = state.mode === "tuya";
         const activeList = getActiveLampList();
-
         activeList.forEach((lamp, idx) => {
-          const subLabel = isShelly
-            ? `${lamp.ip} (Gen${lamp.gen || 2})`
-            : (isTuya ? lamp.id : lamp.entity_id);
-
           const item = document.createElement("div");
           item.className = "lamp-item";
-          item.innerHTML = `
-            <div class="lamp-item-top">
-              <div>
-                <div class="lamp-title">💡 ${escapeAttr(lamp.name)}</div>
-                <div class="lamp-sub">${escapeAttr(subLabel)}</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" data-lamp-idx="${idx}" class="lamp-switch-cb" ${lamp.on ? "checked" : ""} />
-                <span class="switch-slider"></span>
-              </label>
-            </div>
-            <div class="lamp-slider-row">
-              <span>Brightness: <strong id="lampPct_${idx}">${lamp.brightness}%</strong></span>
-              <input type="range" min="10" max="100" step="5" value="${lamp.brightness}" data-lamp-idx="${idx}" class="slider lamp-dim-slider" />
-            </div>
-          `;
+          item.innerHTML = `<div class="lamp-item-top"><div><div class="lamp-title">💡 ${escapeAttr(lamp.name)}</div><div class="lamp-sub">${escapeAttr(lamp.entity_id || lamp.id || lamp.ip || "")}</div></div><label class="switch"><input type="checkbox" data-lamp-idx="${idx}" class="lamp-switch-cb" ${lamp.on ? "checked" : ""} /><span class="switch-slider"></span></label></div>`;
           lampsListContainer.appendChild(item);
         });
-
         lampsListContainer.querySelectorAll(".lamp-switch-cb").forEach(cb => {
-          cb.addEventListener("change", (e) => {
+          cb.addEventListener("change", e => {
             const i = parseInt(e.target.dataset.lampIdx, 10);
             activeList[i].on = e.target.checked;
             saveState();
-            updateMasterToggle();
-            if (isShelly) {
-              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "switch", e.target.checked, activeList[i].name);
-            } else if (isTuya) {
-              sendTuyaCommand(activeList[i].id, [{ code: "switch_led", value: e.target.checked }], activeList[i].name);
-            } else {
-              sendHACommand(activeList[i].entity_id, e.target.checked, null, activeList[i].name);
-            }
+            if (activeList[i].entity_id) callHAExtendedService(activeList[i].entity_id.split(".")[0], e.target.checked ? "turn_on" : "turn_off", { entity_id: activeList[i].entity_id }).catch(() => {});
           });
-        });
-
-        lampsListContainer.querySelectorAll(".lamp-dim-slider").forEach(sl => {
-          const i = parseInt(sl.dataset.lampIdx, 10);
-          const pctLabel = document.getElementById(`lampPct_${i}`);
-          sl.addEventListener("input", () => {
-            if (pctLabel) pctLabel.textContent = `${sl.value}%`;
-          });
-          sl.addEventListener("change", () => {
-            const pct = parseInt(sl.value, 10);
-            activeList[i].brightness = pct;
-            activeList[i].on = true;
-            saveState();
-            if (isShelly) {
-              sendShellyCommand(activeList[i].ip, activeList[i].gen || 2, "brightness", pct, `${activeList[i].name} (${pct}%)`);
-            } else if (isTuya) {
-              sendTuyaCommand(activeList[i].id, [{ code: "bright_value_v2", value: Math.round(pct * 10) }], `${activeList[i].name} (${pct}%)`);
-            } else {
-              sendHACommand(activeList[i].entity_id, true, pct, `${activeList[i].name} (${pct}%)`);
-            }
-          });
-        });
-
-        updateMasterToggle();
-      }
-
-      function updateMasterToggle() {
-        if (!masterLightToggle) return;
-        const activeList = getActiveLampList();
-        masterLightToggle.checked = activeList.some(l => l.on);
-      }
-
-      if (masterLightToggle) {
-        masterLightToggle.addEventListener("change", () => {
-          const turnOn = masterLightToggle.checked;
-          const isShelly = state.mode === "shelly";
-          const isTuya = state.mode === "tuya";
-          const activeList = getActiveLampList();
-
-          activeList.forEach(lamp => {
-            lamp.on = turnOn;
-            if (isShelly) sendShellyCommand(lamp.ip, lamp.gen || 2, "switch", turnOn, lamp.name);
-            else if (isTuya) sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
-            else sendHACommand(lamp.entity_id, turnOn, null, lamp.name);
-          });
-          saveState();
-          renderDashboardLamps();
         });
       }
 
       function renderSettingsHaLamps() {
         if (!cfgHaLampsList) return;
         cfgHaLampsList.innerHTML = "";
-        state.haLamps.forEach((lamp) => appendSettingsHaRow(lamp.name, lamp.entity_id));
+        state.haLamps.forEach(l => appendSettingsHaRow(l.name, l.entity_id));
       }
-
       function appendSettingsHaRow(name = "", entityId = "") {
         const row = document.createElement("div");
         row.className = "lamp-cfg-row";
-        row.innerHTML = `
-          <input type="text" placeholder="Room / Name" value="${escapeAttr(name)}" class="cfg-ha-name" />
-          <input type="text" placeholder="light.living_room" value="${escapeAttr(entityId)}" class="cfg-ha-id" />
-          <button type="button" class="mini-btn danger">✕</button>
-        `;
+        row.innerHTML = `<input type="text" placeholder="Room / Name" value="${escapeAttr(name)}" class="cfg-ha-name" /><input type="text" placeholder="light.white" value="${escapeAttr(entityId)}" class="cfg-ha-id" /><button type="button" class="mini-btn danger">✕</button>`;
         row.querySelector("button").addEventListener("click", () => row.remove());
         cfgHaLampsList.appendChild(row);
       }
-
-      function renderSettingsCameras() {
-        if (!cfgCamerasList) return;
-        cfgCamerasList.innerHTML = "";
-        state.cameras.forEach((cam) => appendSettingsCameraRow(cam.name, cam.protocol, cam.source));
-      }
-
-      function appendSettingsCameraRow(name = "", protocol = "ha", source = "") {
-        if (!cfgCamerasList) return;
-        const row = document.createElement("div");
-        row.className = "cam-cfg-row";
-        row.innerHTML = `
-          <input type="text" placeholder="Name" value="${escapeAttr(name)}" class="cfg-cam-name" />
-          <select class="cfg-cam-proto">
-            <option value="ha" ${protocol === "ha" ? "selected" : ""}>HA Camera</option>
-            <option value="mjpeg" ${protocol === "mjpeg" ? "selected" : ""}>MJPEG / HTTP</option>
-            <option value="hls" ${protocol === "hls" ? "selected" : ""}>HLS (.m3u8)</option>
-            <option value="webrtc" ${protocol === "webrtc" ? "selected" : ""}>WebRTC / go2rtc</option>
-            <option value="rtsp" ${protocol === "rtsp" ? "selected" : ""}>RTSP (Bridge)</option>
-          </select>
-          <input type="text" placeholder="camera.entrance or URL" value="${escapeAttr(source)}" class="cfg-cam-source" />
-          <button type="button" class="mini-btn danger">✕</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => row.remove());
-        cfgCamerasList.appendChild(row);
-      }
-
       if (addHaLampCfgBtn) addHaLampCfgBtn.addEventListener("click", () => appendSettingsHaRow("", ""));
-      if (addCameraCfgBtn) addCameraCfgBtn.addEventListener("click", () => appendSettingsCameraRow("", "ha", ""));
-
-      if (scanHaDevicesBtn) {
-        scanHaDevicesBtn.addEventListener("click", async () => {
-          const url = cfgUrl.value.trim().replace(/\/+$/, "");
-          const token = cfgToken.value.trim();
-          discoveredHaBox.classList.remove("hidden");
-          discoveredHaBox.innerHTML = "⏳ Loading Home Assistant devices...";
-          try {
-            const allStates = await fetchHAStates(url, token);
-            const devices = allStates.filter(s =>
-              s.entity_id.startsWith("light.") ||
-              s.entity_id.startsWith("camera.") ||
-              (s.entity_id.startsWith("switch.") && !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id))
-            );
-            if (devices.length === 0) {
-              discoveredHaBox.innerHTML = "No light.*, switch.* or camera.* found.";
-              return;
-            }
-            discoveredHaBox.innerHTML = "";
-            devices.forEach(dev => {
-              const friendly = dev.attributes?.friendly_name || dev.entity_id;
-              const isCam = dev.entity_id.startsWith("camera.");
-              const div = document.createElement("div");
-              div.className = "discovered-item";
-              div.innerHTML = `
-                <div>
-                  <strong>${isCam ? "📹 " : ""}${escapeAttr(friendly)}</strong>
-                  <div style="font-size:0.7rem;color:#94a3b8;">${escapeAttr(dev.entity_id)} • ${escapeAttr(dev.state)}</div>
-                </div>
-                <button type="button" class="mini-btn">+ Add</button>
-              `;
-              div.querySelector("button").addEventListener("click", () => {
-                if (isCam) appendSettingsCameraRow(friendly, "ha", dev.entity_id);
-                else appendSettingsHaRow(friendly, dev.entity_id);
-              });
-              discoveredHaBox.appendChild(div);
-            });
-          } catch (err) {
-            discoveredHaBox.innerHTML = `❌ HA Error: ${escapeAttr(err.message)}`;
-          }
-        });
-      }
-
       if (quickSyncHaBtn) quickSyncHaBtn.addEventListener("click", () => syncHomeAssistantDevices(state.haLamps.length === 0, false));
       if (haExtRefreshBtn) haExtRefreshBtn.addEventListener("click", () => syncHomeAssistantDevices(false, false));
-
-      function renderSettingsLamps() {
-        cfgLampsList.innerHTML = "";
-        state.lamps.forEach((lamp) => appendSettingsLampRow(lamp.name, lamp.id));
-      }
-
-      function appendSettingsLampRow(name = "", id = "") {
-        const row = document.createElement("div");
-        row.className = "lamp-cfg-row";
-        row.innerHTML = `
-          <input type="text" placeholder="Room / Name" value="${escapeAttr(name)}" class="cfg-lamp-name" />
-          <input type="text" placeholder="Device ID" value="${escapeAttr(id)}" class="cfg-lamp-id" />
-          <button type="button" class="mini-btn danger">✕</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => row.remove());
-        cfgLampsList.appendChild(row);
-      }
-
-      function renderSettingsShellyLamps() {
-        cfgShellyLampsList.innerHTML = "";
-        state.shellyLamps.forEach((lamp) => appendSettingsShellyRow(lamp.name, lamp.ip, lamp.gen || 2));
-      }
-
-      function appendSettingsShellyRow(name = "", ip = "", gen = 2) {
-        const row = document.createElement("div");
-        row.className = "shelly-cfg-row";
-        row.innerHTML = `
-          <input type="text" placeholder="Room" value="${escapeAttr(name)}" class="cfg-sh-name" />
-          <input type="text" placeholder="192.168.1.41" value="${escapeAttr(ip)}" class="cfg-sh-ip" />
-          <select class="cfg-sh-gen">
-            <option value="2" ${gen === 2 ? "selected" : ""}>Gen2+</option>
-            <option value="1" ${gen === 1 ? "selected" : ""}>Gen1</option>
-          </select>
-          <button type="button" class="mini-btn danger">✕</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => row.remove());
-        cfgShellyLampsList.appendChild(row);
-      }
-
-      addLampCfgBtn.addEventListener("click", () => appendSettingsLampRow("", ""));
-      addShellyLampCfgBtn.addEventListener("click", () => appendSettingsShellyRow("", "", 2));
-
-      scanBtn.addEventListener("click", async () => {
-        const url = cfgTuyaUrl.value.trim().replace(/\/$/, "");
-        discoveredBox.classList.remove("hidden");
-        if (!url) {
-          discoveredBox.innerHTML = "⚠️ Enter Tuya Bridge URL first.";
-          return;
-        }
-        discoveredBox.innerHTML = "⏳ Loading Smart Life devices...";
-        try {
-          const res = await fetch(`${url}/api/tuya/devices`);
-          const data = await res.json();
-          if (!data.success || !Array.isArray(data.devices)) {
-            discoveredBox.innerHTML = "⚠️ Failed to load devices.";
-            return;
-          }
-          discoveredBox.innerHTML = "";
-          data.devices.forEach(dev => {
-            const div = document.createElement("div");
-            div.className = "discovered-item";
-            div.innerHTML = `
-              <div>
-                <strong>${escapeAttr(dev.name || "Device")}</strong>
-                <div style="font-size:0.7rem;color:#94a3b8;">ID: ${escapeAttr(dev.id)}</div>
-              </div>
-              <button type="button" class="mini-btn">+ Add</button>
-            `;
-            div.querySelector("button").addEventListener("click", () => appendSettingsLampRow(dev.name || "Lamp", dev.id));
-            discoveredBox.appendChild(div);
-          });
-        } catch (err) {
-          discoveredBox.innerHTML = `❌ Error: ${escapeAttr(err.message)}`;
-        }
-      });
+      function renderSettingsCameras() { if (cfgCamerasList) cfgCamerasList.innerHTML = ""; }
+      function renderSettingsLamps() { if (cfgLampsList) cfgLampsList.innerHTML = ""; }
+      function renderSettingsShellyLamps() { if (cfgShellyLampsList) cfgShellyLampsList.innerHTML = ""; }
 
       saveBtn.addEventListener("click", (e) => {
         e.stopImmediatePropagation();
-
         if (cfgPinError) cfgPinError.classList.add("hidden");
-
-        const rawPinInput = cfgPinCode ? cfgPinCode.value.trim() : "";
-        if (rawPinInput.length > 0) {
-          const digitsOnly = rawPinInput.replace(/\D/g, "");
-          if (digitsOnly.length < 4) {
-            if (cfgPinError) cfgPinError.classList.remove("hidden");
-            if (cfgPinCode) cfgPinCode.focus();
-            return;
-          }
-          setLockPin(digitsOnly);
-          if (cfgPinCode) cfgPinCode.value = "";
+        const rawPin = cfgPinCode ? cfgPinCode.value.trim() : "";
+        if (rawPin.length > 0) {
+          if (rawPin.replace(/\D/g, "").length < 4) { cfgPinError.classList.remove("hidden"); return; }
+          setLockPin(rawPin); cfgPinCode.value = "";
         }
-
-        const newBrand = cfgBrandName ? cfgBrandName.value.trim() : "";
-        state.brandName = newBrand || DEFAULTS.brandName;
+        state.brandName = (cfgBrandName && cfgBrandName.value.trim()) || DEFAULTS.brandName;
         if (brandTitle) brandTitle.textContent = state.brandName;
-
-        const parsedTariff = parseFloat(cfgTariff ? cfgTariff.value : "");
-        state.tariff = !isNaN(parsedTariff) && parsedTariff > 0 ? parsedTariff : DEFAULTS.tariff;
-
         state.mode = cfgMode.value;
-        state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "");
         state.haUrl = cfgUrl.value.trim().replace(/\/+$/, "");
-        state.haToken = cfgToken.value.trim();
+        state.haToken = cfgToken.value.replace(/^Bearer\s+/i, "").trim();
+        state.url = cfgTuyaUrl.value.trim().replace(/\/$/, "");
 
-        const haRows = cfgHaLampsList.querySelectorAll(".lamp-cfg-row");
-        const updatedHaLamps = [];
-        haRows.forEach((r, idx) => {
-          const name = r.querySelector(".cfg-ha-name").value.trim() || `HA Lamp ${idx + 1}`;
+        state.caretorShowCard = cfgCaretorShowCard ? cfgCaretorShowCard.checked : true;
+        state.sosActiveEntity = (cfgSosActiveEntity && cfgSosActiveEntity.value.trim()) || DEFAULTS.sosActiveEntity;
+        state.sosScriptEntity = (cfgSosScriptEntity && cfgSosScriptEntity.value.trim()) || DEFAULTS.sosScriptEntity;
+        state.sosStopEntity = (cfgSosStopEntity && cfgSosStopEntity.value.trim()) || DEFAULTS.sosStopEntity;
+        state.sosLampEntity = (cfgSosLampEntity && cfgSosLampEntity.value.trim()) || DEFAULTS.sosLampEntity;
+        state.zigbeeSosEntity = cfgZigbeeSosEntity ? cfgZigbeeSosEntity.value.trim() : "";
+        state.sosPhone = (cfgSosPhone && cfgSosPhone.value.trim()) || DEFAULTS.sosPhone;
+
+        const updatedHa = [];
+        cfgHaLampsList.querySelectorAll(".lamp-cfg-row").forEach((r, i) => {
+          const name = r.querySelector(".cfg-ha-name").value.trim() || `Lamp ${i + 1}`;
           const entity_id = r.querySelector(".cfg-ha-id").value.trim();
-          if (entity_id) {
-            const prev = state.haLamps.find(l => l.entity_id === entity_id);
-            updatedHaLamps.push({ name, entity_id, on: prev ? prev.on : false, brightness: prev ? prev.brightness : 85 });
-          }
+          if (entity_id) updatedHa.push({ name, entity_id, on: false, brightness: 85 });
         });
-        state.haLamps = updatedHaLamps;
-
-        if (cfgCamerasList) {
-          const camRows = cfgCamerasList.querySelectorAll(".cam-cfg-row");
-          const updatedCams = [];
-          camRows.forEach((r, idx) => {
-            const name = r.querySelector(".cfg-cam-name").value.trim() || `Camera ${idx + 1}`;
-            const protocol = r.querySelector(".cfg-cam-proto").value || "ha";
-            const source = r.querySelector(".cfg-cam-source").value.trim();
-            if (source) updatedCams.push({ name, protocol, source });
-          });
-          state.cameras = updatedCams;
-        }
-
-        const rows = cfgLampsList.querySelectorAll(".lamp-cfg-row");
-        const updatedLamps = [];
-        rows.forEach((r, idx) => {
-          const name = r.querySelector(".cfg-lamp-name").value.trim() || `Lamp ${idx + 1}`;
-          const id = r.querySelector(".cfg-lamp-id").value.trim();
-          if (id) {
-            const prev = state.lamps.find(l => l.id === id);
-            updatedLamps.push({ name, id, on: prev ? prev.on : true, brightness: prev ? prev.brightness : 85 });
-          }
-        });
-        state.lamps = updatedLamps;
-
-        const sRows = cfgShellyLampsList.querySelectorAll(".shelly-cfg-row");
-        const updatedShelly = [];
-        sRows.forEach((r, idx) => {
-          const name = r.querySelector(".cfg-sh-name").value.trim() || `Shelly ${idx + 1}`;
-          const ip = r.querySelector(".cfg-sh-ip").value.trim();
-          const gen = parseInt(r.querySelector(".cfg-sh-gen").value, 10) || 2;
-          if (ip) {
-            const prev = state.shellyLamps.find(l => l.ip === ip);
-            updatedShelly.push({ name, ip, gen, on: prev ? prev.on : true, brightness: prev ? prev.brightness : 85 });
-          }
-        });
-        state.shellyLamps = updatedShelly;
-
-        state.climateId = cfgTuyaClimateId.value.trim();
-        state.blindsId = cfgTuyaBlindsId.value.trim();
-        state.lockId = cfgTuyaLockId.value.trim();
-        state.shellyClimateIp = cfgShellyClimateIp.value.trim();
+        state.haLamps = updatedHa;
 
         saveState();
+        syncSosCardUI();
         renderDashboardLamps();
-        renderCamerasGrid();
-        updateSolarCardFromHA();
-        updateHeaderStatus();
-        addLog(`Settings saved (${state.mode.toUpperCase()})`);
-
-        const settingsModal = document.getElementById("settingsModal");
-        if (settingsModal) settingsModal.classList.add("hidden");
-
-        if (state.mode !== "demo") {
-          syncHomeAssistantDevices(state.haLamps.length === 0, false);
-        }
+        document.getElementById("settingsModal").classList.add("hidden");
+        addLog(`Saved (${state.mode.toUpperCase()})`);
+        if (state.mode !== "demo") syncHomeAssistantDevices(false, false);
       }, true);
 
-      if (toggleLockBtn) {
-        toggleLockBtn.addEventListener("click", (e) => {
-          e.stopImmediatePropagation();
-          if (isDoorUnlocked) {
-            updateLockUI(false);
-            if (state.lockId) {
-              sendTuyaCommand(state.lockId, [{ code: "lock_motor_state", value: false }], "Lock");
-            }
-          } else {
-            openPinModal();
-          }
-        }, true);
-      }
-
-      if (confirmPinBtn) {
-        confirmPinBtn.addEventListener("click", (e) => {
-          e.stopImmediatePropagation();
-          const entered = String(pinInput ? pinInput.value : "").trim();
-          const expectedPin = getCurrentPin();
-
-          if (entered === expectedPin) {
-            if (pinError) pinError.classList.add("hidden");
-            closePinModal();
-            updateLockUI(true);
-            if (state.lockId) {
-              sendTuyaCommand(state.lockId, [{ code: "lock_motor_state", value: true }], "Unlock");
-            }
-          } else {
-            if (pinError) pinError.classList.remove("hidden");
-          }
-        }, true);
-      }
-
-      function handleClimateChange(targetCelsius, label) {
-        if (state.mode === "tuya" && state.climateId) {
-          sendTuyaCommand(state.climateId, [{ code: "temp_set", value: Math.round(targetCelsius * 10) }], label);
-        } else if (state.mode === "shelly" && state.shellyClimateIp) {
-          const currentEl = document.getElementById("currentTemp");
-          const currentVal = currentEl ? parseFloat(currentEl.textContent) || 21.0 : 21.0;
-          const needHeat = targetCelsius > currentVal;
-          sendShellyCommand(state.shellyClimateIp, 2, "switch", needHeat, label);
-        }
-      }
-
-      function bindOtherDevices() {
-        const tempSlider = document.getElementById("tempSlider");
-        if (tempSlider) {
-          tempSlider.addEventListener("change", () => handleClimateChange(parseFloat(tempSlider.value), "Climate"));
-        }
-        document.querySelectorAll("[data-hmode]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const tempMap = { eco: 18.0, comfort: 21.5, night: 19.0 };
-            handleClimateChange(tempMap[btn.dataset.hmode] || 21.5, `Climate (${btn.dataset.hmode})`);
-          });
-        });
-
-        const blindSlider = document.getElementById("blindSlider");
-        if (blindSlider) {
-          blindSlider.addEventListener("change", () => {
-            if (!state.blindsId) return;
-            const pct = parseInt(blindSlider.value, 10);
-            sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: pct }], `Blinds (${pct}%)`);
-          });
-        }
-        const blindOpenBtn = document.getElementById("blindOpenBtn");
-        const blindHalfBtn = document.getElementById("blindHalfBtn");
-        const blindCloseBtn = document.getElementById("blindCloseBtn");
-        if (blindOpenBtn) blindOpenBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "open" }], "Blinds Open"));
-        if (blindHalfBtn) blindHalfBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "percent_control", value: 50 }], "Blinds 50%"));
-        if (blindCloseBtn) blindCloseBtn.addEventListener("click", () => state.blindsId && sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Blinds Close"));
-
-        document.querySelectorAll("[data-scene]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const scene = btn.dataset.scene;
-            const isShelly = state.mode === "shelly";
-            const isTuya = state.mode === "tuya";
-            const activeList = getActiveLampList();
-
-            if (scene === "away" || scene === "night") {
-              stopAllAudioOnLeave();
-              activeList.forEach(l => {
-                l.on = false;
-                if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
-                else if (isTuya) sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
-                else sendHACommand(l.entity_id, false, null, l.name);
-              });
-              saveState();
-              renderDashboardLamps();
-              if (scene === "away" && state.blindsId) {
-                sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Blinds Close");
-              }
-            } else if (scene === "home") {
-              if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
-                runByLabel(YA_DOMA_LABEL_ID, { action: "turn_on" }).catch(() => {});
-              } else if (activeList[0]) {
-                activeList[0].on = true;
-                saveState();
-                renderDashboardLamps();
-                if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
-                else if (isTuya) sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
-                else sendHACommand(activeList[0].entity_id, true, null, activeList[0].name);
-              }
-            }
-          });
-        });
-      }
-
-      function updateHeaderStatus() {
-        if (!connText) return;
-        const labels = {
-          tuya: "TUYA LIVE",
-          shelly: "SHELLY LOCAL",
-          local: "HA LOCAL",
-          cloud: "HA CLOUD",
-          demo: "DEMO MODE"
-        };
-        connText.textContent = labels[state.mode] || "DEMO MODE";
-        if (connBadge) {
-          connBadge.classList.toggle("demo", state.mode === "demo");
-          connBadge.classList.toggle("online", state.mode !== "demo");
-        }
-      }
+      if (toggleLockBtn) toggleLockBtn.addEventListener("click", e => {
+        e.stopImmediatePropagation();
+        if (isDoorUnlocked) updateLockUI(false);
+        else { pinModal.classList.remove("hidden"); pinInput.value = ""; pinInput.focus(); }
+      }, true);
+      if (confirmPinBtn) confirmPinBtn.addEventListener("click", e => {
+        e.stopImmediatePropagation();
+        if (pinInput.value.trim() === getCurrentPin()) { pinModal.classList.add("hidden"); updateLockUI(true); }
+        else pinError.classList.remove("hidden");
+      }, true);
 
       cfgMode.addEventListener("change", syncModeVisibility);
-
       window.addEventListener("DOMContentLoaded", () => {
         loadState();
         if (brandTitle) brandTitle.textContent = state.brandName;
@@ -3267,30 +1637,25 @@
         cfgUrl.value = state.haUrl;
         cfgToken.value = state.haToken;
         cfgTuyaUrl.value = state.url;
-        cfgTuyaClimateId.value = state.climateId;
-        cfgTuyaBlindsId.value = state.blindsId;
-        cfgTuyaLockId.value = state.lockId;
-        cfgShellyClimateIp.value = state.shellyClimateIp;
 
+        if (cfgCaretorShowCard) cfgCaretorShowCard.checked = state.caretorShowCard;
+        if (cfgSosActiveEntity) cfgSosActiveEntity.value = state.sosActiveEntity;
+        if (cfgSosScriptEntity) cfgSosScriptEntity.value = state.sosScriptEntity;
+        if (cfgSosStopEntity) cfgSosStopEntity.value = state.sosStopEntity;
+        if (cfgSosLampEntity) cfgSosLampEntity.value = state.sosLampEntity;
+        if (cfgZigbeeSosEntity) cfgZigbeeSosEntity.value = state.zigbeeSosEntity;
+        if (cfgSosPhone) cfgSosPhone.value = state.sosPhone;
+
+        syncSosCardUI();
         updateLockUI(false);
         updateAudioUI(false);
         updateSolarCardFromHA();
         syncModeVisibility();
         renderSettingsHaLamps();
-        renderSettingsCameras();
-        renderSettingsLamps();
-        renderSettingsShellyLamps();
         renderDashboardLamps();
-        renderCamerasGrid();
-        bindOtherDevices();
-        restartCameraTimer();
-
-        setTimeout(() => {
-          updateHeaderStatus();
-          if (state.mode !== "demo") {
-            syncHomeAssistantDevices(state.haLamps.length === 0, true);
-          }
-        }, 250);
+        if (connText) connText.textContent = state.mode === "demo" ? "DEMO MODE" : "HA LIVE";
+        if (connBadge) { connBadge.classList.toggle("demo", state.mode === "demo"); connBadge.classList.toggle("online", state.mode !== "demo"); }
+        if (state.mode !== "demo") syncHomeAssistantDevices(false, true);
       });
     })();
   </script>
