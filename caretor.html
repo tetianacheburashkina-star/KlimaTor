@@ -240,6 +240,7 @@
       <div class="form-row"><label>Home Assistant URL</label><input type="text" id="cfgHaUrl" placeholder="https://ha.chebur.shop" /></div>
       <div class="form-row"><label>Long-Lived Access Token</label><input type="password" id="cfgHaToken" placeholder="Bearer token..." /></div>
       <div class="form-row"><label>Телефон близкого (tel: / WhatsApp)</label><input type="text" id="cfgPhone" value="+4917661566343" /></div>
+      <div class="form-row"><label>SOS Flag / Helper (input_boolean.*)</label><input type="text" id="cfgSosActiveEntity" placeholder="input_boolean.caretor_sos_active" /></div>
       <div class="form-row"><label>SOS Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosEntity" placeholder="script.caretor_sos_lamp" /></div>
       <div class="form-row"><label>SOS Stop Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosStopEntity" placeholder="script.caretor_sos_stop" /></div>
       <div class="form-row"><label>Свет в коридоре (light.* / switch.*)</label><input type="text" id="cfgCorridorEntity" placeholder="light.white" /></div>
@@ -286,6 +287,7 @@
         haUrl: localStorage.getItem("ct_ha_url") || "",
         haToken: localStorage.getItem("ct_ha_token") || "",
         phone: localStorage.getItem("ct_phone") || "+4917661566343",
+        sosActiveEntity: localStorage.getItem("ct_sos_active_entity") || "input_boolean.caretor_sos_active",
         sosEntity: localStorage.getItem("ct_sos_entity") || "",
         sosStopEntity: localStorage.getItem("ct_sos_stop_entity") || "",
         corridorEntity: localStorage.getItem("ct_corridor_entity") || "",
@@ -304,6 +306,13 @@
 
       function getCleanToken() {
         return (cfg.haToken || "").replace(/^Bearer\s+/i, "").trim();
+      }
+
+      function getSosFlagEntity() {
+        const explicit = (cfg.sosActiveEntity || "").trim();
+        if (explicit) return explicit;
+        if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) return cfg.sosEntity;
+        return "input_boolean.caretor_sos_active";
       }
 
       function renderSosState() {
@@ -387,13 +396,13 @@
           }
         }
 
-        const booleansToOff = new Set();
+        const booleansToOff = new Set([getSosFlagEntity(), "input_boolean.caretor_sos_active"]);
         if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) {
           booleansToOff.add(cfg.sosEntity);
         }
-        booleansToOff.add("input_boolean.caretor_sos_active");
 
         for (const entityId of booleansToOff) {
+          if (!entityId) continue;
           try {
             await callServiceHA("input_boolean", "turn_off", entityId);
           } catch (_) {}
@@ -435,8 +444,10 @@
               el.classList.toggle("warn", isOpen);
             }
           }
-          if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) {
-            const r = await fetch(`${base}/api/states/${encodeURIComponent(cfg.sosEntity)}`, { headers });
+
+          const sosFlagEntity = getSosFlagEntity();
+          if (sosFlagEntity && sosFlagEntity.startsWith("input_boolean.")) {
+            const r = await fetch(`${base}/api/states/${encodeURIComponent(sosFlagEntity)}`, { headers });
             if (r.ok) {
               const st = await r.json();
               sosActive = st.state === "on";
@@ -461,9 +472,24 @@
         sosActive = true;
         renderSosState();
         addLog("🚨 SOS сигнал отправлен");
+
+        const sosFlagEntity = getSosFlagEntity();
+        if (cfg.mode === "ha" && sosFlagEntity) {
+          try {
+            await callServiceHA("input_boolean", "turn_on", sosFlagEntity);
+            addLog(`HA SOS flag -> ${sosFlagEntity} ON`);
+          } catch (e) {
+            addLog(`HA SOS flag error: ${e.message}`);
+          }
+        }
+
         if (cfg.sosEntity) {
-          try { await callHA(cfg.sosEntity, "turn_on"); addLog(`HA SOS -> ${cfg.sosEntity} OK`); }
-          catch (e) { addLog(`HA SOS error: ${e.message}`); }
+          try {
+            await callHA(cfg.sosEntity, "turn_on");
+            addLog(`HA SOS -> ${cfg.sosEntity} OK`);
+          } catch (e) {
+            addLog(`HA SOS error: ${e.message}`);
+          }
         }
       });
 
@@ -507,6 +533,7 @@
         document.getElementById("cfgHaUrl").value = cfg.haUrl;
         document.getElementById("cfgHaToken").value = cfg.haToken;
         document.getElementById("cfgPhone").value = cfg.phone;
+        document.getElementById("cfgSosActiveEntity").value = getSosFlagEntity();
         document.getElementById("cfgSosEntity").value = cfg.sosEntity;
         document.getElementById("cfgSosStopEntity").value = cfg.sosStopEntity;
         document.getElementById("cfgCorridorEntity").value = cfg.corridorEntity;
@@ -520,6 +547,7 @@
         cfg.haUrl = document.getElementById("cfgHaUrl").value.trim();
         cfg.haToken = document.getElementById("cfgHaToken").value.replace(/^Bearer\s+/i, "").trim();
         cfg.phone = document.getElementById("cfgPhone").value.trim() || "+4917661566343";
+        cfg.sosActiveEntity = document.getElementById("cfgSosActiveEntity").value.trim() || "input_boolean.caretor_sos_active";
         cfg.sosEntity = document.getElementById("cfgSosEntity").value.trim();
         cfg.sosStopEntity = document.getElementById("cfgSosStopEntity").value.trim();
         cfg.corridorEntity = document.getElementById("cfgCorridorEntity").value.trim();
@@ -529,6 +557,7 @@
         localStorage.setItem("ct_ha_url", cfg.haUrl);
         localStorage.setItem("ct_ha_token", cfg.haToken);
         localStorage.setItem("ct_phone", cfg.phone);
+        localStorage.setItem("ct_sos_active_entity", cfg.sosActiveEntity);
         localStorage.setItem("ct_sos_entity", cfg.sosEntity);
         localStorage.setItem("ct_sos_stop_entity", cfg.sosStopEntity);
         localStorage.setItem("ct_corridor_entity", cfg.corridorEntity);
