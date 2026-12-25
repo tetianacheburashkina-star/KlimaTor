@@ -52,6 +52,7 @@
       background: rgba(251, 191, 36, 0.16); color: #fde68a;
     }
     .badge.live { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge.error { border-color: rgba(248, 113, 113, 0.7); background: rgba(239, 68, 68, 0.22); color: #fecaca; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
     .lang-switch {
       display: inline-flex; background: #091020; border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px;
@@ -247,6 +248,7 @@
       <div class="form-row"><label>SOS Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosEntity" placeholder="script.caretor_sos_lamp" /></div>
       <div class="form-row"><label>SOS Stop Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosStopEntity" placeholder="script.caretor_sos_stop" /></div>
       <div class="form-row"><label>Свет в коридоре (light.* / switch.*)</label><input type="text" id="cfgCorridorEntity" placeholder="light.korridor" /></div>
+      <div class="form-row"><label>Сценарий «Ко сну» (scene.* / script.*)</label><input type="text" id="cfgNightEntity" placeholder="scene.night_care" /></div>
       <div class="form-row"><label>Датчик двери (binary_sensor.*)</label><input type="text" id="cfgDoorEntity" placeholder="binary_sensor.front_door" /></div>
       <button class="primary" id="saveCfgBtn">Сохранить</button>
     </div>
@@ -292,6 +294,7 @@
         sosEntity: localStorage.getItem("ct_sos_entity") || "",
         sosStopEntity: localStorage.getItem("ct_sos_stop_entity") || "",
         corridorEntity: localStorage.getItem("ct_corridor_entity") || "",
+        nightEntity: localStorage.getItem("ct_night_entity") || "",
         doorEntity: localStorage.getItem("ct_door_entity") || "",
         lang: localStorage.getItem("klimator_lang") || "ru"
       };
@@ -302,6 +305,10 @@
         const li = document.createElement("li");
         li.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
         logList.prepend(li);
+      }
+
+      function getCleanToken() {
+        return (cfg.haToken || "").replace(/^Bearer\s+/i, "").trim();
       }
 
       function renderSosState() {
@@ -343,13 +350,14 @@
       }
 
       async function callHA(entityId, service = "turn_on") {
-        if (cfg.mode !== "ha" || !cfg.haUrl || !cfg.haToken || !entityId) return false;
+        const token = getCleanToken();
+        if (cfg.mode !== "ha" || !cfg.haUrl || !token || !entityId) return false;
         const base = cfg.haUrl.replace(/\/+$/, "");
         const domain = entityId.includes(".") ? entityId.split(".")[0] : "homeassistant";
         const svc = (domain === "script" || domain === "scene") ? "turn_on" : service;
         const res = await fetch(`${base}/api/services/${domain}/${svc}`, {
           method: "POST",
-          headers: { Authorization: `Bearer ${cfg.haToken}`, "Content-Type": "application/json" },
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           body: JSON.stringify({ entity_id: entityId })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -380,14 +388,18 @@
       async function syncHA() {
         const badge = document.getElementById("modeBadge");
         const modeText = document.getElementById("modeText");
-        if (cfg.mode !== "ha" || !cfg.haUrl || !cfg.haToken) {
-          badge.classList.remove("live");
+        const token = getCleanToken();
+        if (cfg.mode !== "ha" || !cfg.haUrl || !token) {
+          badge.classList.remove("live", "error");
           modeText.textContent = "DEMO MODE";
           return;
         }
         try {
           const base = cfg.haUrl.replace(/\/+$/, "");
-          const headers = { Authorization: `Bearer ${cfg.haToken}` };
+          const headers = { Authorization: `Bearer ${token}` };
+          const ping = await fetch(`${base}/api/`, { headers });
+          if (!ping.ok) throw new Error(`HTTP ${ping.status}`);
+
           if (cfg.doorEntity) {
             const r = await fetch(`${base}/api/states/${encodeURIComponent(cfg.doorEntity)}`, { headers });
             if (r.ok) {
@@ -408,10 +420,14 @@
               }
             }
           }
+          badge.classList.remove("error");
           badge.classList.add("live");
           modeText.textContent = "HA LIVE";
           addLog("Home Assistant sync OK");
         } catch (err) {
+          badge.classList.remove("live");
+          badge.classList.add("error");
+          modeText.textContent = "HA AUTH/ERR";
           addLog(`HA sync error: ${err.message}`);
         }
       }
@@ -444,9 +460,28 @@
       });
 
       document.getElementById("btnWarmth").addEventListener("click", () => addLog("🔥 Запрос на повышение температуры (+1°C)"));
-      document.getElementById("btnNightCare").addEventListener("click", () => {
+      document.getElementById("btnNightCare").addEventListener("click", async () => {
         corridorBtn.classList.remove("active");
+        await resetSosAlert("Режим «Ко сну» (тревога снята)");
         addLog("🌙 Режим «Ко сну» активирован");
+
+        if (cfg.corridorEntity) {
+          try {
+            await callHA(cfg.corridorEntity, "turn_off");
+            addLog(`HA свет ВЫКЛ -> ${cfg.corridorEntity} OK`);
+          } catch (e) {
+            addLog(`HA свет error: ${e.message}`);
+          }
+        }
+
+        if (cfg.nightEntity) {
+          try {
+            await callHA(cfg.nightEntity, "turn_on");
+            addLog(`HA ночь -> ${cfg.nightEntity} OK`);
+          } catch (e) {
+            addLog(`HA ночь error: ${e.message}`);
+          }
+        }
       });
       document.getElementById("btnCheckOk").addEventListener("click", () => {
         resetSosAlert("Отметка «Я в порядке» (тревога снята)");
@@ -461,6 +496,7 @@
         document.getElementById("cfgSosEntity").value = cfg.sosEntity;
         document.getElementById("cfgSosStopEntity").value = cfg.sosStopEntity;
         document.getElementById("cfgCorridorEntity").value = cfg.corridorEntity;
+        document.getElementById("cfgNightEntity").value = cfg.nightEntity;
         document.getElementById("cfgDoorEntity").value = cfg.doorEntity;
         modal.classList.remove("hidden");
       });
@@ -468,11 +504,12 @@
       document.getElementById("saveCfgBtn").addEventListener("click", () => {
         cfg.mode = document.getElementById("cfgMode").value;
         cfg.haUrl = document.getElementById("cfgHaUrl").value.trim();
-        cfg.haToken = document.getElementById("cfgHaToken").value.trim();
+        cfg.haToken = document.getElementById("cfgHaToken").value.replace(/^Bearer\s+/i, "").trim();
         cfg.phone = document.getElementById("cfgPhone").value.trim() || "+4917661566343";
         cfg.sosEntity = document.getElementById("cfgSosEntity").value.trim();
         cfg.sosStopEntity = document.getElementById("cfgSosStopEntity").value.trim();
         cfg.corridorEntity = document.getElementById("cfgCorridorEntity").value.trim();
+        cfg.nightEntity = document.getElementById("cfgNightEntity").value.trim();
         cfg.doorEntity = document.getElementById("cfgDoorEntity").value.trim();
         localStorage.setItem("ct_mode", cfg.mode);
         localStorage.setItem("ct_ha_url", cfg.haUrl);
@@ -481,6 +518,7 @@
         localStorage.setItem("ct_sos_entity", cfg.sosEntity);
         localStorage.setItem("ct_sos_stop_entity", cfg.sosStopEntity);
         localStorage.setItem("ct_corridor_entity", cfg.corridorEntity);
+        localStorage.setItem("ct_night_entity", cfg.nightEntity);
         localStorage.setItem("ct_door_entity", cfg.doorEntity);
         modal.classList.add("hidden");
         applyPhoneLinks();
