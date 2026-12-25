@@ -17,7 +17,7 @@
       --amber: #fbbf24;
       --red: #ef4444;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
@@ -168,7 +168,6 @@
     </header>
 
     <main class="grid">
-      <!-- SOS И СВЯЗЬ -->
       <section class="card">
         <div class="card-head">
           <h2>🆘 <span id="tSosHead">Экстренная связь</span></h2>
@@ -184,7 +183,6 @@
         </div>
       </section>
 
-      <!-- ПРОВЕРКА ДОМА -->
       <section class="card">
         <div class="card-head">
           <h2>✅ <span id="tCheckHead">Проверка дома</span></h2>
@@ -204,7 +202,6 @@
         </div>
       </section>
 
-      <!-- КРУПНЫЕ КНОПКИ УПРАВЛЕНИЯ -->
       <section class="card">
         <div class="card-head">
           <h2>🎛️ <span id="tActionsHead">Быстрые действия</span></h2>
@@ -217,7 +214,6 @@
         </div>
       </section>
 
-      <!-- ЖУРНАЛ -->
       <section class="card">
         <div class="card-head">
           <h2>📋 <span id="tLogHead">Журнал событий</span></h2>
@@ -228,7 +224,6 @@
     </main>
   </div>
 
-  <!-- MODAL SETTINGS -->
   <div id="cfgModal" class="modal hidden">
     <div class="modal-box">
       <div class="card-head" style="margin-bottom:14px;">
@@ -247,7 +242,7 @@
       <div class="form-row"><label>Телефон близкого (tel: / WhatsApp)</label><input type="text" id="cfgPhone" value="+4917661566343" /></div>
       <div class="form-row"><label>SOS Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosEntity" placeholder="script.caretor_sos_lamp" /></div>
       <div class="form-row"><label>SOS Stop Script / Entity (script.* / input_boolean.*)</label><input type="text" id="cfgSosStopEntity" placeholder="script.caretor_sos_stop" /></div>
-      <div class="form-row"><label>Свет в коридоре (light.* / switch.*)</label><input type="text" id="cfgCorridorEntity" placeholder="light.korridor" /></div>
+      <div class="form-row"><label>Свет в коридоре (light.* / switch.*)</label><input type="text" id="cfgCorridorEntity" placeholder="light.white" /></div>
       <div class="form-row"><label>Сценарий «Ко сну» (scene.* / script.*)</label><input type="text" id="cfgNightEntity" placeholder="scene.night_care" /></div>
       <div class="form-row"><label>Датчик двери (binary_sensor.*)</label><input type="text" id="cfgDoorEntity" placeholder="binary_sensor.front_door" /></div>
       <button class="primary" id="saveCfgBtn">Сохранить</button>
@@ -349,13 +344,11 @@
         applyPhoneLinks();
       }
 
-      async function callHA(entityId, service = "turn_on") {
+      async function callServiceHA(domain, service, entityId) {
         const token = getCleanToken();
         if (cfg.mode !== "ha" || !cfg.haUrl || !token || !entityId) return false;
         const base = cfg.haUrl.replace(/\/+$/, "");
-        const domain = entityId.includes(".") ? entityId.split(".")[0] : "homeassistant";
-        const svc = (domain === "script" || domain === "scene") ? "turn_on" : service;
-        const res = await fetch(`${base}/api/services/${domain}/${svc}`, {
+        const res = await fetch(`${base}/api/services/${domain}/${service}`, {
           method: "POST",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           body: JSON.stringify({ entity_id: entityId })
@@ -364,10 +357,27 @@
         return true;
       }
 
-      async function resetSosAlert(sourceLabel = "Сброс SOS") {
+      async function callHA(entityId, service = "turn_on") {
+        if (!entityId) return false;
+        const domain = entityId.includes(".") ? entityId.split(".")[0] : "homeassistant";
+        const svc = (domain === "script" || domain === "scene") ? "turn_on" : service;
+        return callServiceHA(domain, svc, entityId);
+      }
+
+      async function resetSosAlert(sourceLabel = "Сброс SOS", turnOffLight = false) {
         sosActive = false;
         renderSosState();
         addLog(`🔕 ${sourceLabel}`);
+
+        if (cfg.sosEntity && cfg.sosEntity.startsWith("script.")) {
+          try {
+            await callServiceHA("script", "turn_off", cfg.sosEntity);
+            addLog(`HA SOS script off -> ${cfg.sosEntity} OK`);
+          } catch (e) {
+            addLog(`HA SOS script off error: ${e.message}`);
+          }
+        }
+
         if (cfg.sosStopEntity) {
           try {
             await callHA(cfg.sosStopEntity, "turn_on");
@@ -375,12 +385,27 @@
           } catch (e) {
             addLog(`HA SOS stop error: ${e.message}`);
           }
-        } else if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) {
+        }
+
+        const booleansToOff = new Set();
+        if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) {
+          booleansToOff.add(cfg.sosEntity);
+        }
+        booleansToOff.add("input_boolean.caretor_sos_active");
+
+        for (const entityId of booleansToOff) {
           try {
-            await callHA(cfg.sosEntity, "turn_off");
-            addLog(`HA SOS off -> ${cfg.sosEntity} OK`);
+            await callServiceHA("input_boolean", "turn_off", entityId);
+          } catch (_) {}
+        }
+
+        if (turnOffLight && cfg.corridorEntity) {
+          try {
+            const domain = cfg.corridorEntity.startsWith("switch.") ? "switch" : "light";
+            await callServiceHA(domain, "turn_off", cfg.corridorEntity);
+            addLog(`HA свет ВЫКЛ -> ${cfg.corridorEntity} OK`);
           } catch (e) {
-            addLog(`HA SOS off error: ${e.message}`);
+            addLog(`HA свет error: ${e.message}`);
           }
         }
       }
@@ -410,14 +435,12 @@
               el.classList.toggle("warn", isOpen);
             }
           }
-          if (cfg.sosEntity) {
+          if (cfg.sosEntity && cfg.sosEntity.startsWith("input_boolean.")) {
             const r = await fetch(`${base}/api/states/${encodeURIComponent(cfg.sosEntity)}`, { headers });
             if (r.ok) {
               const st = await r.json();
-              if (st.state === "on") {
-                sosActive = true;
-                renderSosState();
-              }
+              sosActive = st.state === "on";
+              renderSosState();
             }
           }
           badge.classList.remove("error");
@@ -445,7 +468,7 @@
       });
 
       document.getElementById("sosResetBtn").addEventListener("click", () => {
-        resetSosAlert("Тревога SOS сброшена");
+        resetSosAlert("Тревога SOS сброшена", true);
       });
 
       const corridorBtn = document.getElementById("btnCorridorLight");
@@ -462,17 +485,8 @@
       document.getElementById("btnWarmth").addEventListener("click", () => addLog("🔥 Запрос на повышение температуры (+1°C)"));
       document.getElementById("btnNightCare").addEventListener("click", async () => {
         corridorBtn.classList.remove("active");
-        await resetSosAlert("Режим «Ко сну» (тревога снята)");
+        await resetSosAlert("Режим «Ко сну» (тревога снята)", true);
         addLog("🌙 Режим «Ко сну» активирован");
-
-        if (cfg.corridorEntity) {
-          try {
-            await callHA(cfg.corridorEntity, "turn_off");
-            addLog(`HA свет ВЫКЛ -> ${cfg.corridorEntity} OK`);
-          } catch (e) {
-            addLog(`HA свет error: ${e.message}`);
-          }
-        }
 
         if (cfg.nightEntity) {
           try {
@@ -484,7 +498,7 @@
         }
       });
       document.getElementById("btnCheckOk").addEventListener("click", () => {
-        resetSosAlert("Отметка «Я в порядке» (тревога снята)");
+        resetSosAlert("Отметка «Я в порядке» (тревога снята)", true);
       });
 
       const modal = document.getElementById("cfgModal");
