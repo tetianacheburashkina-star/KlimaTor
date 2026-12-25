@@ -526,6 +526,7 @@
         <a href="index.html" target="_top" class="icon-btn" title="Zurück zur Hauptseite" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
         <a href="guide.html" target="_top" class="icon-btn" title="Anleitung / Guide" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">📖 Guide</a>
         <a href="./security.html" target="_top" class="icon-btn" title="KlimaTor Security" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">🛡️ Security</a>
+        <a id="caretorLinkBtn" href="caretor.html" target="_top" class="icon-btn" title="CareTor / Senior Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">💚 CareTor</a>
         <a id="energyLinkBtn" href="energytor.html" target="_top" class="icon-btn" title="EnergyTor / Solar & Energy Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">⚡ EnergyTor</a>
         <div id="connectionBadge" class="status-badge demo">
           <span class="dot"></span>
@@ -1015,6 +1016,7 @@
 
       const EXTRA_I18N = {
         de: {
+          caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Videoüberwachung",
           cctvSnap: "Bild",
@@ -1081,6 +1083,7 @@
           }
         },
         en: {
+          caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Video Surveillance",
           cctvSnap: "Snap",
@@ -1147,6 +1150,7 @@
           }
         },
         ru: {
+          caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Видеонаблюдение",
           cctvSnap: "Кадр",
@@ -1231,6 +1235,7 @@
           if (el) el.textContent = val;
         };
 
+        setTxt("caretorLinkBtn", d.caretorBtn);
         setTxt("energyLinkBtn", d.energyBtn);
         setTxt("cctvCardHeading", d.cctvHeading);
         setTxt("cctvSnapBtnTxt", d.cctvSnap);
