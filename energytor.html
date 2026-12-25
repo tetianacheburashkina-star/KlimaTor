@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnergyTor — Solar & Energy Panel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23fbbf24' stroke-width='4'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fbbf24' font-family='Arial,sans-serif' font-weight='bold' font-size='26'>ET</text></svg>" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0f172a;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --solar: #fbbf24;
+      --green: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f97316;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 56%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .app { max-width: 1220px; margin: 0 auto; padding: 16px 16px 44px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 16px; backdrop-filter: blur(10px); position: sticky; top: 10px; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--solar);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--solar);
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; }
+    .brand span { font-size: 0.76rem; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn, .nav-link {
+      border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe; border-radius: 10px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover, .nav-link:hover { background: rgba(56, 189, 248, 0.25); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 800; border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.15); color: #fde68a;
+    }
+    .badge.live { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .lang-switch {
+      display: inline-flex; background: #091020; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .lang-btn {
+      border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.78rem;
+      padding: 5px 9px; border-radius: 7px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--cyan); color: #06253a; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px;
+    }
+    @media (max-width: 1020px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 680px) { .span-2 { grid-column: span 1; } }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-head h2 { margin: 0; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .big-num { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; }
+    .solar-c { color: var(--solar); }
+    .green-c { color: #34d399; }
+    .cyan-c { color: var(--cyan); }
+    .amber-c { color: #fdba74; }
+
+    .flow-diagram {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 820px) { .flow-diagram { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .flow-node {
+      background: rgba(7, 13, 25, 0.72); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .flow-node .lbl { font-size: 0.75rem; color: var(--muted); display: block; }
+    .flow-node .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; display: block; }
+    .flow-node .sub { font-size: 0.74rem; color: #cbd5e1; margin-top: 4px; display: block; }
+
+    .bar-track {
+      width: 100%; height: 12px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px; transition: width 0.35s ease;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+    }
+    .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .mode-btn {
+      padding: 8px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(7, 13, 25, 0.65); color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: rgba(251, 191, 36, 0.6); background: rgba(251, 191, 36, 0.18); color: #fde68a;
+    }
+    .strat-hint {
+      font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--muted); text-align: center;
+    }
+    .stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box {
+      background: rgba(7, 13, 25, 0.62); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    }
+    .stat-box small { color: var(--muted); display: block; font-size: 0.73rem; }
+    .stat-box strong { font-size: 1.05rem; margin-top: 2px; display: block; }
+
+    .load-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(7, 13, 25, 0.62); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    }
+    .load-item strong { display: block; font-size: 0.9rem; }
+    .load-item span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .load-entity { font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--cyan); margin-top: 2px; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; cursor: pointer; background: #334155; border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .chart-bars {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end;
+      height: 150px; padding-top: 12px; border-bottom: 1px solid var(--border);
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .bar-v { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--solar), #0ea5e9); min-height: 6px; }
+    .bar-lbl { font-size: 0.68rem; color: var(--muted); }
+
+    .log-list { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    .log-list li { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #cbd5e1; }
+
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.76); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .hidden { display: none !important; }
+    .modal-box {
+      width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .form-row input, .form-row select {
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #070d19; color: var(--text); font-size: 0.86rem;
+    }
+    .cfg-sec {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--cyan); margin: 12px 0 8px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .primary {
+      width: 100%; padding: 10px 14px; border: 0; border-radius: 10px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(90deg, var(--solar), var(--green)); color: #06253a; margin-top: 6px;
+    }
+    .wa-cta {
+      display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+      padding: 9px 12px; border-radius: 9px; text-decoration: none; font-weight: 800; font-size: 0.83rem;
+      background: linear-gradient(90deg, #10b981, #0ea5e9); color: #042f2e;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">ET</div>
+        <div>
+          <h1 id="tTitle">EnergyTor</h1>
+          <span id="tSub">Solar & Energy Panel • by chebur.shop</span>
+        </div>
+      </div>
+      <div class="controls">
+        <a href="index.html" class="nav-link" id="tBack">← KlimaTor</a>
+        <a href="guide.html" class="nav-link" id="tGuide">📖 Guide</a>
+        <div id="modeBadge" class="badge"><span class="dot"></span><span id="modeText">DEMO MODE</span></div>
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="ru">RU</button>
+          <button class="lang-btn" data-lang="de">DE</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button id="syncBtn" class="btn">↻ HA</button>
+        <button id="openCfgBtn" class="btn">⚙️</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- ЭНЕРГОБАЛАНС (2 КОЛОНКИ) -->
+      <section class="card span-2">
+        <div class="card-head">
+          <h2>⚡ <span id="tFlowHead">Баланс потоков в реальном времени</span></h2>
+          <span class="pill" id="flowSummary">Автономность: 78%</span>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-node">
+            <span class="lbl" id="tPvLbl">Солнце (PV)</span>
+            <span class="val solar-c" id="pvWatts">2 480 W</span>
+            <span class="sub" id="pvSub">Пик дня • 11.6 kWh</span>
+          </div>
+          <div class="flow-node">
+            <span class="lbl" id="tBatLbl">Аккумулятор</span>
+            <span class="val green-c" id="batWatts">+940 W</span>
+            <span class="sub" id="batSub">Заряд • 82% SOC</span>
+          </div>
+          <div class="flow-node">
+            <span class="lbl" id="tHomeLbl">Дом (нагрузка)</span>
+            <span class="val cyan-c" id="homeWatts">1 120 W</span>
+            <span class="sub" id="homeSub">Собственное потребление</span>
+          </div>
+          <div class="flow-node">
+            <span class="lbl" id="tGridLbl">Сеть (Grid)</span>
+            <span class="val amber-c" id="gridWatts">-420 W</span>
+            <span class="sub" id="gridSub">Отдача в сеть</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- АККУМУЛЯТОР И РЕЖИМЫ -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🔋 <span id="tBatHead">Накопитель и стратегия</span></h2>
+          <span class="pill" id="batPctPill">82%</span>
+        </div>
+        <div class="big-num green-c" id="batBig">82%</div>
+        <div class="bar-track"><div class="bar-fill" id="batBar" style="width:82%"></div></div>
+        <div class="stats-2">
+          <div class="stat-box"><small id="tTariffLbl">Тариф покупки</small><strong id="buyTariffVal">0.35 €/kWh</strong></div>
+          <div class="stat-box"><small id="tFeedLbl">Тариф отдачи</small><strong id="feedTariffVal">0.08 €/kWh</strong></div>
+        </div>
+        <div class="mode-row">
+          <button class="mode-btn active" data-strat="auto" id="mAuto">⚡ Auto</button>
+          <button class="mode-btn" data-strat="charge" id="mCharge">🔋 Charge</button>
+          <button class="mode-btn" data-strat="peak" id="mPeak">📉 Peak</button>
+        </div>
+        <div class="strat-hint" id="stratHint">demo</div>
+      </section>
+
+      <!-- УМНЫЕ НАГРУЗКИ -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🔌 <span id="tLoadsHead">Управляемые нагрузки</span></h2>
+          <span class="pill" id="loadsTotalPill">0 W</span>
+        </div>
+        <div id="loadsList" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="load-item">
+            <div>
+              <strong>🚗 Wallbox (EV)</strong>
+              <span>3.6 kW • Авто по излишкам PV</span>
+              <div class="load-entity" id="lblWallboxEntity">demo</div>
+            </div>
+            <label class="switch"><input type="checkbox" class="load-cb" data-key="wallbox" data-watts="3600" data-name="Wallbox" /><span class="slider"></span></label>
+          </div>
+          <div class="load-item">
+            <div>
+              <strong>🔥 Boiler / Heat Pump</strong>
+              <span>1.4 kW • Нагрев воды</span>
+              <div class="load-entity" id="lblBoilerEntity">demo</div>
+            </div>
+            <label class="switch"><input type="checkbox" checked class="load-cb" data-key="boiler" data-watts="1400" data-name="Boiler" /><span class="slider"></span></label>
+          </div>
+          <div class="load-item">
+            <div>
+              <strong>🌀 Ventilation / AC</strong>
+              <span>450 W • Эко-режим</span>
+              <div class="load-entity" id="lblVentEntity">demo</div>
+            </div>
+            <label class="switch"><input type="checkbox" class="load-cb" data-key="vent" data-watts="450" data-name="Ventilation" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЭКОНОМИЯ И ОКУПАЕМОСТЬ -->
+      <section class="card">
+        <div class="card-head">
+          <h2>💶 <span id="tFinHead">Экономия и прогноз</span></h2>
+          <span class="pill" id="finPeriodPill">Сегодня</span>
+        </div>
+        <div class="stats-2">
+          <div class="stat-box"><small id="tSavedTodayLbl">Сэкономлено сегодня</small><strong class="green-c" id="savedToday">+3.92 €</strong></div>
+          <div class="stat-box"><small id="tSavedMonthLbl">Прогноз / месяц</small><strong class="solar-c" id="savedMonth">117.60 €</strong></div>
+          <div class="stat-box"><small id="tCo2Lbl">Снижение CO₂</small><strong id="co2Val">4.8 kg</strong></div>
+          <div class="stat-box"><small id="tRoiLbl">Окупаемость (оценка)</small><strong id="roiVal">6.4 yrs</strong></div>
+        </div>
+        <a id="waPartnerBtn" href="https://wa.me/4917661566343" target="_blank" rel="noopener" class="wa-cta">
+          💬 Запросить монтаж / партнёрство (WhatsApp)
+        </a>
+      </section>
+
+      <!-- ГОДОВОЙ ГРАФИК (2 КОЛОНКИ) -->
+      <section class="card span-2">
+        <div class="card-head">
+          <h2>📊 <span id="tChartHead">Выработка по месяцам (kWh, демо/HA)</span></h2>
+          <span class="pill">kWh</span>
+        </div>
+        <div class="chart-bars" id="monthlyChart"></div>
+      </section>
+
+      <!-- ЖУРНАЛ -->
+      <section class="card">
+        <div class="card-head">
+          <h2>📋 <span id="tLogHead">Журнал событий</span></h2>
+          <button class="btn" id="clearLogBtn" style="padding:4px 9px;font-size:0.74rem;">Clear</button>
+        </div>
+        <ul class="log-list" id="logList"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL SETTINGS -->
+  <div id="cfgModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head" style="margin-bottom:12px;">
+        <h3 style="margin:0;" id="tCfgTitle">Настройки EnergyTor</h3>
+        <button class="btn" id="closeCfgBtn">✕</button>
+      </div>
+      <div class="form-row">
+        <label id="tModeLbl">Режим</label>
+        <select id="cfgMode">
+          <option value="demo" selected>Demo / Simulation</option>
+          <option value="ha">Home Assistant REST API</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Home Assistant URL</label>
+        <input type="text" id="cfgHaUrl" placeholder="https://ha.chebur.shop" />
+      </div>
+      <div class="form-row">
+        <label>Long-Lived Access Token</label>
+        <input type="password" id="cfgHaToken" placeholder="Bearer token..." />
+      </div>
+      <div class="grid-2">
+        <div class="form-row"><label>PV Entity (W)</label><input type="text" id="cfgPvEntity" placeholder="sensor.solar_power" /></div>
+        <div class="form-row"><label>Battery SOC (%)</label><input type="text" id="cfgBatEntity" placeholder="sensor.battery_soc" /></div>
+        <div class="form-row"><label>Buy Tariff (€/kWh)</label><input type="number" step="0.01" id="cfgBuyTariff" value="0.35" /></div>
+        <div class="form-row"><label>Feed Tariff (€/kWh)</label><input type="number" step="0.01" id="cfgFeedTariff" value="0.08" /></div>
+      </div>
+
+      <div class="cfg-sec">Нагрузки (switch.* / input_boolean.*)</div>
+      <div class="form-row">
+        <label>Wallbox Entity</label>
+        <input type="text" id="cfgWallboxEntity" placeholder="switch.wallbox_charger" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row"><label>Boiler Entity</label><input type="text" id="cfgBoilerEntity" placeholder="switch.boiler_relay" /></div>
+        <div class="form-row"><label>Ventilation Entity</label><input type="text" id="cfgVentEntity" placeholder="switch.ventilation_eco" /></div>
+      </div>
+
+      <div class="cfg-sec">Стратегии АКБ (script.* / scene.* / switch.*)</div>
+      <div class="grid-3">
+        <div class="form-row"><label>Auto Entity</label><input type="text" id="cfgStratAuto" placeholder="script.bat_auto" /></div>
+        <div class="form-row"><label>Charge Entity</label><input type="text" id="cfgStratCharge" placeholder="script.bat_charge" /></div>
+        <div class="form-row"><label>Peak Entity</label><input type="text" id="cfgStratPeak" placeholder="script.bat_peak" /></div>
+      </div>
+
+      <button class="primary" id="saveCfgBtn">Сохранить</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WA_PHONE = "4917661566343";
+      const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const DEMO_MONTHLY = [240, 360, 620, 890, 1140, 1260, 1220, 1080, 780, 490, 270, 200];
+
+      const I18N = {
+        ru: {
+          title: "EnergyTor", sub: "Панель солнечной энергии и баланса • by chebur.shop",
+          back: "← KlimaTor", guide: "📖 Инструкция", flowHead: "Баланс потоков в реальном времени",
+          pvLbl: "Солнце (PV)", batLbl: "Аккумулятор", homeLbl: "Дом (нагрузка)", gridLbl: "Сеть (Grid)",
+          batHead: "Накопитель и стратегия", loadsHead: "Управляемые нагрузки", finHead: "Экономия и прогноз",
+          chartHead: "Выработка по месяцам (kWh)", logHead: "Журнал событий", cfgTitle: "Настройки EnergyTor",
+          waBtn: "💬 Запросить монтаж / партнёрство (WhatsApp)",
+          waText: "Здравствуйте! Интересует панель EnergyTor / солнечная энергетика и партнёрство."
+        },
+        de: {
+          title: "EnergyTor", sub: "Solar- & Energie-Panel • by chebur.shop",
+          back: "← KlimaTor", guide: "📖 Anleitung", flowHead: "Energiefluss in Echtzeit",
+          pvLbl: "Solar (PV)", batLbl: "Speicher", homeLbl: "Hauslast", gridLbl: "Netz (Grid)",
+          batHead: "Batterie & Strategie", loadsHead: "Schaltbare Lasten", finHead: "Ersparnis & Prognose",
+          chartHead: "Monatsertrag (kWh)", logHead: "Ereignisprotokoll", cfgTitle: "EnergyTor Einstellungen",
+          waBtn: "💬 Anlage / Partnerschaft anfragen (WhatsApp)",
+          waText: "Hallo! Ich interessiere mich für EnergyTor / Solartechnik und Partnerschaft."
+        },
+        en: {
+          title: "EnergyTor", sub: "Solar & Energy Panel • by chebur.shop",
+          back: "← KlimaTor", guide: "📖 Guide", flowHead: "Real-Time Energy Flow",
+          pvLbl: "Solar (PV)", batLbl: "Battery", homeLbl: "Home Load", gridLbl: "Grid",
+          batHead: "Storage & Strategy", loadsHead: "Controllable Loads", finHead: "Savings & Forecast",
+          chartHead: "Monthly Yield (kWh)", logHead: "Event Log", cfgTitle: "EnergyTor Settings",
+          waBtn: "💬 Request Setup / Partnership (WhatsApp)",
+          waText: "Hello! Interested in EnergyTor solar dashboard and partnership."
+        }
+      };
+
+      const cfg = {
+        mode: localStorage.getItem("et_mode") || "demo",
+        haUrl: localStorage.getItem("et_ha_url") || "",
+        haToken: localStorage.getItem("et_ha_token") || "",
+        pvEntity: localStorage.getItem("et_pv_entity") || "",
+        batEntity: localStorage.getItem("et_bat_entity") || "",
+        wallboxEntity: localStorage.getItem("et_wallbox_entity") || "",
+        boilerEntity: localStorage.getItem("et_boiler_entity") || "",
+        ventEntity: localStorage.getItem("et_vent_entity") || "",
+        stratAuto: localStorage.getItem("et_strat_auto") || "",
+        stratCharge: localStorage.getItem("et_strat_charge") || "",
+        stratPeak: localStorage.getItem("et_strat_peak") || "",
+        activeStrat: localStorage.getItem("et_active_strat") || "auto",
+        buyTariff: parseFloat(localStorage.getItem("et_buy_tariff") || "0.35") || 0.35,
+        feedTariff: parseFloat(localStorage.getItem("et_feed_tariff") || "0.08") || 0.08,
+        lang: localStorage.getItem("klimator_lang") || "ru"
+      };
+
+      const logList = document.getElementById("logList");
+      function addLog(msg) {
+        if (!logList) return;
+        const li = document.createElement("li");
+        li.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logList.prepend(li);
+      }
+
+      function getEntityForKey(key) {
+        if (key === "wallbox") return cfg.wallboxEntity.trim();
+        if (key === "boiler") return cfg.boilerEntity.trim();
+        if (key === "vent") return cfg.ventEntity.trim();
+        return "";
+      }
+
+      function getStratEntity(strat) {
+        if (strat === "auto") return cfg.stratAuto.trim();
+        if (strat === "charge") return cfg.stratCharge.trim();
+        if (strat === "peak") return cfg.stratPeak.trim();
+        return "";
+      }
+
+      function updateLoadLabels() {
+        const pairs = [
+          ["lblWallboxEntity", cfg.wallboxEntity],
+          ["lblBoilerEntity", cfg.boilerEntity],
+          ["lblVentEntity", cfg.ventEntity]
+        ];
+        pairs.forEach(([id, ent]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = ent ? ent.trim() : "demo";
+        });
+      }
+
+      function updateStratUI() {
+        document.querySelectorAll("[data-strat]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.strat === cfg.activeStrat);
+        });
+        const ent = getStratEntity(cfg.activeStrat);
+        const hint = document.getElementById("stratHint");
+        if (hint) {
+          hint.textContent = (cfg.mode === "ha" && ent) ? `${cfg.activeStrat.toUpperCase()} → ${ent}` : "demo";
+        }
+      }
+
+      function renderChart() {
+        const box = document.getElementById("monthlyChart");
+        if (!box) return;
+        const max = Math.max(...DEMO_MONTHLY);
+        box.innerHTML = DEMO_MONTHLY.map((v, i) => {
+          const pct = Math.max(8, Math.round((v / max) * 100));
+          return `<div class="bar-col" title="${MONTHS[i]}: ${v} kWh"><div class="bar-v" style="height:${pct}%"></div><span class="bar-lbl">${MONTHS[i]}</span></div>`;
+        }).join("");
+      }
+
+      function recalcLoads() {
+        let total = 0;
+        document.querySelectorAll(".load-cb").forEach(cb => {
+          if (cb.checked) total += parseInt(cb.dataset.watts || "0", 10);
+        });
+        document.getElementById("loadsTotalPill").textContent = `${total} W`;
+        document.getElementById("homeWatts").textContent = `${total.toLocaleString("de-DE")} W`;
+
+        const pv = 2480;
+        const batCharge = Math.max(0, pv - total);
+        const grid = total > pv ? total - pv : -Math.round(batCharge * 0.25);
+        document.getElementById("batWatts").textContent = `${grid < 0 ? "+" + Math.abs(grid) : 0} W`;
+        document.getElementById("gridWatts").textContent = `${grid > 0 ? "+" : ""}${grid} W`;
+        document.getElementById("gridSub").textContent = grid > 0 ? "Import" : "Export / Self";
+      }
+
+      function applyLang(lang) {
+        cfg.lang = I18N[lang] ? lang : "ru";
+        localStorage.setItem("klimator_lang", cfg.lang);
+        const d = I18N[cfg.lang];
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === cfg.lang));
+        const map = {
+          tTitle: d.title, tSub: d.sub, tBack: d.back, tGuide: d.guide, tFlowHead: d.flowHead,
+          tPvLbl: d.pvLbl, tBatLbl: d.batLbl, tHomeLbl: d.homeLbl, tGridLbl: d.gridLbl,
+          tBatHead: d.batHead, tLoadsHead: d.loadsHead, tFinHead: d.finHead,
+          tChartHead: d.chartHead, tLogHead: d.logHead, tCfgTitle: d.cfgTitle
+        };
+        Object.entries(map).forEach(([id, txt]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        });
+        const wa = document.getElementById("waPartnerBtn");
+        if (wa) {
+          wa.textContent = d.waBtn;
+          wa.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(d.waText)}`;
+        }
+      }
+
+      function applyEconomics() {
+        const kwhToday = 11.6;
+        const saved = (kwhToday * cfg.buyTariff).toFixed(2);
+        const month = (parseFloat(saved) * 30).toFixed(2);
+        document.getElementById("buyTariffVal").textContent = `${cfg.buyTariff.toFixed(2)} €/kWh`;
+        document.getElementById("feedTariffVal").textContent = `${cfg.feedTariff.toFixed(2)} €/kWh`;
+        document.getElementById("savedToday").textContent = `+${saved} €`;
+        document.getElementById("savedMonth").textContent = `${month} €`;
+      }
+
+      async function callHAEntity(entityId, turnOn = true) {
+        const base = cfg.haUrl.replace(/\/+$/, "");
+        const domain = entityId.includes(".") ? entityId.split(".")[0] : "homeassistant";
+        const service = (domain === "script" || domain === "scene")
+          ? "turn_on"
+          : (turnOn ? "turn_on" : "turn_off");
+        const res = await fetch(`${base}/api/services/${domain}/${service}`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${cfg.haToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ entity_id: entityId })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      }
+
+      async function syncHA() {
+        const badge = document.getElementById("modeBadge");
+        const modeText = document.getElementById("modeText");
+        if (cfg.mode !== "ha" || !cfg.haUrl || !cfg.haToken) {
+          badge.classList.remove("live");
+          modeText.textContent = "DEMO MODE";
+          updateStratUI();
+          return;
+        }
+        try {
+          const base = cfg.haUrl.replace(/\/+$/, "");
+          const headers = { Authorization: `Bearer ${cfg.haToken}` };
+          const readState = async (ent) => {
+            if (!ent) return null;
+            const r = await fetch(`${base}/api/states/${encodeURIComponent(ent.trim())}`, { headers });
+            return r.ok ? r.json() : null;
+          };
+          const pv = await readState(cfg.pvEntity);
+          const bat = await readState(cfg.batEntity);
+          if (pv && !isNaN(parseFloat(pv.state))) {
+            const w = Math.round(parseFloat(pv.state));
+            document.getElementById("pvWatts").textContent = `${w.toLocaleString("de-DE")} W`;
+          }
+          if (bat && !isNaN(parseFloat(bat.state))) {
+            const soc = Math.max(0, Math.min(100, Math.round(parseFloat(bat.state))));
+            document.getElementById("batBig").textContent = `${soc}%`;
+            document.getElementById("batPctPill").textContent = `${soc}%`;
+            document.getElementById("batBar").style.width = `${soc}%`;
+          }
+          const loadMap = [
+            ["wallbox", cfg.wallboxEntity],
+            ["boiler", cfg.boilerEntity],
+            ["vent", cfg.ventEntity]
+          ];
+          for (const [key, ent] of loadMap) {
+            const st = await readState(ent);
+            const cb = document.querySelector(`.load-cb[data-key="${key}"]`);
+            if (st && cb && (st.state === "on" || st.state === "off")) {
+              cb.checked = st.state === "on";
+            }
+          }
+          recalcLoads();
+          updateStratUI();
+          badge.classList.add("live");
+          modeText.textContent = "HA LIVE";
+          addLog("Home Assistant sync OK");
+        } catch (err) {
+          addLog(`HA sync error: ${err.message}`);
+        }
+      }
+
+      document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+      document.querySelectorAll(".load-cb").forEach(cb => cb.addEventListener("change", async () => {
+        const key = cb.dataset.key;
+        const entityId = getEntityForKey(key);
+        const turnOn = cb.checked;
+        recalcLoads();
+        if (cfg.mode === "ha" && cfg.haUrl && cfg.haToken && entityId) {
+          try {
+            await callHAEntity(entityId, turnOn);
+            addLog(`HA ${cb.dataset.name} (${entityId}) -> ${turnOn ? "ON" : "OFF"}`);
+          } catch (err) {
+            cb.checked = !turnOn;
+            recalcLoads();
+            addLog(`HA error ${entityId}: ${err.message}`);
+          }
+        } else {
+          addLog(`${cb.dataset.name}: ${turnOn ? "ON" : "OFF"}`);
+        }
+      }));
+
+      document.querySelectorAll("[data-strat]").forEach(btn => btn.addEventListener("click", async () => {
+        const strat = btn.dataset.strat;
+        const entityId = getStratEntity(strat);
+        cfg.activeStrat = strat;
+        localStorage.setItem("et_active_strat", strat);
+        updateStratUI();
+
+        if (cfg.mode === "ha" && cfg.haUrl && cfg.haToken && entityId) {
+          try {
+            await callHAEntity(entityId, true);
+            addLog(`HA Strategy ${strat.toUpperCase()} (${entityId}) -> OK`);
+          } catch (err) {
+            addLog(`HA Strategy error (${entityId}): ${err.message}`);
+          }
+        } else {
+          addLog(`Strategy -> ${strat.toUpperCase()}`);
+        }
+      }));
+
+      const modal = document.getElementById("cfgModal");
+      document.getElementById("openCfgBtn").addEventListener("click", () => {
+        document.getElementById("cfgMode").value = cfg.mode;
+        document.getElementById("cfgHaUrl").value = cfg.haUrl;
+        document.getElementById("cfgHaToken").value = cfg.haToken;
+        document.getElementById("cfgPvEntity").value = cfg.pvEntity;
+        document.getElementById("cfgBatEntity").value = cfg.batEntity;
+        document.getElementById("cfgWallboxEntity").value = cfg.wallboxEntity;
+        document.getElementById("cfgBoilerEntity").value = cfg.boilerEntity;
+        document.getElementById("cfgVentEntity").value = cfg.ventEntity;
+        document.getElementById("cfgStratAuto").value = cfg.stratAuto;
+        document.getElementById("cfgStratCharge").value = cfg.stratCharge;
+        document.getElementById("cfgStratPeak").value = cfg.stratPeak;
+        document.getElementById("cfgBuyTariff").value = cfg.buyTariff;
+        document.getElementById("cfgFeedTariff").value = cfg.feedTariff;
+        modal.classList.remove("hidden");
+      });
+      document.getElementById("closeCfgBtn").addEventListener("click", () => modal.classList.add("hidden"));
+      document.getElementById("saveCfgBtn").addEventListener("click", () => {
+        cfg.mode = document.getElementById("cfgMode").value;
+        cfg.haUrl = document.getElementById("cfgHaUrl").value.trim();
+        cfg.haToken = document.getElementById("cfgHaToken").value.trim();
+        cfg.pvEntity = document.getElementById("cfgPvEntity").value.trim();
+        cfg.batEntity = document.getElementById("cfgBatEntity").value.trim();
+        cfg.wallboxEntity = document.getElementById("cfgWallboxEntity").value.trim();
+        cfg.boilerEntity = document.getElementById("cfgBoilerEntity").value.trim();
+        cfg.ventEntity = document.getElementById("cfgVentEntity").value.trim();
+        cfg.stratAuto = document.getElementById("cfgStratAuto").value.trim();
+        cfg.stratCharge = document.getElementById("cfgStratCharge").value.trim();
+        cfg.stratPeak = document.getElementById("cfgStratPeak").value.trim();
+        cfg.buyTariff = parseFloat(document.getElementById("cfgBuyTariff").value) || 0.35;
+        cfg.feedTariff = parseFloat(document.getElementById("cfgFeedTariff").value) || 0.08;
+        localStorage.setItem("et_mode", cfg.mode);
+        localStorage.setItem("et_ha_url", cfg.haUrl);
+        localStorage.setItem("et_ha_token", cfg.haToken);
+        localStorage.setItem("et_pv_entity", cfg.pvEntity);
+        localStorage.setItem("et_bat_entity", cfg.batEntity);
+        localStorage.setItem("et_wallbox_entity", cfg.wallboxEntity);
+        localStorage.setItem("et_boiler_entity", cfg.boilerEntity);
+        localStorage.setItem("et_vent_entity", cfg.ventEntity);
+        localStorage.setItem("et_strat_auto", cfg.stratAuto);
+        localStorage.setItem("et_strat_charge", cfg.stratCharge);
+        localStorage.setItem("et_strat_peak", cfg.stratPeak);
+        localStorage.setItem("et_buy_tariff", String(cfg.buyTariff));
+        localStorage.setItem("et_feed_tariff", String(cfg.feedTariff));
+        modal.classList.add("hidden");
+        updateLoadLabels();
+        updateStratUI();
+        applyEconomics();
+        syncHA();
+        addLog(`Saved (${cfg.mode.toUpperCase()})`);
+      });
+      document.getElementById("syncBtn").addEventListener("click", syncHA);
+      document.getElementById("clearLogBtn").addEventListener("click", () => { logList.innerHTML = ""; });
+
+      updateLoadLabels();
+      updateStratUI();
+      renderChart();
+      applyLang(cfg.lang);
+      applyEconomics();
+      recalcLoads();
+      addLog("EnergyTor initialized in DEMO MODE");
+      syncHA();
+    })();
+  </script>
+</body>
+</html>
