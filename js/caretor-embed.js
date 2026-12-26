@@ -2,7 +2,6 @@
   const STORAGE_KEYS = {
     enabled: "kt_caretor_embed_enabled",
     phone: "ct_phone",
-    whatsapp: "ct_whatsapp",
     sosActive: "ct_sos_active_entity",
     sosScript: "ct_sos_entity",
     sosStop: "ct_sos_stop_entity",
@@ -14,7 +13,6 @@
 
   const DEFAULTS = {
     phone: "",
-    whatsapp: "",
     sosActive: "input_boolean.caretor_sos_active",
     sosScript: "script.caretor_sos_lamp",
     sosStop: "script.caretor_sos_stop",
@@ -39,24 +37,16 @@
     return digitsCount >= 5 ? normalized : "";
   }
 
-  function sanitizeWaDigits(raw) {
-    const digits = String(raw || "").replace(/\D/g, "").trim();
-    return digits.length >= 5 ? digits : "";
-  }
-
   function readCfg() {
     const main = getMainCfg();
     const storedPhone = localStorage.getItem(STORAGE_KEYS.phone);
-    const storedWa = localStorage.getItem(STORAGE_KEYS.whatsapp);
     const phone = storedPhone !== null ? storedPhone.trim() : DEFAULTS.phone;
-    const whatsapp = storedWa !== null ? storedWa.trim() : DEFAULTS.whatsapp;
     return {
       enabled: localStorage.getItem(STORAGE_KEYS.enabled) !== "0",
       haUrl: (localStorage.getItem("kt_ha_url") || main.url || "").trim().replace(/\/+$/, ""),
       haToken: (localStorage.getItem("kt_ha_token") || main.token || "").replace(/^Bearer\s+/i, "").trim(),
       mode: localStorage.getItem("kt_custom_mode") || main.mode || "demo",
       phone,
-      whatsapp,
       sosActive: (localStorage.getItem(STORAGE_KEYS.sosActive) || DEFAULTS.sosActive).trim(),
       sosScript: (localStorage.getItem(STORAGE_KEYS.sosScript) || DEFAULTS.sosScript).trim(),
       sosStop: (localStorage.getItem(STORAGE_KEYS.sosStop) || DEFAULTS.sosStop).trim(),
@@ -101,12 +91,11 @@
         border: 1px solid rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.16);
         color: #fde68a; font-weight: 700; margin-bottom: 8px;
       }
-      .kt-ct-links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kt-ct-links { width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; }
       .kt-ct-links a {
-        text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-        background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #d1fae5;
+        text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.98rem;
+        background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.55); color: #e0f2fe;
       }
-      .kt-ct-links a.call { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.5); color: #e0f2fe; }
       .kt-ct-links a.disabled { opacity: 0.45; pointer-events: none; }
       .kt-ct-row {
         display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -143,11 +132,9 @@
     const lampEl = document.getElementById("ctEmbLamp");
     const zigbeeEl = document.getElementById("ctEmbZigbee");
     const phoneEl = document.getElementById("ctEmbPhone");
-    const waEl = document.getElementById("ctEmbWhatsapp");
     if (!enabledEl || !phoneEl) return;
 
     const cleanPhone = sanitizeTel(phoneEl.value);
-    const cleanWa = waEl ? sanitizeWaDigits(waEl.value) : "";
 
     localStorage.setItem(STORAGE_KEYS.enabled, enabledEl.checked ? "1" : "0");
     localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl?.value || "").trim() || DEFAULTS.sosActive);
@@ -156,9 +143,8 @@
     localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl?.value || "").trim() || DEFAULTS.sosLamp);
     localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl?.value || "").trim());
     localStorage.setItem(STORAGE_KEYS.phone, cleanPhone);
-    localStorage.setItem(STORAGE_KEYS.whatsapp, cleanWa);
 
-    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: cleanPhone, whatsapp: cleanWa } }));
+    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: cleanPhone } }));
     renderCaretorSection();
   }
 
@@ -183,7 +169,6 @@
       <div class="form-group"><label>SOS Lamp (light.*)</label><input type="text" id="ctEmbLamp" placeholder="light.white" /></div>
       <div class="form-group"><label>Zigbee SOS Button (event.* / sensor.*)</label><input type="text" id="ctEmbZigbee" placeholder="event.sos_button_action" /></div>
       <div class="form-group"><label>Свой телефон для звонка (tel:)</label><input type="text" id="ctEmbPhone" placeholder="Введите свой номер, например +49..." /></div>
-      <div class="form-group"><label>Свой номер WhatsApp (только цифры/код страны)</label><input type="text" id="ctEmbWhatsapp" placeholder="Введите свой номер WhatsApp" /></div>
     `;
     const actionsRow = saveBtn.closest(".modal-actions");
     if (actionsRow) actionsRow.before(block);
@@ -198,14 +183,13 @@
       document.getElementById("ctEmbLamp").value = cfg.sosLamp;
       document.getElementById("ctEmbZigbee").value = cfg.zigbeeSos;
       document.getElementById("ctEmbPhone").value = cfg.phone;
-      document.getElementById("ctEmbWhatsapp").value = cfg.whatsapp;
     };
 
     const openBtn = document.getElementById("openSettingsBtn");
     if (openBtn) openBtn.addEventListener("click", () => setTimeout(fillInputs, 20));
     fillInputs();
 
-    ["ctEmbPhone", "ctEmbWhatsapp", "ctEmbEnabled", "ctEmbActive", "ctEmbScript", "ctEmbStop", "ctEmbLamp", "ctEmbZigbee"].forEach((id) => {
+    ["ctEmbPhone", "ctEmbEnabled", "ctEmbActive", "ctEmbScript", "ctEmbStop", "ctEmbLamp", "ctEmbZigbee"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("change", persistFromInputs);
     });
@@ -233,13 +217,8 @@
     const prevLogs = Array.from(document.querySelectorAll("#ctEmbLog li")).map((li) => li.textContent);
 
     const telPhone = sanitizeTel(cfg.phone);
-    const waDigits = sanitizeWaDigits(cfg.whatsapp);
-    const waText = encodeURIComponent("ACHTUNG! Ich brauche dringend Unterstuetzung (CareTor-Signal).");
-
     const callHref = telPhone ? `tel:${telPhone}` : "#";
-    const waHref = waDigits ? `https://wa.me/${waDigits}?text=${waText}` : "#";
     const callDisabledCls = telPhone ? "" : " disabled";
-    const waDisabledCls = waDigits ? "" : " disabled";
 
     section.innerHTML = `
       <div class="card-header">
@@ -252,7 +231,6 @@
           <button type="button" class="kt-ct-btn-reset" id="ctEmbReset">Alarm zuruecksetzen</button>
           <div class="kt-ct-links">
             <a class="call${callDisabledCls}" id="ctEmbCallLink" href="${callHref}" aria-disabled="${!telPhone}">Anrufen</a>
-            <a class="${waDisabledCls}" id="ctEmbWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer" aria-disabled="${!waDigits}">WhatsApp</a>
           </div>
         </div>
         <div>
@@ -296,7 +274,7 @@
       try {
         if (c.sosScript) await callHA("script", "turn_off", c.sosScript);
         if (c.sosStop) await callHA("script", "turn_on", c.sosStop);
-        await callHA("input_boolean", "turn_off", c.sosActive);
+        if (c.sosActive) await callHA("input_boolean", "turn_off", c.sosActive);
         if (c.sosLamp) await callHA(c.sosLamp.startsWith("switch.") ? "switch" : "light", "turn_off", c.sosLamp);
         log("HA Reset OK");
       } catch (e) { log(`HA Fehler: ${e.message}`); }
@@ -307,7 +285,7 @@
       setAlert(true);
       log("SOS ausgeloest");
       try {
-        await callHA("input_boolean", "turn_on", c.sosActive);
+        if (c.sosActive) await callHA("input_boolean", "turn_on", c.sosActive);
         if (c.sosScript) await callHA("script", "turn_on", c.sosScript);
         log("HA SOS OK");
       } catch (e) { log(`HA Fehler: ${e.message}`); }
@@ -317,11 +295,13 @@
 
     document.getElementById("ctEmbLightOn").addEventListener("click", () => {
       const c = readCfg();
+      if (!c.sosLamp) return;
       callHA(c.sosLamp.startsWith("switch.") ? "switch" : "light", "turn_on", c.sosLamp).catch(() => {});
       log(`Licht AN -> ${c.sosLamp}`);
     });
     document.getElementById("ctEmbLightOff").addEventListener("click", () => {
       const c = readCfg();
+      if (!c.sosLamp) return;
       callHA(c.sosLamp.startsWith("switch.") ? "switch" : "light", "turn_off", c.sosLamp).catch(() => {});
       log(`Licht AUS -> ${c.sosLamp}`);
     });
