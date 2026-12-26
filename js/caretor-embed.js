@@ -2,6 +2,7 @@
   const STORAGE_KEYS = {
     enabled: "kt_caretor_embed_enabled",
     phone: "ct_phone",
+    whatsapp: "ct_whatsapp",
     sosActive: "ct_sos_active_entity",
     sosScript: "ct_sos_entity",
     sosStop: "ct_sos_stop_entity",
@@ -12,7 +13,8 @@
   };
 
   const DEFAULTS = {
-    phone: "+491000000",
+    phone: "",
+    whatsapp: "",
     sosActive: "input_boolean.caretor_sos_active",
     sosScript: "script.caretor_sos_lamp",
     sosStop: "script.caretor_sos_stop",
@@ -28,23 +30,33 @@
   }
 
   function sanitizeTel(raw) {
-    return String(raw || "").replace(/[^\d+]/g, "").trim();
+    const cleaned = String(raw || "").replace(/[^\d+]/g, "").trim();
+    if (!cleaned) return "";
+    const normalized = cleaned.startsWith("+")
+      ? "+" + cleaned.slice(1).replace(/\+/g, "")
+      : cleaned.replace(/\+/g, "");
+    const digitsCount = normalized.replace(/\D/g, "").length;
+    return digitsCount >= 5 ? normalized : "";
   }
 
   function sanitizeWaDigits(raw) {
-    return String(raw || "").replace(/\D/g, "").trim();
+    const digits = String(raw || "").replace(/\D/g, "").trim();
+    return digits.length >= 5 ? digits : "";
   }
 
   function readCfg() {
     const main = getMainCfg();
     const storedPhone = localStorage.getItem(STORAGE_KEYS.phone);
+    const storedWa = localStorage.getItem(STORAGE_KEYS.whatsapp);
     const phone = storedPhone !== null ? storedPhone.trim() : DEFAULTS.phone;
+    const whatsapp = storedWa !== null ? storedWa.trim() : DEFAULTS.whatsapp;
     return {
       enabled: localStorage.getItem(STORAGE_KEYS.enabled) !== "0",
       haUrl: (localStorage.getItem("kt_ha_url") || main.url || "").trim().replace(/\/+$/, ""),
       haToken: (localStorage.getItem("kt_ha_token") || main.token || "").replace(/^Bearer\s+/i, "").trim(),
       mode: localStorage.getItem("kt_custom_mode") || main.mode || "demo",
       phone,
+      whatsapp,
       sosActive: (localStorage.getItem(STORAGE_KEYS.sosActive) || DEFAULTS.sosActive).trim(),
       sosScript: (localStorage.getItem(STORAGE_KEYS.sosScript) || DEFAULTS.sosScript).trim(),
       sosStop: (localStorage.getItem(STORAGE_KEYS.sosStop) || DEFAULTS.sosStop).trim(),
@@ -132,9 +144,12 @@
     const lampEl = document.getElementById("ctEmbLamp");
     const zigbeeEl = document.getElementById("ctEmbZigbee");
     const phoneEl = document.getElementById("ctEmbPhone");
+    const waEl = document.getElementById("ctEmbWhatsapp");
     if (!enabledEl || !phoneEl) return;
 
     const rawPhone = phoneEl.value.trim();
+    const rawWa = waEl ? waEl.value.trim() : "";
+
     localStorage.setItem(STORAGE_KEYS.enabled, enabledEl.checked ? "1" : "0");
     localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl.value || "").trim() || DEFAULTS.sosActive);
     localStorage.setItem(STORAGE_KEYS.sosScript, (scriptEl.value || "").trim() || DEFAULTS.sosScript);
@@ -142,8 +157,9 @@
     localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl.value || "").trim() || DEFAULTS.sosLamp);
     localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl.value || "").trim());
     localStorage.setItem(STORAGE_KEYS.phone, rawPhone);
+    localStorage.setItem(STORAGE_KEYS.whatsapp, rawWa);
 
-    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: rawPhone } }));
+    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: rawPhone, whatsapp: rawWa } }));
     renderCaretorSection();
   }
 
@@ -167,7 +183,8 @@
       <div class="form-group"><label>SOS Stop Script (script.*)</label><input type="text" id="ctEmbStop" placeholder="script.caretor_sos_stop" /></div>
       <div class="form-group"><label>SOS Lamp (light.*)</label><input type="text" id="ctEmbLamp" placeholder="light.white" /></div>
       <div class="form-group"><label>Zigbee SOS Button (event.* / sensor.*)</label><input type="text" id="ctEmbZigbee" placeholder="event.sos_button_action" /></div>
-      <div class="form-group"><label>Phone (tel: / WhatsApp)</label><input type="text" id="ctEmbPhone" placeholder="+4910000000" /></div>
+      <div class="form-group"><label>Свой телефон для звонка (tel:)</label><input type="text" id="ctEmbPhone" placeholder="Введите свой номер, например +49..." /></div>
+      <div class="form-group"><label>Свой номер WhatsApp (только цифры/код страны)</label><input type="text" id="ctEmbWhatsapp" placeholder="Введите свой номер WhatsApp" /></div>
     `;
     saveBtn.closest(".modal-actions").before(block);
 
@@ -180,6 +197,7 @@
       document.getElementById("ctEmbLamp").value = cfg.sosLamp;
       document.getElementById("ctEmbZigbee").value = cfg.zigbeeSos;
       document.getElementById("ctEmbPhone").value = cfg.phone;
+      document.getElementById("ctEmbWhatsapp").value = cfg.whatsapp;
     };
 
     const openBtn = document.getElementById("openSettingsBtn");
@@ -207,12 +225,13 @@
     if (!cfg.enabled) return;
 
     const telPhone = sanitizeTel(cfg.phone);
-    const waDigits = sanitizeWaDigits(cfg.phone);
-    const hasPhone = Boolean(telPhone || waDigits);
+    const waDigits = sanitizeWaDigits(cfg.whatsapp);
     const waText = encodeURIComponent("ACHTUNG! Ich brauche dringend Unterstuetzung (CareTor-Signal).");
+
     const callHref = telPhone ? `tel:${telPhone}` : "#";
     const waHref = waDigits ? `https://wa.me/${waDigits}?text=${waText}` : "#";
-    const disabledCls = hasPhone ? "" : " disabled";
+    const callDisabledCls = telPhone ? "" : " disabled";
+    const waDisabledCls = waDigits ? "" : " disabled";
 
     section.innerHTML = `
       <div class="card-header">
@@ -224,10 +243,10 @@
           <button type="button" class="kt-ct-btn-main" id="ctEmbTrigger">Hilfe rufen</button>
           <button type="button" class="kt-ct-btn-reset" id="ctEmbReset">Alarm zuruecksetzen</button>
           <div class="kt-ct-links">
-            <a class="call${disabledCls}" id="ctEmbCallLink" href="${callHref}" aria-disabled="${!hasPhone}">Anrufen</a>
-            <a class="${disabledCls}" id="ctEmbWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer" aria-disabled="${!hasPhone}">WhatsApp</a>
+            <a class="call${callDisabledCls}" id="ctEmbCallLink" href="${callHref}" aria-disabled="${!telPhone}">Anrufen</a>
+            <a class="${waDisabledCls}" id="ctEmbWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer" aria-disabled="${!waDigits}">WhatsApp</a>
           </div>
-          <div class="kt-ct-meta">Phone: ${cfg.phone || "-"} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
+          <div class="kt-ct-meta">Phone: ${telPhone || "не задан"} | WA: ${waDigits || "не задан"} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
         </div>
         <div>
           <div class="kt-ct-row"><span>Haustuer</span><strong id="ctEmbDoor">OK</strong></div>
