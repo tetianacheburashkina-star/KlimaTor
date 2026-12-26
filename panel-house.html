@@ -2747,7 +2747,7 @@
             const isHa = !isShelly && !isTuya && state.mode !== "demo" && Boolean(state.haToken);
             const activeList = getActiveLampList();
 
-            // РЕЖИМ HOME ASSISTANT: вызываем 4 универсальных сценария
+           // РЕЖИМ HOME ASSISTANT: вызываем 4 универсальных сценария + реальный свет
             if (isHa) {
               const haScriptMap = {
                 home: "script.klimator_doma",
@@ -2759,6 +2759,15 @@
               if (scriptId) {
                 if (scene === "away" || scene === "night") {
                   stopAllAudioOnLeave();
+                }
+                // Если это сценарий выключения — гасим все реальные лампы в списке и обновляем тумблеры
+                if (scene === "away" || scene === "night" || scene === "lights_off") {
+                  activeList.forEach(l => {
+                    l.on = false;
+                    sendHACommand(l.entity_id, false, null, l.name);
+                  });
+                  saveState();
+                  renderDashboardLamps();
                 }
                 callHAExtendedService("script", "turn_on", { entity_id: scriptId })
                   .then(() => addLog(`✅ Сценарий запущен: ${scriptId}`))
