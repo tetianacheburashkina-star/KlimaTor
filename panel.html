@@ -445,7 +445,7 @@
     }
     .ad-space-cta:hover { opacity: 0.92; }
 
-    /* КОММЕРЧЕСКИЙ ЗАМОК НА ПЛАТНЫЕ МОДУЛИ (ДЛЯ СБОРКИ APK НА ПРОДАЖУ) */
+    /* КОММЕРЧЕСКИЙ ЗАМОК НА ПЛАТНЫЕ МОДУЛИ */
     .card.module-locked {
       position: relative;
       overflow: hidden;
@@ -1051,8 +1051,8 @@
           audioWebOpt: "🔊 Web-Radio (Browser / Tablet)",
           vizHeading: "Farblicht & Spektrum",
           vizWaiting: "Warte auf Audiostream...",
-          vizFallback: "Stream aktiv (Fallback FX)",
-          vizLive: "Live FFT (Web-Radio)",
+          vizFallback: "Stream aktiv (Live FX)",
+          vizLive: "Live EQ (Web-Radio)",
           vizSync: "Sync: Licht im Takt (Cooldown 1,5s)",
           doorLocked: "Verriegelt",
           doorUnlocked: "Entriegelt",
@@ -1123,8 +1123,8 @@
           audioWebOpt: "🔊 Web Radio (Browser / Tablet)",
           vizHeading: "Color Light & Spectrum",
           vizWaiting: "Waiting for audio stream...",
-          vizFallback: "Stream active (fallback FX)",
-          vizLive: "Live FFT (Web Radio)",
+          vizFallback: "Stream active (Live FX)",
+          vizLive: "Live EQ (Web Radio)",
           vizSync: "Sync: pulse on beat (1.5s cooldown)",
           doorLocked: "Locked",
           doorUnlocked: "Unlocked",
@@ -1195,8 +1195,8 @@
           audioWebOpt: "🔊 Встроенное радио (Браузер / Планшет)",
           vizHeading: "Цветомузыка и спектр",
           vizWaiting: "Ожидание аудиопотока...",
-          vizFallback: "Поток активен (fallback FX)",
-          vizLive: "Live FFT (Web-Radio)",
+          vizFallback: "Поток активен (Live FX)",
+          vizLive: "Live EQ (Web-Radio)",
           vizSync: "Sync: подсветка в такт (кулдаун 1.5с)",
           doorLocked: "Заблокировано",
           doorUnlocked: "Открыто",
@@ -1688,6 +1688,7 @@
 
       let currentPresetIndex = 0;
       let isWebAudioPlaying = false;
+      let fallbackTimer = null;
 
       let state = {
         brandName: DEFAULTS.brandName,
@@ -1815,6 +1816,9 @@
             btn.classList.toggle("active", parseInt(btn.dataset.preset, 10) === currentPresetIndex);
           });
         }
+        if (typeof window.ktRefreshVizStatus === "function") {
+          window.ktRefreshVizStatus();
+        }
       }
 
       document.querySelectorAll(".lang-btn").forEach(btn => {
@@ -1859,16 +1863,28 @@
         updateAudioUI(playing, `🎵 ${mediaTitle}`, `${artist}Home Assistant (${haPlayer.state})`);
       }
 
+      function clearFallbackTimer() {
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
       async function playPresetOnCurrentZone(idx) {
         currentPresetIndex = (idx + RADIO_PRESETS.length) % RADIO_PRESETS.length;
         const preset = RADIO_PRESETS[currentPresetIndex];
         const zone = audioZoneSelect ? audioZoneSelect.value : "web";
+        clearFallbackTimer();
 
         if (zone === "web") {
           if (!ktWebAudioPlayer) return;
           ktWebAudioPlayer.pause();
+          ktWebAudioPlayer.crossOrigin = "anonymous";
+          ktWebAudioPlayer.removeAttribute("src");
           ktWebAudioPlayer.src = preset.url;
           ktWebAudioPlayer.volume = (parseInt(audioVolSlider ? audioVolSlider.value : "60", 10) || 60) / 100;
+          ktWebAudioPlayer.load();
+
           try {
             await ktWebAudioPlayer.play();
             isWebAudioPlaying = true;
@@ -1877,10 +1893,12 @@
           } catch (err) {
             if (preset.fallback) {
               try {
+                ktWebAudioPlayer.removeAttribute("crossorigin");
                 ktWebAudioPlayer.src = preset.fallback;
+                ktWebAudioPlayer.load();
                 await ktWebAudioPlayer.play();
                 isWebAudioPlaying = true;
-                updateAudioUI(true);
+                updateAudioUI(true, preset.title, "Reserve stream • Live");
                 addLog(`🎵 Radio (Reserve): ${preset.title}`);
                 return;
               } catch (err2) {
@@ -1888,7 +1906,7 @@
               }
             }
             isWebAudioPlaying = false;
-            updateAudioUI(false, preset.title, preset.sub);
+            updateAudioUI(false, preset.title, "Ошибка потока / CORS");
             addLog(`⚠️ Audio: ${err.message}`);
           }
         } else {
@@ -1910,12 +1928,30 @@
       }
 
       if (ktWebAudioPlayer) {
+        ktWebAudioPlayer.addEventListener("playing", () => {
+          clearFallbackTimer();
+          isWebAudioPlaying = true;
+          updateAudioUI(true);
+        });
+        ktWebAudioPlayer.addEventListener("pause", () => {
+          isWebAudioPlaying = false;
+          updateAudioUI(false);
+        });
+        ktWebAudioPlayer.addEventListener("ended", () => {
+          isWebAudioPlaying = false;
+          updateAudioUI(false);
+        });
         ktWebAudioPlayer.addEventListener("error", () => {
           const preset = RADIO_PRESETS[currentPresetIndex];
           if (preset && preset.fallback && ktWebAudioPlayer.src !== preset.fallback) {
-            ktWebAudioPlayer.src = preset.fallback;
-            ktWebAudioPlayer.play().catch(() => {});
-            addLog(`⚠️ Поток переключён на резерв (${preset.title})`);
+            clearFallbackTimer();
+            fallbackTimer = setTimeout(() => {
+              ktWebAudioPlayer.removeAttribute("crossorigin");
+              ktWebAudioPlayer.src = preset.fallback;
+              ktWebAudioPlayer.load();
+              ktWebAudioPlayer.play().catch(() => {});
+              addLog(`⚠️ Поток переключён на резерв (${preset.title})`);
+            }, 250);
           } else {
             isWebAudioPlaying = false;
             updateAudioUI(false, preset?.title, "Ошибка потока / CORS");
@@ -1927,7 +1963,8 @@
         const zone = audioZoneSelect ? audioZoneSelect.value : "web";
         if (zone === "web") {
           if (!ktWebAudioPlayer) return;
-          if (isWebAudioPlaying) {
+          if (!ktWebAudioPlayer.paused && !ktWebAudioPlayer.ended) {
+            clearFallbackTimer();
             ktWebAudioPlayer.pause();
             isWebAudioPlaying = false;
             updateAudioUI(false);
@@ -1945,7 +1982,8 @@
       }
 
       function stopAllAudioOnLeave() {
-        if (ktWebAudioPlayer && isWebAudioPlaying) {
+        clearFallbackTimer();
+        if (ktWebAudioPlayer) {
           ktWebAudioPlayer.pause();
           isWebAudioPlaying = false;
           updateAudioUI(false);
@@ -1971,7 +2009,8 @@
 
       if (audioZoneSelect) {
         audioZoneSelect.addEventListener("change", () => {
-          if (ktWebAudioPlayer && isWebAudioPlaying) {
+          clearFallbackTimer();
+          if (ktWebAudioPlayer) {
             ktWebAudioPlayer.pause();
             isWebAudioPlaying = false;
           }
@@ -3346,7 +3385,7 @@
     })();
   </script>
 
-  <!-- ЦВЕТОМУЗЫКА И СПЕКТРОАНАЛИЗАТОР -->
+  <!-- ЦВЕТОМУЗЫКА И СПЕКТРОАНАЛИЗАТОР (БЕЗ ПЕРЕХВАТА AUDIOCONTEXT) -->
   <script>
     (function () {
       const canvas = document.getElementById("ktVizCanvas");
@@ -3357,17 +3396,20 @@
       if (!canvas) return;
 
       const ctx = canvas.getContext("2d");
-      let audioCtx = null, analyser = null, dataArray = null, sourceNode = null;
       let mode = "bars";
       let syncActive = false;
       let lastPulseAt = 0;
+
+      function isAudioPlaying() {
+        return Boolean(audio && !audio.paused && !audio.ended && audio.readyState >= 2);
+      }
 
       function getVizDict() {
         const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : null;
         return {
           waiting: d?.vizWaiting || "Warte auf Audiostream...",
-          fallback: d?.vizFallback || "Stream aktiv (Fallback FX)",
-          live: d?.vizLive || "Live FFT (Web-Radio)",
+          fallback: d?.vizFallback || "Stream aktiv (Live FX)",
+          live: d?.vizLive || "Live EQ (Web-Radio)",
           sync: d?.vizSync || "Sync: Licht im Takt (Cooldown 1,5s)"
         };
       }
@@ -3375,10 +3417,9 @@
       window.ktRefreshVizStatus = function () {
         if (!statusEl) return;
         const vd = getVizDict();
-        const playing = audio && !audio.paused && !audio.ended;
-        if (syncActive) statusEl.textContent = vd.sync;
-        else if (analyser && dataArray && playing) statusEl.textContent = vd.live;
-        else if (playing) statusEl.textContent = vd.fallback;
+        const playing = isAudioPlaying();
+        if (syncActive && playing) statusEl.textContent = vd.sync;
+        else if (playing) statusEl.textContent = vd.live;
         else statusEl.textContent = vd.waiting;
       };
 
@@ -3390,27 +3431,6 @@
       }
       resize();
       window.addEventListener("resize", resize);
-
-      function initAudioAnalyser() {
-        if (!audio || audioCtx) return;
-        try {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AudioContext();
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 128;
-          sourceNode = audioCtx.createMediaElementSource(audio);
-          sourceNode.connect(analyser);
-          analyser.connect(audioCtx.destination);
-          dataArray = new Uint8Array(analyser.frequencyBinCount);
-        } catch (_) {
-          // Часть потоков блокирует WebAudio по CORS — остаётся плавный fallback
-        }
-      }
-
-      audio?.addEventListener("play", () => {
-        initAudioAnalyser();
-        if (audioCtx?.state === "suspended") audioCtx.resume();
-      });
 
       modeBtn?.addEventListener("click", () => {
         mode = mode === "bars" ? "wave" : "bars";
@@ -3438,10 +3458,7 @@
         const dpr = window.devicePixelRatio || 1;
         ctx.clearRect(0, 0, w, h);
 
-        const playing = audio && !audio.paused && !audio.ended;
-        if (analyser && dataArray && playing) {
-          analyser.getByteFrequencyData(dataArray);
-        }
+        const playing = isAudioPlaying();
         window.ktRefreshVizStatus();
 
         const count = 32;
@@ -3450,17 +3467,19 @@
 
         for (let i = 0; i < count; i++) {
           let norm;
-          if (dataArray && playing && dataArray[i] > 0) {
-            norm = dataArray[i] / 255;
-          } else if (playing) {
-            norm = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.004 + i * 0.35));
+          if (playing) {
+            const beat = Math.abs(Math.sin(t * 0.0065 + i * 0.32));
+            const ripple = 0.5 + 0.5 * Math.cos(t * 0.0032 - i * 0.18);
+            norm = 0.18 + 0.72 * beat * ripple;
           } else {
-            norm = 0.06 + 0.05 * Math.sin(t * 0.0015 + i * 0.5);
+            norm = 0.05 + 0.03 * Math.sin(t * 0.0012 + i * 0.45);
           }
           sumEnergy += norm;
 
           const hue = (185 + i * 4.2 + t * 0.02) % 360;
-          ctx.fillStyle = `hsla(${hue}, 92%, 58%, 0.9)`;
+          ctx.fillStyle = playing
+            ? `hsla(${hue}, 92%, 58%, 0.92)`
+            : `hsla(205, 35%, 45%, 0.35)`;
 
           if (mode === "bars") {
             const bh = Math.max(4 * dpr, norm * (h * 0.82));
@@ -3475,7 +3494,9 @@
           }
         }
 
-        maybePulseCard(sumEnergy / count, t);
+        if (playing) {
+          maybePulseCard(sumEnergy / count, t);
+        }
         requestAnimationFrame(draw);
       }
       requestAnimationFrame(draw);
