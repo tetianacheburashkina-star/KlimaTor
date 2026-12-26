@@ -167,7 +167,7 @@
       <div class="form-group"><label>SOS Stop Script (script.*)</label><input type="text" id="ctEmbStop" placeholder="script.caretor_sos_stop" /></div>
       <div class="form-group"><label>SOS Lamp (light.*)</label><input type="text" id="ctEmbLamp" placeholder="light.white" /></div>
       <div class="form-group"><label>Zigbee SOS Button (event.* / sensor.*)</label><input type="text" id="ctEmbZigbee" placeholder="event.sos_button_action" /></div>
-      <div class="form-group"><label>Phone (tel: / WhatsApp)</label><input type="text" id="ctEmbPhone" placeholder="+4917661566343" /></div>
+      <div class="form-group"><label>Phone (tel: / WhatsApp)</label><input type="text" id="ctEmbPhone" placeholder="+4910000000" /></div>
     `;
     saveBtn.closest(".modal-actions").before(block);
 
