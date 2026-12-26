@@ -11,6 +11,14 @@
     zigbeeSos: "kt_zigbee_sos_entity"
   };
 
+  const DEFAULTS = {
+    phone: "+4917661566343",
+    sosActive: "input_boolean.caretor_sos_active",
+    sosScript: "script.caretor_sos_lamp",
+    sosStop: "script.caretor_sos_stop",
+    sosLamp: "light.white"
+  };
+
   function getMainCfg() {
     try {
       return JSON.parse(localStorage.getItem("klimator_cfg") || "{}");
@@ -19,21 +27,27 @@
     }
   }
 
+  function normalizePhone(raw) {
+    const cleaned = String(raw || "").replace(/[^\d+]/g, "").trim();
+    return cleaned || DEFAULTS.phone;
+  }
+
   function readCfg() {
     const main = getMainCfg();
+    const storedPhone = localStorage.getItem(STORAGE_KEYS.phone);
     return {
       enabled: localStorage.getItem(STORAGE_KEYS.enabled) !== "0",
       haUrl: (localStorage.getItem("kt_ha_url") || main.url || "").trim().replace(/\/+$/, ""),
       haToken: (localStorage.getItem("kt_ha_token") || main.token || "").replace(/^Bearer\s+/i, "").trim(),
       mode: localStorage.getItem("kt_custom_mode") || main.mode || "demo",
-      phone: localStorage.getItem(STORAGE_KEYS.phone) || "+4917661566343",
-      sosActive: localStorage.getItem(STORAGE_KEYS.sosActive) || "input_boolean.caretor_sos_active",
-      sosScript: localStorage.getItem(STORAGE_KEYS.sosScript) || "script.caretor_sos_lamp",
-      sosStop: localStorage.getItem(STORAGE_KEYS.sosStop) || "script.caretor_sos_stop",
-      sosLamp: localStorage.getItem(STORAGE_KEYS.sosLamp) || "light.white",
-      nightScene: localStorage.getItem(STORAGE_KEYS.nightScene) || "",
-      doorSensor: localStorage.getItem(STORAGE_KEYS.doorSensor) || "",
-      zigbeeSos: localStorage.getItem(STORAGE_KEYS.zigbeeSos) || ""
+      phone: normalizePhone(storedPhone !== null ? storedPhone : DEFAULTS.phone),
+      sosActive: (localStorage.getItem(STORAGE_KEYS.sosActive) || DEFAULTS.sosActive).trim(),
+      sosScript: (localStorage.getItem(STORAGE_KEYS.sosScript) || DEFAULTS.sosScript).trim(),
+      sosStop: (localStorage.getItem(STORAGE_KEYS.sosStop) || DEFAULTS.sosStop).trim(),
+      sosLamp: (localStorage.getItem(STORAGE_KEYS.sosLamp) || DEFAULTS.sosLamp).trim(),
+      nightScene: (localStorage.getItem(STORAGE_KEYS.nightScene) || "").trim(),
+      doorSensor: (localStorage.getItem(STORAGE_KEYS.doorSensor) || "").trim(),
+      zigbeeSos: (localStorage.getItem(STORAGE_KEYS.zigbeeSos) || "").trim()
     };
   }
 
@@ -48,18 +62,30 @@
       .kt-caretor-sos-box {
         background: linear-gradient(145deg, rgba(239, 68, 68, 0.2), rgba(15, 23, 42, 0.92));
         border: 2px solid rgba(248, 113, 113, 0.65); border-radius: 14px; padding: 14px; text-align: center;
+        display: flex; flex-direction: column; align-items: center;
       }
       .kt-caretor-sos-box.active { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28); border-color: #fca5a5; }
       .kt-ct-btn-main {
-        width: 100%; padding: 14px; border: 0; border-radius: 12px; cursor: pointer;
-        background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; font-weight: 800; font-size: 1.05rem; margin-bottom: 8px;
+        width: 156px; height: 156px; border-radius: 50%; padding: 16px;
+        border: 3px solid rgba(254, 202, 202, 0.85); cursor: pointer;
+        background: radial-gradient(circle at 35% 30%, #f87171, #dc2626 65%, #991b1b);
+        color: #fff; font-weight: 900; font-size: 1.05rem; line-height: 1.2;
+        box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
+        margin: 4px auto 12px; display: flex; align-items: center; justify-content: center; text-align: center;
+      }
+      .kt-caretor-sos-box.active .kt-ct-btn-main {
+        animation: ktSosPulse 1.3s infinite ease-in-out;
+      }
+      @keyframes ktSosPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
       }
       .kt-ct-btn-reset {
         width: 100%; padding: 11px; border-radius: 10px; cursor: pointer;
         border: 1px solid rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.16);
         color: #fde68a; font-weight: 700; margin-bottom: 8px;
       }
-      .kt-ct-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kt-ct-links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .kt-ct-links a {
         text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
         background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #d1fae5;
@@ -76,7 +102,7 @@
       }
       .kt-ct-log { list-style: none; margin: 0; padding: 0; max-height: 150px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; color: #cbd5e1; }
       .kt-ct-log li { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-      .kt-ct-meta { margin-top: 8px; font-size: 0.74rem; color: #94a3b8; font-family: monospace; }
+      .kt-ct-meta { margin-top: 8px; font-size: 0.74rem; color: #94a3b8; font-family: monospace; word-break: break-word; }
     `;
     document.head.appendChild(style);
   }
@@ -91,6 +117,26 @@
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return true;
+  }
+
+  function persistFromInputs() {
+    const enabledEl = document.getElementById("ctEmbEnabled");
+    const activeEl = document.getElementById("ctEmbActive");
+    const scriptEl = document.getElementById("ctEmbScript");
+    const stopEl = document.getElementById("ctEmbStop");
+    const lampEl = document.getElementById("ctEmbLamp");
+    const zigbeeEl = document.getElementById("ctEmbZigbee");
+    const phoneEl = document.getElementById("ctEmbPhone");
+    if (!enabledEl || !phoneEl) return;
+
+    localStorage.setItem(STORAGE_KEYS.enabled, enabledEl.checked ? "1" : "0");
+    localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl.value || "").trim() || DEFAULTS.sosActive);
+    localStorage.setItem(STORAGE_KEYS.sosScript, (scriptEl.value || "").trim() || DEFAULTS.sosScript);
+    localStorage.setItem(STORAGE_KEYS.sosStop, (stopEl.value || "").trim() || DEFAULTS.sosStop);
+    localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl.value || "").trim() || DEFAULTS.sosLamp);
+    localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl.value || "").trim());
+    localStorage.setItem(STORAGE_KEYS.phone, normalizePhone(phoneEl.value));
+    renderCaretorSection();
   }
 
   function appendSettingsFields() {
@@ -132,16 +178,7 @@
     if (openBtn) openBtn.addEventListener("click", () => setTimeout(fillInputs, 20));
     fillInputs();
 
-    saveBtn.addEventListener("click", () => {
-      localStorage.setItem(STORAGE_KEYS.enabled, document.getElementById("ctEmbEnabled").checked ? "1" : "0");
-      localStorage.setItem(STORAGE_KEYS.sosActive, document.getElementById("ctEmbActive").value.trim() || "input_boolean.caretor_sos_active");
-      localStorage.setItem(STORAGE_KEYS.sosScript, document.getElementById("ctEmbScript").value.trim() || "script.caretor_sos_lamp");
-      localStorage.setItem(STORAGE_KEYS.sosStop, document.getElementById("ctEmbStop").value.trim() || "script.caretor_sos_stop");
-      localStorage.setItem(STORAGE_KEYS.sosLamp, document.getElementById("ctEmbLamp").value.trim() || "light.white");
-      localStorage.setItem(STORAGE_KEYS.zigbeeSos, document.getElementById("ctEmbZigbee").value.trim());
-      localStorage.setItem(STORAGE_KEYS.phone, document.getElementById("ctEmbPhone").value.trim() || "+4917661566343");
-      renderCaretorSection();
-    });
+    saveBtn.addEventListener("click", persistFromInputs, true);
   }
 
   function renderCaretorSection() {
@@ -161,7 +198,7 @@
     section.classList.toggle("hidden", !cfg.enabled);
     if (!cfg.enabled) return;
 
-    const cleanPhone = cfg.phone.replace(/[^\d+]/g, "");
+    const cleanPhone = cfg.phone;
     const waDigits = cleanPhone.replace(/\D/g, "");
     const waText = encodeURIComponent("ACHTUNG! Ich brauche dringend Unterstuetzung (CareTor-Signal).");
 
@@ -175,10 +212,10 @@
           <button type="button" class="kt-ct-btn-main" id="ctEmbTrigger">Hilfe rufen</button>
           <button type="button" class="kt-ct-btn-reset" id="ctEmbReset">Alarm zuruecksetzen</button>
           <div class="kt-ct-links">
-            <a class="call" href="tel:${cleanPhone}">Anrufen</a>
-            <a href="https://wa.me/${waDigits}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="call" id="ctEmbCallLink" href="tel:${cleanPhone}">Anrufen</a>
+            <a id="ctEmbWaLink" href="https://wa.me/${waDigits}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>
           </div>
-          <div class="kt-ct-meta">Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
+          <div class="kt-ct-meta">Phone: ${cleanPhone} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
         </div>
         <div>
           <div class="kt-ct-row"><span>Haustuer</span><strong id="ctEmbDoor">OK</strong></div>
