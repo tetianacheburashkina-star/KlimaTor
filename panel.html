@@ -124,7 +124,11 @@
     .discovered-item:last-child { border-bottom: none; }
     .modal-content { max-height: 90vh; overflow-y: auto; }
     .cctv-card { grid-column: span 2; }
-    @media (max-width: 980px) { .cctv-card { grid-column: span 1; } }
+    .viz-card { grid-column: span 2; }
+    @media (max-width: 980px) {
+      .cctv-card,
+      .viz-card { grid-column: span 1; }
+    }
     .cctv-toolbar {
       display: flex;
       gap: 6px;
@@ -814,6 +818,22 @@
           💬 Werbeplatz anfragen (WhatsApp)
         </a>
       </article>
+
+      <!-- 10. ЦВЕТОМУЗЫКА И СПЕКТР (ОСНОВНАЯ ПАНЕЛЬ) -->
+      <article class="card viz-card" data-module="visualizer">
+        <div class="card-header">
+          <h2>🌈 <span id="vizCardHeading">Farblicht & Spektrum</span></h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" id="vizModeBtn" class="mini-btn active">Spectrum</button>
+            <button type="button" id="vizPulseToggle" class="mini-btn">Sync</button>
+          </div>
+        </div>
+        <canvas id="ktVizCanvas" style="width:100%;height:190px;border-radius:10px;background:#020617;display:block;"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;color:#94a3b8;">
+          <span id="vizStatus">Warte auf Audiostream...</span>
+          <span>KlimaTor Neon FX</span>
+        </div>
+      </article>
     </main>
 
     <!-- EXTENDED HA ENTITIES (ФИЛЬТР СЛУЖЕБНОГО МУСОРА + СВОРАЧИВАНИЕ) -->
@@ -1009,7 +1029,7 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ, ЗАМКА, ОБОИХ РЕКЛАМНЫХ СЛОТОВ И ПЛАТНЫХ МОДУЛЕЙ (DE / EN / RU) -->
+  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ, ЗАМКА, ОБОИХ РЕКЛАМНЫХ СЛОТОВ, ВИЗУАЛИЗАТОРА И ПЛАТНЫХ МОДУЛЕЙ (DE / EN / RU) -->
   <script>
     (function () {
       const WHATSAPP_PHONE = "4917661566343";
@@ -1032,6 +1052,11 @@
           audioVol: "Lautstärke",
           audioReady: "Stream bereit",
           audioWebOpt: "🔊 Web-Radio (Browser / Tablet)",
+          vizHeading: "Farblicht & Spektrum",
+          vizWaiting: "Warte auf Audiostream...",
+          vizFallback: "Stream aktiv (Fallback FX)",
+          vizLive: "Live FFT (Web-Radio)",
+          vizSync: "Sync: Licht im Takt (Cooldown 1,5s)",
           doorLocked: "Verriegelt",
           doorUnlocked: "Entriegelt",
           doorDescLocked: "Haustür gesichert (PIN erforderlich)",
@@ -1099,6 +1124,11 @@
           audioVol: "Volume",
           audioReady: "Stream ready",
           audioWebOpt: "🔊 Web Radio (Browser / Tablet)",
+          vizHeading: "Color Light & Spectrum",
+          vizWaiting: "Waiting for audio stream...",
+          vizFallback: "Stream active (fallback FX)",
+          vizLive: "Live FFT (Web Radio)",
+          vizSync: "Sync: pulse on beat (1.5s cooldown)",
           doorLocked: "Locked",
           doorUnlocked: "Unlocked",
           doorDescLocked: "Front door secured (PIN required)",
@@ -1166,6 +1196,11 @@
           audioVol: "Громкость",
           audioReady: "Поток готов",
           audioWebOpt: "🔊 Встроенное радио (Браузер / Планшет)",
+          vizHeading: "Цветомузыка и спектр",
+          vizWaiting: "Ожидание аудиопотока...",
+          vizFallback: "Поток активен (fallback FX)",
+          vizLive: "Live FFT (Web-Radio)",
+          vizSync: "Sync: подсветка в такт (кулдаун 1.5с)",
           doorLocked: "Заблокировано",
           doorUnlocked: "Открыто",
           doorDescLocked: "Входная дверь закрыта (нужен PIN)",
@@ -1252,6 +1287,11 @@
         setTxt("audioVolLabel", d.audioVol);
         const webOpt = document.querySelector('#audioZoneSelect option[value="web"]');
         if (webOpt) webOpt.textContent = d.audioWebOpt;
+
+        setTxt("vizCardHeading", d.vizHeading);
+        if (typeof window.ktRefreshVizStatus === "function") {
+          window.ktRefreshVizStatus();
+        }
 
         setTxt("cfgPinError", d.pinShortErr);
 
@@ -3292,6 +3332,142 @@
           }
         }, 250);
       });
+    })();
+  </script>
+
+  <!-- ЦВЕТОМУЗЫКА И СПЕКТРОАНАЛИЗАТОР ДЛЯ ОСНОВНОЙ ПАНЕЛИ -->
+  <script>
+    (function () {
+      const canvas = document.getElementById("ktVizCanvas");
+      const audio = document.getElementById("ktWebAudioPlayer");
+      const statusEl = document.getElementById("vizStatus");
+      const modeBtn = document.getElementById("vizModeBtn");
+      const syncBtn = document.getElementById("vizPulseToggle");
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      let audioCtx = null, analyser = null, dataArray = null, sourceNode = null;
+      let mode = "bars"; // "bars" | "wave"
+      let syncActive = false;
+      let lastPulseAt = 0;
+
+      function getVizDict() {
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : null;
+        return {
+          waiting: d?.vizWaiting || "Warte auf Audiostream...",
+          fallback: d?.vizFallback || "Stream aktiv (Fallback FX)",
+          live: d?.vizLive || "Live FFT (Web-Radio)",
+          sync: d?.vizSync || "Sync: Licht im Takt (Cooldown 1,5s)"
+        };
+      }
+
+      window.ktRefreshVizStatus = function () {
+        if (!statusEl) return;
+        const vd = getVizDict();
+        const playing = audio && !audio.paused && !audio.ended;
+        if (syncActive) statusEl.textContent = vd.sync;
+        else if (analyser && dataArray && playing) statusEl.textContent = vd.live;
+        else if (playing) statusEl.textContent = vd.fallback;
+        else statusEl.textContent = vd.waiting;
+      };
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function initAudioAnalyser() {
+        if (!audio || audioCtx) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          sourceNode = audioCtx.createMediaElementSource(audio);
+          sourceNode.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+        } catch (_) {
+          // Часть потоков блокирует WebAudio по CORS — остаётся плавный fallback
+        }
+      }
+
+      audio?.addEventListener("play", () => {
+        initAudioAnalyser();
+        if (audioCtx?.state === "suspended") audioCtx.resume();
+      });
+
+      modeBtn?.addEventListener("click", () => {
+        mode = mode === "bars" ? "wave" : "bars";
+        modeBtn.textContent = mode === "bars" ? "Spectrum" : "Wave";
+        modeBtn.classList.toggle("active", mode === "bars");
+      });
+
+      syncBtn?.addEventListener("click", () => {
+        syncActive = !syncActive;
+        syncBtn.classList.toggle("active", syncActive);
+        window.ktRefreshVizStatus();
+      });
+
+      function maybePulseCard(energy, now) {
+        if (!syncActive || energy < 0.65 || now - lastPulseAt < 1500) return;
+        lastPulseAt = now;
+        const card = canvas.closest(".card");
+        if (!card) return;
+        card.style.boxShadow = "0 0 22px rgba(56, 189, 248, 0.35)";
+        setTimeout(() => { card.style.boxShadow = ""; }, 450);
+      }
+
+      function draw(t) {
+        const w = canvas.width, h = canvas.height;
+        const dpr = window.devicePixelRatio || 1;
+        ctx.clearRect(0, 0, w, h);
+
+        const playing = audio && !audio.paused && !audio.ended;
+        if (analyser && dataArray && playing) {
+          analyser.getByteFrequencyData(dataArray);
+        }
+        window.ktRefreshVizStatus();
+
+        const count = 32;
+        const barW = w / count;
+        let sumEnergy = 0;
+
+        for (let i = 0; i < count; i++) {
+          let norm;
+          if (dataArray && playing && dataArray[i] > 0) {
+            norm = dataArray[i] / 255;
+          } else if (playing) {
+            norm = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.004 + i * 0.35));
+          } else {
+            norm = 0.06 + 0.05 * Math.sin(t * 0.0015 + i * 0.5);
+          }
+          sumEnergy += norm;
+
+          const hue = (185 + i * 4.2 + t * 0.02) % 360;
+          ctx.fillStyle = `hsla(${hue}, 92%, 58%, 0.9)`;
+
+          if (mode === "bars") {
+            const bh = Math.max(4 * dpr, norm * (h * 0.82));
+            const x = i * barW + barW * 0.15;
+            const y = h - bh;
+            ctx.fillRect(x, y, barW * 0.7, bh);
+          } else {
+            const y = h * 0.5 + Math.sin(t * 0.005 + i * 0.45) * norm * (h * 0.38);
+            ctx.beginPath();
+            ctx.arc(i * barW + barW * 0.5, y, Math.max(3 * dpr, norm * 10 * dpr), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        maybePulseCard(sumEnergy / count, t);
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
     })();
   </script>
   <script src="js/caretor-embed.js"></script>
