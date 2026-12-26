@@ -9,10 +9,6 @@
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <style>
-    /* Не растягивать соседние карточки по высоте */
-    .dashboard-grid {
-      align-items: start;
-    }
     .tier-tag {
       background: rgba(14, 165, 233, 0.18);
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -1664,7 +1660,13 @@
         if (savedHaLamps) {
           try {
             const parsedHa = JSON.parse(savedHaLamps);
-            if (Array.isArray(parsedHa) && parsedHa.length > 0) state.haLamps = parsedHa;
+            if (Array.isArray(parsedHa) && parsedHa.length > 0) {
+              // Автоматически вычищаем старые переключатели камеры из памяти браузера
+              state.haLamps = parsedHa.filter(l => {
+                const id = String(l.entity_id || "").toLowerCase();
+                return !id.includes("camera") && !id.includes("cam_") && !id.includes("lsc_smart_indoor");
+              });
+            }
           } catch (e) {}
         }
 
