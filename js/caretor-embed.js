@@ -27,20 +27,24 @@
     }
   }
 
-  function normalizePhone(raw) {
-    const cleaned = String(raw || "").replace(/[^\d+]/g, "").trim();
-    return cleaned || DEFAULTS.phone;
+  function sanitizeTel(raw) {
+    return String(raw || "").replace(/[^\d+]/g, "").trim();
+  }
+
+  function sanitizeWaDigits(raw) {
+    return String(raw || "").replace(/\D/g, "").trim();
   }
 
   function readCfg() {
     const main = getMainCfg();
     const storedPhone = localStorage.getItem(STORAGE_KEYS.phone);
+    const phone = storedPhone !== null ? storedPhone.trim() : DEFAULTS.phone;
     return {
       enabled: localStorage.getItem(STORAGE_KEYS.enabled) !== "0",
       haUrl: (localStorage.getItem("kt_ha_url") || main.url || "").trim().replace(/\/+$/, ""),
       haToken: (localStorage.getItem("kt_ha_token") || main.token || "").replace(/^Bearer\s+/i, "").trim(),
       mode: localStorage.getItem("kt_custom_mode") || main.mode || "demo",
-      phone: normalizePhone(storedPhone !== null ? storedPhone : DEFAULTS.phone),
+      phone,
       sosActive: (localStorage.getItem(STORAGE_KEYS.sosActive) || DEFAULTS.sosActive).trim(),
       sosScript: (localStorage.getItem(STORAGE_KEYS.sosScript) || DEFAULTS.sosScript).trim(),
       sosStop: (localStorage.getItem(STORAGE_KEYS.sosStop) || DEFAULTS.sosStop).trim(),
@@ -91,6 +95,7 @@
         background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #d1fae5;
       }
       .kt-ct-links a.call { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.5); color: #e0f2fe; }
+      .kt-ct-links a.disabled { opacity: 0.45; pointer-events: none; }
       .kt-ct-row {
         display: flex; justify-content: space-between; align-items: center; gap: 10px;
         background: rgba(7, 13, 25, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
@@ -129,13 +134,16 @@
     const phoneEl = document.getElementById("ctEmbPhone");
     if (!enabledEl || !phoneEl) return;
 
+    const rawPhone = phoneEl.value.trim();
     localStorage.setItem(STORAGE_KEYS.enabled, enabledEl.checked ? "1" : "0");
     localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl.value || "").trim() || DEFAULTS.sosActive);
     localStorage.setItem(STORAGE_KEYS.sosScript, (scriptEl.value || "").trim() || DEFAULTS.sosScript);
     localStorage.setItem(STORAGE_KEYS.sosStop, (stopEl.value || "").trim() || DEFAULTS.sosStop);
     localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl.value || "").trim() || DEFAULTS.sosLamp);
     localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl.value || "").trim());
-    localStorage.setItem(STORAGE_KEYS.phone, normalizePhone(phoneEl.value));
+    localStorage.setItem(STORAGE_KEYS.phone, rawPhone);
+
+    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: rawPhone } }));
     renderCaretorSection();
   }
 
@@ -198,9 +206,13 @@
     section.classList.toggle("hidden", !cfg.enabled);
     if (!cfg.enabled) return;
 
-    const cleanPhone = cfg.phone;
-    const waDigits = cleanPhone.replace(/\D/g, "");
+    const telPhone = sanitizeTel(cfg.phone);
+    const waDigits = sanitizeWaDigits(cfg.phone);
+    const hasPhone = Boolean(telPhone || waDigits);
     const waText = encodeURIComponent("ACHTUNG! Ich brauche dringend Unterstuetzung (CareTor-Signal).");
+    const callHref = telPhone ? `tel:${telPhone}` : "#";
+    const waHref = waDigits ? `https://wa.me/${waDigits}?text=${waText}` : "#";
+    const disabledCls = hasPhone ? "" : " disabled";
 
     section.innerHTML = `
       <div class="card-header">
@@ -212,10 +224,10 @@
           <button type="button" class="kt-ct-btn-main" id="ctEmbTrigger">Hilfe rufen</button>
           <button type="button" class="kt-ct-btn-reset" id="ctEmbReset">Alarm zuruecksetzen</button>
           <div class="kt-ct-links">
-            <a class="call" id="ctEmbCallLink" href="tel:${cleanPhone}">Anrufen</a>
-            <a id="ctEmbWaLink" href="https://wa.me/${waDigits}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="call${disabledCls}" id="ctEmbCallLink" href="${callHref}" aria-disabled="${!hasPhone}">Anrufen</a>
+            <a class="${disabledCls}" id="ctEmbWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer" aria-disabled="${!hasPhone}">WhatsApp</a>
           </div>
-          <div class="kt-ct-meta">Phone: ${cleanPhone} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
+          <div class="kt-ct-meta">Phone: ${cfg.phone || "-"} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
         </div>
         <div>
           <div class="kt-ct-row"><span>Haustuer</span><strong id="ctEmbDoor">OK</strong></div>
@@ -245,6 +257,19 @@
       box.classList.toggle("active", active);
     };
 
+    const resetAlarm = async () => {
+      const c = readCfg();
+      setAlert(false);
+      log("Alarm zurueckgesetzt");
+      try {
+        if (c.sosScript) await callHA("script", "turn_off", c.sosScript);
+        if (c.sosStop) await callHA("script", "turn_on", c.sosStop);
+        await callHA("input_boolean", "turn_off", c.sosActive);
+        if (c.sosLamp) await callHA(c.sosLamp.startsWith("switch.") ? "switch" : "light", "turn_off", c.sosLamp);
+        log("HA Reset OK");
+      } catch (e) { log(`HA Fehler: ${e.message}`); }
+    };
+
     document.getElementById("ctEmbTrigger").addEventListener("click", async () => {
       const c = readCfg();
       setAlert(true);
@@ -256,18 +281,7 @@
       } catch (e) { log(`HA Fehler: ${e.message}`); }
     });
 
-    document.getElementById("ctEmbReset").addEventListener("click", async () => {
-      const c = readCfg();
-      setAlert(false);
-      log("Alarm zurueckgesetzt");
-      try {
-        if (c.sosScript) await callHA("script", "turn_off", c.sosScript);
-        if (c.sosStop) await callHA("script", "turn_on", c.sosStop);
-        await callHA("input_boolean", "turn_off", c.sosActive);
-        if (c.sosLamp) await callHA(c.sosLamp.startsWith("switch.") ? "switch" : "light", "turn_off", c.sosLamp);
-        log("HA Reset OK");
-      } catch (e) { log(`HA Fehler: ${e.message}`); }
-    });
+    document.getElementById("ctEmbReset").addEventListener("click", resetAlarm);
 
     document.getElementById("ctEmbLightOn").addEventListener("click", () => {
       const c = readCfg();
@@ -285,9 +299,7 @@
       if (c.nightScene) await callHA(c.nightScene.split(".")[0], "turn_on", c.nightScene).catch(() => {});
       log("Gute Nacht");
     });
-    document.getElementById("ctEmbOk").addEventListener("click", () => {
-      document.getElementById("ctEmbReset").click();
-    });
+    document.getElementById("ctEmbOk").addEventListener("click", resetAlarm);
   }
 
   window.addEventListener("DOMContentLoaded", () => {
