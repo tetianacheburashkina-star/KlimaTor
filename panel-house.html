@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <style>
+    /* Не растягивать соседние карточки по высоте */
+    .dashboard-grid {
+      align-items: start;
+    }
     .tier-tag {
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -26,6 +30,9 @@
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
     .lamp-item {
       background: rgba(15, 23, 42, 0.55);
@@ -2065,9 +2072,18 @@
           const allStates = await fetchHAStates();
           lastHAStatesCache = allStates;
 
-          const lights = allStates.filter(s =>
-            s.entity_id.startsWith("light.") || s.entity_id.startsWith("switch.")
-          );
+          const lights = allStates.filter(s => {
+            const id = s.entity_id.toLowerCase();
+            if (id.startsWith("light.")) return true;
+            if (id.startsWith("switch.")) {
+              // Не тащим служебные переключатели камер в карточку света
+              if (id.includes("camera") || id.includes("cam_") || id.includes("lsc_smart_indoor")) {
+                return false;
+              }
+              return true;
+            }
+            return false;
+          });
           if (lights.length > 0 && autoAddNew) {
             lights.forEach(item => {
               const existing = state.haLamps.find(l => l.entity_id === item.entity_id);
