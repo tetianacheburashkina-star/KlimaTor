@@ -119,7 +119,6 @@
       }
       .kt-ct-log { list-style: none; margin: 0; padding: 0; max-height: 150px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; color: #cbd5e1; }
       .kt-ct-log li { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-      .kt-ct-meta { margin-top: 8px; font-size: 0.74rem; color: #94a3b8; font-family: monospace; word-break: break-word; }
     `;
     document.head.appendChild(style);
   }
@@ -147,19 +146,19 @@
     const waEl = document.getElementById("ctEmbWhatsapp");
     if (!enabledEl || !phoneEl) return;
 
-    const rawPhone = phoneEl.value.trim();
-    const rawWa = waEl ? waEl.value.trim() : "";
+    const cleanPhone = sanitizeTel(phoneEl.value);
+    const cleanWa = waEl ? sanitizeWaDigits(waEl.value) : "";
 
     localStorage.setItem(STORAGE_KEYS.enabled, enabledEl.checked ? "1" : "0");
-    localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl.value || "").trim() || DEFAULTS.sosActive);
-    localStorage.setItem(STORAGE_KEYS.sosScript, (scriptEl.value || "").trim() || DEFAULTS.sosScript);
-    localStorage.setItem(STORAGE_KEYS.sosStop, (stopEl.value || "").trim() || DEFAULTS.sosStop);
-    localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl.value || "").trim() || DEFAULTS.sosLamp);
-    localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl.value || "").trim());
-    localStorage.setItem(STORAGE_KEYS.phone, rawPhone);
-    localStorage.setItem(STORAGE_KEYS.whatsapp, rawWa);
+    localStorage.setItem(STORAGE_KEYS.sosActive, (activeEl?.value || "").trim() || DEFAULTS.sosActive);
+    localStorage.setItem(STORAGE_KEYS.sosScript, (scriptEl?.value || "").trim() || DEFAULTS.sosScript);
+    localStorage.setItem(STORAGE_KEYS.sosStop, (stopEl?.value || "").trim() || DEFAULTS.sosStop);
+    localStorage.setItem(STORAGE_KEYS.sosLamp, (lampEl?.value || "").trim() || DEFAULTS.sosLamp);
+    localStorage.setItem(STORAGE_KEYS.zigbeeSos, (zigbeeEl?.value || "").trim());
+    localStorage.setItem(STORAGE_KEYS.phone, cleanPhone);
+    localStorage.setItem(STORAGE_KEYS.whatsapp, cleanWa);
 
-    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: rawPhone, whatsapp: rawWa } }));
+    window.dispatchEvent(new CustomEvent("kt:caretor-updated", { detail: { phone: cleanPhone, whatsapp: cleanWa } }));
     renderCaretorSection();
   }
 
@@ -186,7 +185,9 @@
       <div class="form-group"><label>Свой телефон для звонка (tel:)</label><input type="text" id="ctEmbPhone" placeholder="Введите свой номер, например +49..." /></div>
       <div class="form-group"><label>Свой номер WhatsApp (только цифры/код страны)</label><input type="text" id="ctEmbWhatsapp" placeholder="Введите свой номер WhatsApp" /></div>
     `;
-    saveBtn.closest(".modal-actions").before(block);
+    const actionsRow = saveBtn.closest(".modal-actions");
+    if (actionsRow) actionsRow.before(block);
+    else modalContent.appendChild(block);
 
     const fillInputs = () => {
       const cfg = readCfg();
@@ -203,6 +204,11 @@
     const openBtn = document.getElementById("openSettingsBtn");
     if (openBtn) openBtn.addEventListener("click", () => setTimeout(fillInputs, 20));
     fillInputs();
+
+    ["ctEmbPhone", "ctEmbWhatsapp", "ctEmbEnabled", "ctEmbActive", "ctEmbScript", "ctEmbStop", "ctEmbLamp", "ctEmbZigbee"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", persistFromInputs);
+    });
 
     saveBtn.addEventListener("click", persistFromInputs, true);
   }
@@ -223,6 +229,8 @@
     const cfg = readCfg();
     section.classList.toggle("hidden", !cfg.enabled);
     if (!cfg.enabled) return;
+
+    const prevLogs = Array.from(document.querySelectorAll("#ctEmbLog li")).map((li) => li.textContent);
 
     const telPhone = sanitizeTel(cfg.phone);
     const waDigits = sanitizeWaDigits(cfg.whatsapp);
@@ -246,7 +254,6 @@
             <a class="call${callDisabledCls}" id="ctEmbCallLink" href="${callHref}" aria-disabled="${!telPhone}">Anrufen</a>
             <a class="${waDisabledCls}" id="ctEmbWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer" aria-disabled="${!waDigits}">WhatsApp</a>
           </div>
-          <div class="kt-ct-meta">Phone: ${telPhone || "не задан"} | WA: ${waDigits || "не задан"} | Flag: ${cfg.sosActive} | Lamp: ${cfg.sosLamp} | Zigbee: ${cfg.zigbeeSos || "-"}</div>
         </div>
         <div>
           <div class="kt-ct-row"><span>Haustuer</span><strong id="ctEmbDoor">OK</strong></div>
@@ -262,6 +269,12 @@
     `;
 
     const logEl = document.getElementById("ctEmbLog");
+    prevLogs.reverse().forEach((txt) => {
+      const li = document.createElement("li");
+      li.textContent = txt;
+      logEl.appendChild(li);
+    });
+
     const log = (msg) => {
       const li = document.createElement("li");
       li.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
