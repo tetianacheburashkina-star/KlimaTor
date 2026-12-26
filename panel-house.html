@@ -447,6 +447,7 @@
         <button class="scenario-btn" data-scene="home">🏠 <span data-i18n="sceneHome">Zuhause</span></button>
         <button class="scenario-btn" data-scene="away">🔒 <span data-i18n="sceneAway">Abwesend</span></button>
         <button class="scenario-btn" data-scene="night">🌙 <span data-i18n="sceneNight">Nacht</span></button>
+        <button class="scenario-btn" data-scene="lights_off">💡 <span id="sceneLightsOffTxt">Licht aus</span></button>
       </div>
     </section>
 
@@ -854,6 +855,7 @@
 
       const EXTRA_I18N = {
         de: {
+          sceneLightsOff: "Licht aus",
           cctvHeading: "Videoüberwachung",
           cctvSnap: "Bild",
           cctvFull: "Vollbild",
@@ -891,6 +893,7 @@
           }
         },
         en: {
+          sceneLightsOff: "Lights off",
           cctvHeading: "Video Surveillance",
           cctvSnap: "Snap",
           cctvFull: "Fullscreen",
@@ -928,6 +931,7 @@
           }
         },
         ru: {
+          sceneLightsOff: "Свет выкл",
           cctvHeading: "Видеонаблюдение",
           cctvSnap: "Кадр",
           cctvFull: "Экран",
@@ -984,6 +988,7 @@
           if (el) el.textContent = val;
         };
 
+        setTxt("sceneLightsOffTxt", d.sceneLightsOff);
         setTxt("cctvCardHeading", d.cctvHeading);
         setTxt("cctvSnapBtnTxt", d.cctvSnap);
         setTxt("cctvFullBtnTxt", d.cctvFull);
@@ -2721,32 +2726,48 @@
             const scene = btn.dataset.scene;
             const isShelly = state.mode === "shelly";
             const isTuya = state.mode === "tuya";
+            const isHa = !isShelly && !isTuya && state.mode !== "demo" && Boolean(state.haToken);
             const activeList = getActiveLampList();
 
-            if (scene === "away" || scene === "night") {
-              stopAllAudioOnLeave();
+            // РЕЖИМ HOME ASSISTANT: вызываем 4 универсальных сценария
+            if (isHa) {
+              const haScriptMap = {
+                home: "script.klimator_doma",
+                away: "script.klimator_ushel",
+                night: "script.klimator_noch",
+                lights_off: "script.klimator_vykl_svet"
+              };
+              const scriptId = haScriptMap[scene];
+              if (scriptId) {
+                if (scene === "away" || scene === "night") {
+                  stopAllAudioOnLeave();
+                }
+                callHAExtendedService("script", "turn_on", { entity_id: scriptId })
+                  .then(() => addLog(`✅ Сценарий запущен: ${scriptId}`))
+                  .catch(err => addLog(`❌ Сценарий ${scriptId}: ${err.message}`));
+              }
+              return;
+            }
+
+            // РЕЖИМ SHELLY / TUYA / DEMO
+            if (scene === "away" || scene === "night" || scene === "lights_off") {
+              if (scene !== "lights_off") stopAllAudioOnLeave();
               activeList.forEach(l => {
                 l.on = false;
                 if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
                 else if (isTuya) sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
-                else sendHACommand(l.entity_id, false, null, l.name);
               });
               saveState();
               renderDashboardLamps();
               if (scene === "away" && state.blindsId) {
                 sendTuyaCommand(state.blindsId, [{ code: "control", value: "close" }], "Blinds Close");
               }
-            } else if (scene === "home") {
-              if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
-                runByLabel(YA_DOMA_LABEL_ID, { action: "turn_on" }).catch(() => {});
-              } else if (activeList[0]) {
-                activeList[0].on = true;
-                saveState();
-                renderDashboardLamps();
-                if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
-                else if (isTuya) sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
-                else sendHACommand(activeList[0].entity_id, true, null, activeList[0].name);
-              }
+            } else if (scene === "home" && activeList[0]) {
+              activeList[0].on = true;
+              saveState();
+              renderDashboardLamps();
+              if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
+              else if (isTuya) sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
             }
           });
         });
