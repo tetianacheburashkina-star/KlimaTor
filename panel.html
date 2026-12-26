@@ -557,9 +557,9 @@
       </div>
     </section>
 
-    <!-- MAIN DASHBOARD GRID (КОММЕРЧЕСКАЯ СБОРКА ПОД APK: ЗАМКИ НА ДВЕРЬ, ВИДЕО, МУЗЫКУ И СОЛЯР) -->
+    <!-- MAIN DASHBOARD GRID -->
     <main class="dashboard-grid">
-      <!-- 1. CLIMATE & HEATING (ОТКРЫТО В БАЗЕ) -->
+      <!-- 1. CLIMATE & HEATING -->
       <article class="card" data-module="climate">
         <div class="card-header">
           <h2>🌡️ <span data-i18n="climateTitle">Klima & Heizung</span></h2>
@@ -583,7 +583,7 @@
         </div>
       </article>
 
-      <!-- 2. BLINDS / SHUTTERS (ОТКРЫТО В БАЗЕ) -->
+      <!-- 2. BLINDS / SHUTTERS -->
       <article class="card" data-module="blinds">
         <div class="card-header">
           <h2>🪟 <span data-i18n="blindsTitle">Rollläden & Jalousien</span></h2>
@@ -606,7 +606,7 @@
         </div>
       </article>
 
-      <!-- 3. ACCESS & SECURITY (ЗАКРЫТО ЗАМКОМ — КОД 2026) -->
+      <!-- 3. ACCESS & SECURITY -->
       <article class="card" data-module="security">
         <div class="card-header">
           <h2>🛡️ <span data-i18n="securityTitle">Zugang & Sicherheit</span></h2>
@@ -625,7 +625,7 @@
         </div>
       </article>
 
-      <!-- 4. LIGHTS & ENERGY (ОТКРЫТО В БАЗЕ) -->
+      <!-- 4. LIGHTS & ENERGY -->
       <article class="card" data-module="lights">
         <div class="card-header">
           <h2>💡 <span data-i18n="energyTitle">Licht & Energie</span></h2>
@@ -657,7 +657,7 @@
         <div id="lampsListContainer" class="lamps-container"></div>
       </article>
 
-      <!-- 5. CCTV / ВИДЕОНАБЛЮДЕНИЕ (ЗАКРЫТО ЗАМКОМ — КОД 8888) -->
+      <!-- 5. CCTV -->
       <article class="card cctv-card" id="ha-cameras-section" data-module="cctv">
         <div class="card-header">
           <h2>📹 <span id="cctvCardHeading">Videoüberwachung</span></h2>
@@ -693,7 +693,7 @@
         </div>
       </article>
 
-      <!-- 6. МУЗЫКА И АУДИО (ЗАКРЫТО ЗАМКОМ — КОД 5555) -->
+      <!-- 6. AUDIO -->
       <article class="card" data-module="audio">
         <div class="card-header">
           <h2>🎵 <span id="audioCardHeading">Musik & Multiroom</span></h2>
@@ -735,7 +735,7 @@
         <audio id="ktWebAudioPlayer" preload="none"></audio>
       </article>
 
-      <!-- 7. СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ (ЗАКРЫТО ЗАМКОМ — КОД 3333) -->
+      <!-- 7. SOLAR -->
       <article class="card" data-module="solar">
         <div class="card-header">
           <h2>☀️ <span id="solarCardHeading">Solar & Speicher</span></h2>
@@ -775,7 +775,7 @@
         </div>
       </article>
 
-      <!-- 8. ВЫБОР ДОПОЛНИТЕЛЬНЫХ МОДУЛЕЙ ПОД ЗАКАЗ (DE / EN / RU) -->
+      <!-- 8. PROMO -->
       <article class="card promo-slot-card" data-module="promo">
         <div>
           <div class="card-header">
@@ -798,7 +798,7 @@
         </a>
       </article>
 
-      <!-- 9. МЕСТО ДЛЯ ВНЕШНИХ РЕКЛАМОДАТЕЛЕЙ (AD SPACE • DE / EN / RU) -->
+      <!-- 9. AD SPACE -->
       <article class="card ad-space-card" data-module="adspace">
         <div>
           <div class="card-header">
@@ -819,7 +819,7 @@
         </a>
       </article>
 
-      <!-- 10. ЦВЕТОМУЗЫКА И СПЕКТР (ОСНОВНАЯ ПАНЕЛЬ) -->
+      <!-- 10. VISUALIZER -->
       <article class="card viz-card" data-module="visualizer">
         <div class="card-header">
           <h2>🌈 <span id="vizCardHeading">Farblicht & Spektrum</span></h2>
@@ -836,7 +836,7 @@
       </article>
     </main>
 
-    <!-- EXTENDED HA ENTITIES (ФИЛЬТР СЛУЖЕБНОГО МУСОРА + СВОРАЧИВАНИЕ) -->
+    <!-- EXTENDED HA ENTITIES -->
     <section id="ha-extended-section" class="card" style="margin-top:16px;">
       <div class="card-header">
         <h2>📡 Home Assistant: Sensors, Climate, Covers & Locks</h2>
@@ -858,7 +858,7 @@
     </section>
   </div>
 
-  <!-- MODAL: SETTINGS (ЧИСТЫЕ ПОЛЯ БЕЗ ЛИЧНЫХ ССЫЛОК И ТОКЕНОВ) -->
+  <!-- MODAL: SETTINGS -->
   <div id="settingsModal" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
@@ -882,7 +882,6 @@
         </select>
       </div>
 
-      <!-- 1. HOME ASSISTANT / GATEWAY -->
       <div id="gatewayFields" class="gateway-fields">
         <div class="settings-divider">🏠 Home Assistant Gateway</div>
         <div class="form-group">
@@ -909,7 +908,6 @@
         <button type="button" id="addCameraCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add Camera</button>
       </div>
 
-      <!-- 2. TUYA / SMART LIFE -->
       <div id="tuyaFields" class="gateway-fields">
         <div class="settings-divider">☁️ Tuya / Smart Life Bridge</div>
         <div class="form-group">
@@ -942,7 +940,6 @@
         </div>
       </div>
 
-      <!-- 3. SHELLY LOCAL WI-FI -->
       <div id="shellyFields" class="gateway-fields">
         <div class="settings-divider">⚡ Shelly Local Wi-Fi</div>
         <div id="cfgShellyLampsList"></div>
@@ -977,7 +974,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PIN FOR DOOR LOCK -->
+  <!-- MODAL: PIN -->
   <div id="pinModal" class="modal hidden">
     <div class="modal-content small">
       <div class="modal-header">
@@ -993,7 +990,7 @@
     </div>
   </div>
 
-  <!-- MODAL: КОД АКТИВАЦИИ ДОП. МОДУЛЯ -->
+  <!-- MODAL: ADDON CODE -->
   <div id="addonCodeModal" class="modal hidden">
     <div class="modal-content small">
       <div class="modal-header">
@@ -1029,7 +1026,7 @@
   <script src="js/driver.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- ПЕРЕВОДЫ ДЛЯ КАМЕР, МУЗЫКИ, СОЛНЕЧНОЙ ПАНЕЛИ, ЗАМКА, ОБОИХ РЕКЛАМНЫХ СЛОТОВ, ВИЗУАЛИЗАТОРА И ПЛАТНЫХ МОДУЛЕЙ (DE / EN / RU) -->
+  <!-- ПЕРЕВОДЫ -->
   <script>
     (function () {
       const WHATSAPP_PHONE = "4917661566343";
@@ -1354,7 +1351,7 @@
     })();
   </script>
 
-  <!-- ЛОГИКА КОММЕРЧЕСКИХ ЗАМКОВ ДЛЯ ОСНОВНОЙ ПАНЕЛИ / APK (2026 / 8888 / 5555 / 3333 + СБРОС 0000) -->
+  <!-- ЗАМКИ МОДУЛЕЙ -->
   <script>
     (function () {
       const STORAGE_KEY = "kt_unlocked_modules_main";
@@ -1516,7 +1513,7 @@
     })();
   </script>
 
-  <!-- ЧИСТЫЙ ДРАЙВЕР БЕЗ ЛИЧНЫХ ССЫЛОК И СО СТАБИЛЬНЫМ ВИДЕОПОТОКОМ (ДЛЯ СБОРКИ APK) -->
+  <!-- ДРАЙВЕР -->
   <script>
     (function () {
       const YA_DOMA_LABEL_ID = "ya_doma";
@@ -1560,8 +1557,8 @@
         },
         {
           title: "🎙️ Радио Шансон",
-          sub: "Шансон Live • 128 kbps",
-          url: "https://radiorecord.hostingradio.ru/chanson96.aacp",
+          sub: "Chanson Stream • 128 kbps",
+          url: "https://chanson.hostingradio.ru:8041/chanson128.mp3",
           fallback: "https://stream.pcradio.ru/shanson_ru-med"
         }
       ];
@@ -1719,7 +1716,7 @@
         logList.prepend(li);
       }
 
-      /* ===================== СОЛНЕЧНАЯ ПАНЕЛЬ И БАТАРЕЯ ===================== */
+      /* СОЛНЕЧНАЯ ПАНЕЛЬ */
       function updateSolarCardFromHA() {
         const tariff = parseFloat(cfgTariff ? cfgTariff.value : state.tariff) || 0.35;
 
@@ -1794,7 +1791,7 @@
         });
       });
 
-      /* ===================== МОДУЛЬ МУЗЫКИ И АУДИО ===================== */
+      /* МУЗЫКА И АУДИО */
       function updateAudioUI(playing, titleOverride = null, subOverride = null) {
         const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {
           audioPause: "Pause",
@@ -1912,6 +1909,20 @@
         }
       }
 
+      if (ktWebAudioPlayer) {
+        ktWebAudioPlayer.addEventListener("error", () => {
+          const preset = RADIO_PRESETS[currentPresetIndex];
+          if (preset && preset.fallback && ktWebAudioPlayer.src !== preset.fallback) {
+            ktWebAudioPlayer.src = preset.fallback;
+            ktWebAudioPlayer.play().catch(() => {});
+            addLog(`⚠️ Поток переключён на резерв (${preset.title})`);
+          } else {
+            isWebAudioPlaying = false;
+            updateAudioUI(false, preset?.title, "Ошибка потока / CORS");
+          }
+        });
+      }
+
       async function togglePlayPauseAudio() {
         const zone = audioZoneSelect ? audioZoneSelect.value : "web";
         if (zone === "web") {
@@ -1986,7 +1997,7 @@
         });
       }
 
-      /* ===================== PIN ЗАМКА ===================== */
+      /* PIN ЗАМКА */
       function normalizePin(val, fallback = DEFAULTS.pinCode) {
         const cleaned = String(val ?? "").replace(/\D/g, "").slice(0, 6);
         return cleaned.length >= 4 ? cleaned : fallback;
@@ -3335,7 +3346,7 @@
     })();
   </script>
 
-  <!-- ЦВЕТОМУЗЫКА И СПЕКТРОАНАЛИЗАТОР ДЛЯ ОСНОВНОЙ ПАНЕЛИ -->
+  <!-- ЦВЕТОМУЗЫКА И СПЕКТРОАНАЛИЗАТОР -->
   <script>
     (function () {
       const canvas = document.getElementById("ktVizCanvas");
@@ -3347,7 +3358,7 @@
 
       const ctx = canvas.getContext("2d");
       let audioCtx = null, analyser = null, dataArray = null, sourceNode = null;
-      let mode = "bars"; // "bars" | "wave"
+      let mode = "bars";
       let syncActive = false;
       let lastPulseAt = 0;
 
