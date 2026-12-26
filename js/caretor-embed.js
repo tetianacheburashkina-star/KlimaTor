@@ -12,7 +12,7 @@
   };
 
   const DEFAULTS = {
-    phone: "+4917661566343",
+    phone: "+491000000",
     sosActive: "input_boolean.caretor_sos_active",
     sosScript: "script.caretor_sos_lamp",
     sosStop: "script.caretor_sos_stop",
