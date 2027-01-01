@@ -1150,7 +1150,7 @@
         </div>
         <div id="discoveredHaBox" class="discovered-box hidden"></div>
 
-        <div class="settings-divider">💡 Home Assistant Lights & Switches</div>
+        <div class="settings-divider">💡 Home Assistant Lights, Switches & Scripts</div>
         <div id="cfgHaLampsList"></div>
         <button type="button" id="addHaLampCfgBtn" class="mini-btn" style="margin-top:4px;">+ Add HA Entity</button>
 
@@ -1899,6 +1899,10 @@
         return div.innerHTML.split('"').join("'");
       }
 
+      function isScriptEntity(entityId) {
+        return String(entityId || "").trim().toLowerCase().startsWith("script.");
+      }
+
       const RADIO_PRESETS = [
         {
           title: "🎻 Klassik Radio (Classic)",
@@ -2180,50 +2184,10 @@
 
       /* ПОТРЕБИТЕЛИ И УМНЫЕ РОЗЕТКИ */
       const demoAppliances = [
-        {
-          id: "washer",
-          icon: "🫧",
-          nameKey: "applianceWasher",
-          fallbackName: "Waschmaschine",
-          on: true,
-          status: "running",
-          offStatus: "done",
-          activeWatts: 1450,
-          watts: 1450
-        },
-        {
-          id: "dishwasher",
-          icon: "🍽️",
-          nameKey: "applianceDishwasher",
-          fallbackName: "Geschirrspüler",
-          on: false,
-          status: "done",
-          offStatus: "done",
-          activeWatts: 1180,
-          watts: 0
-        },
-        {
-          id: "boiler",
-          icon: "🔥",
-          nameKey: "applianceBoiler",
-          fallbackName: "Boiler / Heizung",
-          on: true,
-          status: "running",
-          offStatus: "standby",
-          activeWatts: 1850,
-          watts: 1850
-        },
-        {
-          id: "fridge_coffee",
-          icon: "☕",
-          nameKey: "applianceFridgeCoffee",
-          fallbackName: "Kühlschrank / Kaffeemaschine",
-          on: false,
-          status: "standby",
-          offStatus: "standby",
-          activeWatts: 1100,
-          watts: 0
-        }
+        { id: "washer", icon: "🫧", nameKey: "applianceWasher", fallbackName: "Waschmaschine", on: true, status: "running", offStatus: "done", activeWatts: 1450, watts: 1450 },
+        { id: "dishwasher", icon: "🍽️", nameKey: "applianceDishwasher", fallbackName: "Geschirrspüler", on: false, status: "done", offStatus: "done", activeWatts: 1180, watts: 0 },
+        { id: "boiler", icon: "🔥", nameKey: "applianceBoiler", fallbackName: "Boiler / Heizung", on: true, status: "running", offStatus: "standby", activeWatts: 1850, watts: 1850 },
+        { id: "fridge_coffee", icon: "☕", nameKey: "applianceFridgeCoffee", fallbackName: "Kühlschrank / Kaffeemaschine", on: false, status: "standby", offStatus: "standby", activeWatts: 1100, watts: 0 }
       ];
 
       function normalizeApplianceKey(entityId) {
@@ -2443,39 +2407,17 @@
 
       window.ktRefreshAppliancesUI = renderAppliancesCard;
 
-      /* ТАЙМЕРЫ И БЫСТРЫЕ СЦЕНАРИИ */
+      /* ТАЙМЕРЫ, БЫСТРЫЕ СЦЕНАРИИ И АВТО-СКРИПТЫ HA */
       const TIMER_PRESETS = {
-        light15: {
-          seconds: 15 * 60,
-          nameKey: "timerLight15",
-          descKey: "timerLightDesc",
-          fallbackName: "💡 Licht 15 Min",
-          fallbackDesc: "Lichter nach Ablauf ausschalten"
-        },
-        light30: {
-          seconds: 30 * 60,
-          nameKey: "timerLight30",
-          descKey: "timerLightDesc",
-          fallbackName: "💡 Licht 30 Min",
-          fallbackDesc: "Lichter nach Ablauf ausschalten"
-        },
-        vent10: {
-          seconds: 10 * 60,
-          nameKey: "timerVent10",
-          descKey: "timerVentDesc",
-          fallbackName: "🌬️ Lüften 10 Min",
-          fallbackDesc: "Lüftung / Schalter nach Ablauf aus"
-        },
-        sleep45: {
-          seconds: 45 * 60,
-          nameKey: "timerSleep45",
-          descKey: "timerSleepDesc",
-          fallbackName: "🌙 Schlaf 45 Min",
-          fallbackDesc: "Radio aus + Licht dimmen"
-        }
+        light15: { seconds: 15 * 60, nameKey: "timerLight15", descKey: "timerLightDesc", fallbackName: "💡 Licht 15 Min", fallbackDesc: "Lichter nach Ablauf ausschalten" },
+        light30: { seconds: 30 * 60, nameKey: "timerLight30", descKey: "timerLightDesc", fallbackName: "💡 Licht 30 Min", fallbackDesc: "Lichter nach Ablauf ausschalten" },
+        vent10: { seconds: 10 * 60, nameKey: "timerVent10", descKey: "timerVentDesc", fallbackName: "🌬️ Lüften 10 Min", fallbackDesc: "Lüftung / Schalter nach Ablauf aus" },
+        sleep45: { seconds: 45 * 60, nameKey: "timerSleep45", descKey: "timerSleepDesc", fallbackName: "🌙 Schlaf 45 Min", fallbackDesc: "Radio aus + Licht dimmen" }
       };
 
       let activeTimerPresetKey = null;
+      let activeHaScriptId = null;
+      let activeHaScriptName = "";
       let timerRemainingSec = 0;
       let timerIntervalId = null;
       let timerNoticeTimeoutId = null;
@@ -2525,36 +2467,123 @@
         return td.dict[preset.descKey] || preset.fallbackDesc;
       }
 
+      async function callHAScriptService(scriptEntityId, action = "turn_on") {
+        const baseUrl = (state.haUrl || "").trim().replace(/\/+$/, "");
+        const token = (state.haToken || "").trim();
+        const isHaMode = state.mode === "local" || state.mode === "cloud";
+        if (!isHaMode || !baseUrl || !token || !scriptEntityId) {
+          throw new Error("Home Assistant URL / Token missing or DEMO mode");
+        }
+
+        const service = action === "turn_off" ? "turn_off" : "turn_on";
+        const res = await fetch(`${baseUrl}/api/services/script/${service}`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ entity_id: scriptEntityId })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        addLog(`🏠 HA script.${service} -> ${scriptEntityId}`);
+      }
+
+      function renderHaScriptsInTimers() {
+        if (!timersPresetsGroup) return;
+
+        timersPresetsGroup.querySelectorAll("[data-ha-script-btn]").forEach(el => el.remove());
+
+        const scripts = (state.haLamps || []).filter(l => isScriptEntity(l.entity_id));
+        scripts.forEach(scr => {
+          const entityId = scr.entity_id.trim();
+          const title = scr.name || entityId;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-btn";
+          btn.dataset.haScriptBtn = entityId;
+          btn.textContent = `▶ ${title}`;
+
+          if (activeHaScriptId === entityId) {
+            btn.classList.add("active");
+          }
+
+          btn.addEventListener("click", async () => {
+            if (timerIntervalId) {
+              clearInterval(timerIntervalId);
+              timerIntervalId = null;
+            }
+            activeTimerPresetKey = null;
+            timerRemainingSec = 0;
+
+            activeHaScriptId = entityId;
+            activeHaScriptName = title;
+            lastTimerNoticeText = "";
+            renderTimersUI();
+
+            try {
+              await callHAScriptService(entityId, "turn_on");
+            } catch (err) {
+              addLog(`❌ ${entityId}: ${err.message}`);
+            }
+          });
+
+          timersPresetsGroup.appendChild(btn);
+        });
+      }
+
       function renderTimersUI() {
         const td = getTimerDict();
-        const isActive = Boolean(activeTimerPresetKey && timerRemainingSec > 0);
+        const isPresetActive = Boolean(activeTimerPresetKey && timerRemainingSec > 0);
+        const isScriptActive = Boolean(activeHaScriptId);
+        const isAnyActive = isPresetActive || isScriptActive;
 
         if (timersHeaderBadge) {
-          timersHeaderBadge.textContent = isActive ? formatTimerHHMMSS(timerRemainingSec) : td.ready;
-          timersHeaderBadge.classList.toggle("secure", isActive);
+          if (isPresetActive) {
+            timersHeaderBadge.textContent = formatTimerHHMMSS(timerRemainingSec);
+          } else if (isScriptActive) {
+            timersHeaderBadge.textContent = "HA SCRIPT";
+          } else {
+            timersHeaderBadge.textContent = td.ready;
+          }
+          timersHeaderBadge.classList.toggle("secure", isAnyActive);
         }
 
         if (timerCountdownDisplay) {
-          timerCountdownDisplay.textContent = isActive ? formatTimerMMSS(timerRemainingSec) : "00:00";
-          timerCountdownDisplay.classList.toggle("idle", !isActive);
+          timerCountdownDisplay.textContent = isPresetActive ? formatTimerMMSS(timerRemainingSec) : "00:00";
+          timerCountdownDisplay.classList.toggle("idle", !isPresetActive);
         }
 
         if (timerTaskName) {
-          timerTaskName.textContent = isActive ? getTimerPresetLabel(activeTimerPresetKey) : td.idleTask;
+          if (isPresetActive) {
+            timerTaskName.textContent = getTimerPresetLabel(activeTimerPresetKey);
+          } else if (isScriptActive) {
+            timerTaskName.textContent = activeHaScriptName || activeHaScriptId;
+          } else {
+            timerTaskName.textContent = td.idleTask;
+          }
         }
 
         if (timerTaskSub) {
-          timerTaskSub.textContent = isActive ? getTimerPresetDesc(activeTimerPresetKey) : td.idleSub;
+          if (isPresetActive) {
+            timerTaskSub.textContent = getTimerPresetDesc(activeTimerPresetKey);
+          } else if (isScriptActive) {
+            timerTaskSub.textContent = `HA Script: ${activeHaScriptId}`;
+          } else {
+            timerTaskSub.textContent = td.idleSub;
+          }
         }
 
         if (timerStopBtn) {
           timerStopBtn.textContent = td.stopBtn;
-          timerStopBtn.disabled = !isActive;
+          timerStopBtn.disabled = !isAnyActive;
         }
 
         if (timersPresetsGroup) {
           timersPresetsGroup.querySelectorAll("[data-timer-preset]").forEach(btn => {
-            btn.classList.toggle("active", isActive && btn.dataset.timerPreset === activeTimerPresetKey);
+            btn.classList.toggle("active", isPresetActive && btn.dataset.timerPreset === activeTimerPresetKey);
+          });
+          timersPresetsGroup.querySelectorAll("[data-ha-script-btn]").forEach(btn => {
+            btn.classList.toggle("active", isScriptActive && btn.dataset.haScriptBtn === activeHaScriptId);
           });
         }
 
@@ -2612,7 +2641,7 @@
             const activeLights = lastHAStatesCache.filter(s => s.entity_id.startsWith("light.") && s.state === "on");
             const targets = new Map();
             activeLights.forEach(l => targets.set(l.entity_id, l.attributes?.friendly_name || l.entity_id));
-            state.haLamps.filter(l => l.on && l.entity_id).forEach(l => targets.set(l.entity_id, l.name));
+            state.haLamps.filter(l => !isScriptEntity(l.entity_id) && l.on && l.entity_id).forEach(l => targets.set(l.entity_id, l.name));
             targets.forEach((name, entityId) => sendHACommand(entityId, false, null, name));
             if (targets.size > 0) {
               setTimeout(() => syncHomeAssistantDevices(false, true), 500);
@@ -2669,6 +2698,8 @@
           timerNoticeTimeoutId = null;
         }
 
+        activeHaScriptId = null;
+        activeHaScriptName = "";
         activeTimerPresetKey = presetKey;
         timerRemainingSec = preset.seconds;
         lastTimerNoticeText = "";
@@ -2694,17 +2725,35 @@
       }
 
       function stopQuickTimer() {
-        if (!activeTimerPresetKey) return;
         const td = getTimerDict();
-        const label = getTimerPresetLabel(activeTimerPresetKey);
-        if (timerIntervalId) {
-          clearInterval(timerIntervalId);
-          timerIntervalId = null;
+        let didStop = false;
+
+        if (activeHaScriptId) {
+          const stopId = activeHaScriptId;
+          const stopName = activeHaScriptName || stopId;
+          activeHaScriptId = null;
+          activeHaScriptName = "";
+          didStop = true;
+          callHAScriptService(stopId, "turn_off").catch(err => {
+            addLog(`❌ Stop ${stopId}: ${err.message}`);
+          });
+          addLog(`⏹️ ${td.cancelledLog}: ${stopName}`);
         }
-        activeTimerPresetKey = null;
-        timerRemainingSec = 0;
+
+        if (activeTimerPresetKey) {
+          const label = getTimerPresetLabel(activeTimerPresetKey);
+          if (timerIntervalId) {
+            clearInterval(timerIntervalId);
+            timerIntervalId = null;
+          }
+          activeTimerPresetKey = null;
+          timerRemainingSec = 0;
+          didStop = true;
+          addLog(`⏹️ ${td.cancelledLog}: ${label}`);
+        }
+
+        if (!didStop) return;
         lastTimerNoticeText = "";
-        addLog(`⏹️ ${td.cancelledLog}: ${label}`);
         renderTimersUI();
       }
 
@@ -2718,7 +2767,10 @@
         timerStopBtn.addEventListener("click", stopQuickTimer);
       }
 
-      window.ktRefreshTimersUI = renderTimersUI;
+      window.ktRefreshTimersUI = () => {
+        renderHaScriptsInTimers();
+        renderTimersUI();
+      };
 
       /* МУЗЫКА И АУДИО */
       function updateAudioUI(playing, titleOverride = null, subOverride = null) {
@@ -3159,21 +3211,11 @@
         const mode = cfgMode.value;
         const isDemo = mode === "demo";
 
-        if (gatewayFields) {
-          gatewayFields.classList.toggle("hidden", !(mode === "local" || mode === "cloud"));
-        }
-        if (tuyaFields) {
-          tuyaFields.classList.toggle("hidden", mode !== "tuya");
-        }
-        if (shellyFields) {
-          shellyFields.classList.toggle("hidden", mode !== "shelly");
-        }
-        if (haExtSection) {
-          haExtSection.classList.toggle("hidden", isDemo);
-        }
-        if (haCamerasSection) {
-          haCamerasSection.classList.remove("hidden");
-        }
+        if (gatewayFields) gatewayFields.classList.toggle("hidden", !(mode === "local" || mode === "cloud"));
+        if (tuyaFields) tuyaFields.classList.toggle("hidden", mode !== "tuya");
+        if (shellyFields) shellyFields.classList.toggle("hidden", mode !== "shelly");
+        if (haExtSection) haExtSection.classList.toggle("hidden", isDemo);
+        if (haCamerasSection) haCamerasSection.classList.remove("hidden");
       }
 
       async function fetchHAStates(urlOverride, tokenOverride) {
@@ -3203,10 +3245,7 @@
         if (proto === "rtsp") {
           const proxyBase = (state.url || "").trim().replace(/\/+$/, "");
           if (!proxyBase) return { type: "none", url: "" };
-          return {
-            type: "img",
-            url: `${proxyBase}/api/rtsp/stream?url=${encodeURIComponent(source)}&_t=${Date.now()}`
-          };
+          return { type: "img", url: `${proxyBase}/api/rtsp/stream?url=${encodeURIComponent(source)}&_t=${Date.now()}` };
         }
         if (proto === "mjpeg" || source.startsWith("http://") || source.startsWith("https://")) {
           const sep = source.includes("?") ? "&" : "?";
@@ -3232,12 +3271,7 @@
         state.cameras.forEach(c => {
           if (!c.source) return;
           seen.add(c.source);
-          result.push({
-            name: c.name || c.source,
-            protocol: c.protocol || (c.source.startsWith("camera.") ? "ha" : "mjpeg"),
-            source: c.source,
-            custom: true
-          });
+          result.push({ name: c.name || c.source, protocol: c.protocol || (c.source.startsWith("camera.") ? "ha" : "mjpeg"), source: c.source, custom: true });
         });
 
         lastHAStatesCache
@@ -3245,12 +3279,7 @@
           .forEach(s => {
             if (seen.has(s.entity_id)) return;
             seen.add(s.entity_id);
-            result.push({
-              name: s.attributes?.friendly_name || s.entity_id,
-              protocol: "ha",
-              source: s.entity_id,
-              custom: false
-            });
+            result.push({ name: s.attributes?.friendly_name || s.entity_id, protocol: "ha", source: s.entity_id, custom: false });
           });
 
         return result;
@@ -3302,12 +3331,8 @@
         const isLive = liveCameraSet.has(cam.source);
         const spec = buildCameraMediaSpec(cam, isLive);
 
-        if (haCamerasStatus) {
-          haCamerasStatus.textContent = `Cams: ${cams.length} • ${cam.protocol.toUpperCase()}`;
-        }
-        if (cctvOverlayLabel) {
-          cctvOverlayLabel.textContent = `${cam.name} • ${cam.protocol.toUpperCase()}`;
-        }
+        if (haCamerasStatus) haCamerasStatus.textContent = `Cams: ${cams.length} • ${cam.protocol.toUpperCase()}`;
+        if (cctvOverlayLabel) cctvOverlayLabel.textContent = `${cam.name} • ${cam.protocol.toUpperCase()}`;
         if (cctvStreamBadge) {
           const activeLive = isLive || spec.type === "hls" || spec.type === "iframe";
           cctvStreamBadge.textContent = activeLive ? "● LIVE" : "SNAP";
@@ -3535,6 +3560,7 @@
           syncMediaPlayersFromHA();
           updateSolarCardFromHA();
           renderAppliancesCard();
+          renderHaScriptsInTimers();
           return;
         }
         try {
@@ -3544,6 +3570,7 @@
           const haLightEntities = allStates.filter(s => s.entity_id.startsWith("light."));
           if (state.haLamps.length > 0 || (autoAddNew && haLightEntities.length > 0)) {
             state.haLamps.forEach(lamp => {
+              if (isScriptEntity(lamp.entity_id)) return;
               const found = allStates.find(s => s.entity_id === lamp.entity_id);
               if (!found) return;
               lamp.on = found.state === "on";
@@ -3575,6 +3602,7 @@
             saveState();
             renderSettingsHaLamps();
             renderDashboardLamps();
+            renderHaScriptsInTimers();
           }
 
           renderCamerasGrid();
@@ -3651,9 +3679,7 @@
         const tplRes = await fetch(`${baseUrl}/api/template`, {
           method: "POST",
           headers,
-          body: JSON.stringify({
-            template: `{{ label_entities('${labelId}') | tojson }}`
-          })
+          body: JSON.stringify({ template: `{{ label_entities('${labelId}') | tojson }}` })
         });
         if (!tplRes.ok) throw new Error(`Template HTTP ${tplRes.status}`);
 
@@ -3799,6 +3825,10 @@
         const activeList = getActiveLampList();
 
         activeList.forEach((lamp, idx) => {
+          if (!isShelly && !isTuya && isScriptEntity(lamp.entity_id)) {
+            return;
+          }
+
           const subLabel = isShelly
             ? `${lamp.ip} (Gen${lamp.gen || 2})`
             : (isTuya ? lamp.id : lamp.entity_id);
@@ -3866,7 +3896,8 @@
 
       function updateMasterToggle() {
         if (!masterLightToggle) return;
-        const activeList = getActiveLampList();
+        const isHa = state.mode !== "shelly" && state.mode !== "tuya";
+        const activeList = getActiveLampList().filter(l => !(isHa && isScriptEntity(l.entity_id)));
         masterLightToggle.checked = activeList.some(l => l.on);
       }
 
@@ -3878,6 +3909,7 @@
           const activeList = getActiveLampList();
 
           activeList.forEach(lamp => {
+            if (!isShelly && !isTuya && isScriptEntity(lamp.entity_id)) return;
             lamp.on = turnOn;
             if (isShelly) sendShellyCommand(lamp.ip, lamp.gen || 2, "switch", turnOn, lamp.name);
             else if (isTuya) sendTuyaCommand(lamp.id, [{ code: "switch_led", value: turnOn }], lamp.name);
@@ -3898,8 +3930,8 @@
         const row = document.createElement("div");
         row.className = "lamp-cfg-row";
         row.innerHTML = `
-          <input type="text" placeholder="Room / Name" value="${escapeAttr(name)}" class="cfg-ha-name" />
-          <input type="text" placeholder="light.living_room" value="${escapeAttr(entityId)}" class="cfg-ha-id" />
+          <input type="text" placeholder="Room / Name or Script" value="${escapeAttr(name)}" class="cfg-ha-name" />
+          <input type="text" placeholder="light.xxx or script.xxx" value="${escapeAttr(entityId)}" class="cfg-ha-id" />
           <button type="button" class="mini-btn danger">✕</button>
         `;
         row.querySelector("button").addEventListener("click", () => row.remove());
@@ -3946,21 +3978,23 @@
             const devices = allStates.filter(s =>
               s.entity_id.startsWith("light.") ||
               s.entity_id.startsWith("camera.") ||
+              s.entity_id.startsWith("script.") ||
               (s.entity_id.startsWith("switch.") && !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id))
             );
             if (devices.length === 0) {
-              discoveredHaBox.innerHTML = "No light.*, switch.* or camera.* found.";
+              discoveredHaBox.innerHTML = "No light.*, switch.*, script.* or camera.* found.";
               return;
             }
             discoveredHaBox.innerHTML = "";
             devices.forEach(dev => {
               const friendly = dev.attributes?.friendly_name || dev.entity_id;
               const isCam = dev.entity_id.startsWith("camera.");
+              const isScr = isScriptEntity(dev.entity_id);
               const div = document.createElement("div");
               div.className = "discovered-item";
               div.innerHTML = `
                 <div>
-                  <strong>${isCam ? "📹 " : ""}${escapeAttr(friendly)}</strong>
+                  <strong>${isCam ? "📹 " : (isScr ? "⏱️ " : "")}${escapeAttr(friendly)}</strong>
                   <div style="font-size:0.7rem;color:#94a3b8;">${escapeAttr(dev.entity_id)} • ${escapeAttr(dev.state)}</div>
                 </div>
                 <button type="button" class="mini-btn">+ Add</button>
@@ -4140,6 +4174,8 @@
 
         saveState();
         renderDashboardLamps();
+        renderHaScriptsInTimers();
+        renderTimersUI();
         renderCamerasGrid();
         updateSolarCardFromHA();
         renderAppliancesCard();
@@ -4150,7 +4186,7 @@
         if (settingsModal) settingsModal.classList.add("hidden");
 
         if (state.mode !== "demo") {
-          syncHomeAssistantDevices(state.haLamps.length === 0, false);
+          syncHomeAssistantDevices(false, false);
         }
       }, true);
 
@@ -4235,6 +4271,7 @@
             if (scene === "away" || scene === "night") {
               stopAllAudioOnLeave();
               activeList.forEach(l => {
+                if (!isShelly && !isTuya && isScriptEntity(l.entity_id)) return;
                 l.on = false;
                 if (isShelly) sendShellyCommand(l.ip, l.gen || 2, "switch", false, l.name);
                 else if (isTuya) sendTuyaCommand(l.id, [{ code: "switch_led", value: false }], l.name);
@@ -4248,13 +4285,16 @@
             } else if (scene === "home") {
               if (!isShelly && !isTuya && state.mode !== "demo" && state.haToken) {
                 runByLabel(YA_DOMA_LABEL_ID, { action: "turn_on" }).catch(() => {});
-              } else if (activeList[0]) {
-                activeList[0].on = true;
-                saveState();
-                renderDashboardLamps();
-                if (isShelly) sendShellyCommand(activeList[0].ip, activeList[0].gen || 2, "switch", true, activeList[0].name);
-                else if (isTuya) sendTuyaCommand(activeList[0].id, [{ code: "switch_led", value: true }], activeList[0].name);
-                else sendHACommand(activeList[0].entity_id, true, null, activeList[0].name);
+              } else {
+                const firstLamp = activeList.find(l => (isShelly || isTuya) || !isScriptEntity(l.entity_id));
+                if (firstLamp) {
+                  firstLamp.on = true;
+                  saveState();
+                  renderDashboardLamps();
+                  if (isShelly) sendShellyCommand(firstLamp.ip, firstLamp.gen || 2, "switch", true, firstLamp.name);
+                  else if (isTuya) sendTuyaCommand(firstLamp.id, [{ code: "switch_led", value: true }], firstLamp.name);
+                  else sendHACommand(firstLamp.entity_id, true, null, firstLamp.name);
+                }
               }
             }
           });
@@ -4297,6 +4337,7 @@
         updateAudioUI(false);
         updateSolarCardFromHA();
         renderAppliancesCard();
+        renderHaScriptsInTimers();
         renderTimersUI();
         syncModeVisibility();
         renderSettingsHaLamps();
