@@ -3,12 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KlimaTor — Smart Home Control Panel</title>
+  <title>KlimaTorPro — Smart Home Control Panel</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f172a'/><rect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2338bdf8' stroke-width='4'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-weight='bold' font-size='28'>KT</text></svg>" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
   <style>
+    /* КРУПНЫЙ DEMO-БАННЕР И КНОПКА WHATSAPP */
+    .kt-demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.2));
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.16);
+    }
+    .kt-demo-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kt-demo-pill {
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.09em;
+      padding: 5px 12px;
+      border-radius: 9px;
+      text-transform: uppercase;
+    }
+    .kt-demo-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .kt-wa-header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .kt-wa-header-btn:hover { background: #34d399; }
+
     .lamps-container {
       display: flex;
       flex-direction: column;
@@ -124,7 +175,7 @@
     .discovered-item:last-child { border-bottom: none; }
     .modal-content { max-height: 90vh; overflow-y: auto; }
     .cctv-card { grid-column: span 2; }
-    .viz-card { grid-column: span 2; }
+    .viz-card { grid-column: 1 / -1; }
     @media (max-width: 980px) {
       .cctv-card,
       .viz-card { grid-column: span 1; }
@@ -351,6 +402,146 @@
       display: block;
     }
 
+    /* МОДУЛЬ ПОТРЕБИТЕЛЕЙ И УМНЫХ РОЗЕТОК */
+    .appliances-list {
+      margin-top: 8px;
+      padding-top: 0;
+      border-top: none;
+      max-height: 320px;
+    }
+    .appliance-item-top {
+      margin-bottom: 0;
+    }
+    .appliance-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .appliance-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .appliance-info {
+      min-width: 0;
+    }
+    .appliance-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+    .appliance-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .appliance-status.running {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+    .appliance-status.standby {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .appliance-status.done {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .appliance-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .appliance-power {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .appliance-power.zero {
+      color: #64748b;
+    }
+
+    /* МОДУЛЬ ТАЙМЕРОВ И БЫСТРЫХ СЦЕНАРИЕВ */
+    .timers-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .timers-presets .mini-btn {
+      text-align: left;
+      padding: 8px 10px;
+      line-height: 1.3;
+      width: 100%;
+    }
+    .timer-active-box {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timer-active-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timer-task-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .timer-task-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .timer-countdown-big {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+    .timer-countdown-big.idle {
+      color: #64748b;
+    }
+    .timer-notice {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .timer-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .timer-actions .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     /* БЛОК №8: ВЫБОР ДОПОЛНИТЕЛЬНЫХ МОДУЛЕЙ ПОД ЗАКАЗ */
     .promo-slot-card {
       background: linear-gradient(155deg, rgba(14, 165, 233, 0.12), rgba(16, 185, 129, 0.08));
@@ -521,7 +712,7 @@
       <div class="brand">
         <div class="logo-badge">KT</div>
         <div>
-          <h1 id="brandTitle">KlimaTor</h1>
+          <h1 id="brandTitle">KlimaTorPro</h1>
           <span class="subtitle">by Tech.chebur.shop</span>
         </div>
       </div>
@@ -529,7 +720,7 @@
       <div class="topbar-controls">
         <a href="index.html" target="_top" class="icon-btn" title="Zurück zur Hauptseite" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">← Site</a>
         <a href="guide.html" target="_top" class="icon-btn" title="Anleitung / Guide" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">📖 Guide</a>
-        <a href="./security.html" target="_top" class="icon-btn" title="KlimaTor Security" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">🛡️ Security</a>
+        <a href="./security.html" target="_top" class="icon-btn" title="KlimaTorPro Security" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">🛡️ Security</a>
         <a id="caretorLinkBtn" href="caretor.html" target="_top" class="icon-btn" title="CareTor / Senior Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">💚 CareTor</a>
         <a id="energyLinkBtn" href="energytor.html" target="_top" class="icon-btn" title="EnergyTor / Solar & Energy Panel" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;padding:0 12px;font-size:0.82rem;font-weight:700;">⚡ EnergyTor</a>
         <div id="connectionBadge" class="status-badge demo">
@@ -546,6 +737,25 @@
         <button id="openSettingsBtn" class="icon-btn" title="Settings">⚙️</button>
       </div>
     </header>
+
+    <!-- DEMO & WHATSAPP BANNER -->
+    <div class="kt-demo-banner" id="ktDemoBanner">
+      <div class="kt-demo-banner-left">
+        <span class="kt-demo-pill">DEMO</span>
+        <span class="kt-demo-text" id="ktDemoBannerText">
+          Demo-Modus von KlimaTorPro — Smart Home, Module & Einrichtung auf Anfrage
+        </span>
+      </div>
+      <a
+        id="ktHeaderWaBtn"
+        href="https://wa.me/4917661566343?text=Hallo%20Fedor%2C%20ich%20interessiere%20mich%20f%C3%BCr%20KlimaTor%20Smart%20Home."
+        target="_blank"
+        rel="noopener"
+        class="kt-wa-header-btn"
+      >
+        💬 WhatsApp
+      </a>
+    </div>
 
     <!-- SCENARIOS -->
     <section class="scenarios-bar">
@@ -775,6 +985,16 @@
         </div>
       </article>
 
+      <!-- 7b. APPLIANCES & SMART PLUGS -->
+      <article class="card" data-module="appliances">
+        <div class="card-header">
+          <h2>🔌 <span id="appliancesCardHeading">Verbraucher & Smart Plugs</span></h2>
+          <span class="badge-pill" id="appliancesTotalPower">3 300 W</span>
+        </div>
+
+        <div id="appliancesListContainer" class="lamps-container appliances-list"></div>
+      </article>
+
       <!-- 8. PROMO -->
       <article class="card promo-slot-card" data-module="promo">
         <div>
@@ -819,6 +1039,37 @@
         </a>
       </article>
 
+      <!-- 9b. TIMERS & QUICK SCENES -->
+      <article class="card" data-module="timers">
+        <div class="card-header">
+          <h2>⏱️ <span id="timersCardHeading">Timer & Kurzszenarien</span></h2>
+          <span class="badge-pill" id="timersHeaderBadge">Bereit</span>
+        </div>
+
+        <div class="mode-group timers-presets" id="timersPresetsGroup">
+          <button type="button" class="mini-btn" data-timer-preset="light15" id="timerBtnLight15">💡 Licht 15 Min</button>
+          <button type="button" class="mini-btn" data-timer-preset="light30" id="timerBtnLight30">💡 Licht 30 Min</button>
+          <button type="button" class="mini-btn" data-timer-preset="vent10" id="timerBtnVent10">🌬️ Lüften 10 Min</button>
+          <button type="button" class="mini-btn" data-timer-preset="sleep45" id="timerBtnSleep45">🌙 Schlaf 45 Min</button>
+        </div>
+
+        <div class="timer-active-box">
+          <div class="timer-active-top">
+            <div>
+              <div class="timer-task-name" id="timerTaskName">Kein aktiver Timer</div>
+              <div class="timer-task-sub" id="timerTaskSub">Schnell-Timer oben auswählen</div>
+            </div>
+            <div class="timer-countdown-big idle" id="timerCountdownDisplay">00:00</div>
+          </div>
+
+          <div class="timer-notice hidden" id="timerNoticeBox" style="display:none;"></div>
+
+          <div class="timer-actions">
+            <button type="button" class="mini-btn danger" id="timerStopBtn" disabled>✕ Abbrechen / Stopp</button>
+          </div>
+        </div>
+      </article>
+
       <!-- 10. VISUALIZER -->
       <article class="card viz-card" data-module="visualizer">
         <div class="card-header">
@@ -831,7 +1082,7 @@
         <canvas id="ktVizCanvas" style="width:100%;height:190px;border-radius:10px;background:#020617;display:block;"></canvas>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.78rem;color:#94a3b8;">
           <span id="vizStatus">Warte auf Audiostream...</span>
-          <span>KlimaTor Neon FX</span>
+          <span>KlimaTorPro Neon FX</span>
         </div>
       </article>
     </main>
@@ -868,7 +1119,7 @@
 
       <div class="form-group">
         <label data-i18n="projectName">Objekt- / Markenname</label>
-        <input type="text" id="cfgBrandName" value="KlimaTor" />
+        <input type="text" id="cfgBrandName" value="KlimaTorPro" />
       </div>
 
       <div class="form-group">
@@ -1033,6 +1284,9 @@
 
       const EXTRA_I18N = {
         de: {
+          demoBannerText: "Demo-Modus von KlimaTorPro — Smart Home, Module & Einrichtung auf Anfrage",
+          demoWaBtn: "💬 WhatsApp",
+          demoWaText: "Hallo Fedor, ich interessiere mich für KlimaTorPro Smart Home.",
           caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Videoüberwachung",
@@ -1069,6 +1323,16 @@
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Laden",
           solarEco: "🌙 Sparmodus",
+          appliancesHeading: "Verbraucher & Smart Plugs",
+          applianceStatusRunning: "Läuft",
+          applianceStatusStandby: "Standby",
+          applianceStatusDone: "Fertig",
+          applianceWasher: "Waschmaschine",
+          applianceDishwasher: "Geschirrspüler",
+          applianceBoiler: "Boiler / Heizung",
+          applianceFridgeCoffee: "Kühlschrank / Kaffeemaschine",
+          applianceOn: "EIN",
+          applianceOff: "AUS",
           promoTitle: "Ihr Wunsch-Modul",
           promoBadge: "CUSTOM PRO",
           promoLead: "Dieser Platz gehört Ihren Ideen! Wir integrieren beliebige Geräte direkt in Ihr Panel:",
@@ -1080,17 +1344,33 @@
             "🤖 Sprachsteuerung & Profi-Szenarien"
           ],
           promoCta: "💬 Wunsch-Modul anfragen (WhatsApp)",
-          promoWaText: "Hallo! Ich interessiere mich für ein individuelles Zusatzmodul (Bewässerung / Lüftung / Garage / Sauna) im KlimaTor Panel.",
+          promoWaText: "Hallo! Ich interessiere mich für ein individuelles Zusatzmodul (Bewässerung / Lüftung / Garage / Sauna) im KlimaTorPro Panel.",
           adTitle: "Werbefläche frei",
           adBadge: "WERBUNG",
-          adLead: "Platzieren Sie Ihre Werbung direkt auf dem Startbildschirm der KlimaTor Smart-Home-App:",
+          adLead: "Platzieren Sie Ihre Werbung direkt auf dem Startbildschirm der KlimaTorPro Smart-Home-App:",
           adItems: [
             "👁️ Tägliche Sichtbarkeit bei Haus- & Wohnungsbesitzern",
             "🔗 Ihr Banner, Logo & direkter Link zur Website",
             "📍 Ideal für Handwerker, Shops & lokale Services"
           ],
           adCta: "💬 Werbeplatz anfragen (WhatsApp)",
-          adWaText: "Hallo! Ich möchte Werbung in der KlimaTor App schalten. Bitte senden Sie mir Konditionen und Preise.",
+          adWaText: "Hallo! Ich möchte Werbung in der KlimaTorPro App schalten. Bitte senden Sie mir Konditionen und Preise.",
+          timersHeading: "Timer & Kurzszenarien",
+          timersReady: "Bereit",
+          timersIdleTask: "Kein aktiver Timer",
+          timersIdleSub: "Schnell-Timer oben auswählen",
+          timersStopBtn: "✕ Abbrechen / Stopp",
+          timersDonePrefix: "✅ Fertig:",
+          timersStartedLog: "Timer gestartet",
+          timersCancelledLog: "Timer abgebrochen",
+          timersFinishedLog: "Timer abgelaufen",
+          timerLight15: "💡 Licht 15 Min",
+          timerLight30: "💡 Licht 30 Min",
+          timerVent10: "🌬️ Lüften 10 Min",
+          timerSleep45: "🌙 Schlaf 45 Min",
+          timerLightDesc: "Lichter nach Ablauf ausschalten",
+          timerVentDesc: "Lüftung / Schalter nach Ablauf aus",
+          timerSleepDesc: "Radio aus + Licht dimmen",
           lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
           lockWaBtn: "💬 Per WhatsApp bestellen",
           lockCodeBtn: "🔑 Code eingeben",
@@ -1105,6 +1385,9 @@
           }
         },
         en: {
+          demoBannerText: "KlimaTorPro Demo Mode — Smart Home, add-on modules & setup on request",
+          demoWaBtn: "💬 WhatsApp",
+          demoWaText: "Hello Fedor, I am interested in KlimaTorPro Smart Home.",
           caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Video Surveillance",
@@ -1141,6 +1424,16 @@
           solarAuto: "⚡ Auto",
           solarCharge: "🔋 Charge",
           solarEco: "🌙 Eco Save",
+          appliancesHeading: "Appliances & Smart Plugs",
+          applianceStatusRunning: "Running",
+          applianceStatusStandby: "Standby",
+          applianceStatusDone: "Finished",
+          applianceWasher: "Washing Machine",
+          applianceDishwasher: "Dishwasher",
+          applianceBoiler: "Boiler / Heater",
+          applianceFridgeCoffee: "Fridge / Coffee Maker",
+          applianceOn: "ON",
+          applianceOff: "OFF",
           promoTitle: "Custom Expansion Slot",
           promoBadge: "CUSTOM PRO",
           promoLead: "Reserve this space for your home! We integrate any smart equipment directly into your panel:",
@@ -1152,10 +1445,10 @@
             "🤖 Voice Control & Pro Automations"
           ],
           promoCta: "💬 Request Custom Module (WhatsApp)",
-          promoWaText: "Hello! I would like to order a custom module (Irrigation / Ventilation / Garage / Sauna) for my KlimaTor Panel.",
+          promoWaText: "Hello! I would like to order a custom module (Irrigation / Ventilation / Garage / Sauna) for my KlimaTorPro Panel.",
           adTitle: "Ad Space Available",
           adBadge: "AD SLOT",
-          adLead: "Place your advertisement directly on the main screen of the KlimaTor Smart Home App:",
+          adLead: "Place your advertisement directly on the main screen of the KlimaTorPro Smart Home App:",
           adItems: [
             "👁️ Daily visibility among homeowners & apartment users",
             "🔗 Your banner, logo & direct link to your website",
@@ -1163,6 +1456,22 @@
           ],
           adCta: "💬 Book Ad Space (WhatsApp)",
           adWaText: "Hello! I would like to place an advertisement in the KlimaTor App. Please share rates and details.",
+          timersHeading: "Timers & Quick Scenes",
+          timersReady: "Ready",
+          timersIdleTask: "No active timer",
+          timersIdleSub: "Select a quick timer above",
+          timersStopBtn: "✕ Cancel / Stop",
+          timersDonePrefix: "✅ Completed:",
+          timersStartedLog: "Timer started",
+          timersCancelledLog: "Timer cancelled",
+          timersFinishedLog: "Timer finished",
+          timerLight15: "💡 Light 15 min",
+          timerLight30: "💡 Light 30 min",
+          timerVent10: "🌬️ Vent 10 min",
+          timerSleep45: "🌙 Sleep 45 min",
+          timerLightDesc: "Turn off lights when finished",
+          timerVentDesc: "Turn off ventilation / plug when finished",
+          timerSleepDesc: "Pause radio + dim lights",
           lockDesc: "Optional paid add-on. Order activation or enter your unlock code.",
           lockWaBtn: "💬 Order via WhatsApp",
           lockCodeBtn: "🔑 Enter Code",
@@ -1177,6 +1486,9 @@
           }
         },
         ru: {
+          demoBannerText: "Демо-режим KlimaTorPro — подключение вашего дома, модулей и настройка под ключ",
+          demoWaBtn: "💬 WhatsApp",
+          demoWaText: "Здравствуйте, Фёдор! Интересует умный дом KlimaTorPro.",
           caretorBtn: "💚 CareTor",
           energyBtn: "⚡ EnergyTor",
           cctvHeading: "Видеонаблюдение",
@@ -1213,6 +1525,16 @@
           solarAuto: "⚡ Авто",
           solarCharge: "🔋 Заряд АКБ",
           solarEco: "🌙 Эконом",
+          appliancesHeading: "Потребители и умные розетки",
+          applianceStatusRunning: "Работает",
+          applianceStatusStandby: "Ожидание",
+          applianceStatusDone: "Завершено",
+          applianceWasher: "Стиральная машина",
+          applianceDishwasher: "Посудомойка",
+          applianceBoiler: "Бойлер / Подогрев",
+          applianceFridgeCoffee: "Холодильник / Кофемашина",
+          applianceOn: "ВКЛ",
+          applianceOff: "ВЫКЛ",
           promoTitle: "Ваш будущий модуль",
           promoBadge: "ПОД ЗАКАЗ",
           promoLead: "Это место для ваших задач! Подключим любое оборудование дома прямо в эту панель:",
@@ -1224,17 +1546,33 @@
             "🤖 Голосовое управление и сценарии"
           ],
           promoCta: "💬 Заказать свой модуль (WhatsApp)",
-          promoWaText: "Здравствуйте! Хочу заказать индивидуальный модуль (Автополив / Вентиляция / Ворота / Сауна) для панели KlimaTor.",
+          promoWaText: "Здравствуйте! Хочу заказать индивидуальный модуль (Автополив / Вентиляция / Ворота / Сауна) для панели KlimaTorPro.",
           adTitle: "Место для вашей рекламы",
           adBadge: "РЕКЛАМА",
-          adLead: "Разместите рекламу вашего бизнеса прямо на главном экране приложения KlimaTor:",
+          adLead: "Разместите рекламу вашего бизнеса прямо на главном экране приложения KlimaTorPro:",
           adItems: [
             "👁️ Ежедневные показы владельцам квартир и домов",
             "🔗 Ваш баннер, логотип и прямая ссылка на сайт",
             "📍 Отлично подходит для мастеров, магазинов и сервисов"
           ],
           adCta: "💬 Разместить рекламу (WhatsApp)",
-          adWaText: "Здравствуйте! Хочу разместить свою рекламу в приложении KlimaTor. Подскажите условия и стоимость.",
+          adWaText: "Здравствуйте! Хочу разместить свою рекламу в приложении KlimaTorPro. Подскажите условия и стоимость.",
+          timersHeading: "Таймеры и быстрые сценарии",
+          timersReady: "Готово",
+          timersIdleTask: "Нет активного таймера",
+          timersIdleSub: "Выберите быстрый таймер выше",
+          timersStopBtn: "✕ Отмена / Стоп",
+          timersDonePrefix: "✅ Завершено:",
+          timersStartedLog: "Таймер запущен",
+          timersCancelledLog: "Таймер отменён",
+          timersFinishedLog: "Таймер завершён",
+          timerLight15: "💡 Свет 15 мин",
+          timerLight30: "💡 Свет 30 мин",
+          timerVent10: "🌬️ Проветривание 10 мин",
+          timerSleep45: "🌙 Сон 45 мин",
+          timerLightDesc: "Выключение света по истечении таймера",
+          timerVentDesc: "Отключение вентиляции / розетки по таймеру",
+          timerSleepDesc: "Выключение радио + приглушение света",
           lockDesc: "Опция доступна за дополнительную плату. Закажите подключение или введите код активации.",
           lockWaBtn: "💬 Заказать в WhatsApp",
           lockCodeBtn: "🔑 Ввести код",
@@ -1252,7 +1590,7 @@
 
       function getActiveLang() {
         const activeBtn = document.querySelector(".lang-btn.active");
-        const lang = (activeBtn && activeBtn.dataset.lang) || localStorage.getItem("klimator_lang") || "de";
+        const lang = (activeBtn && activeBtn.dataset.lang) || localStorage.getItem("klimatorPro_lang") || "de";
         return EXTRA_I18N[lang] ? lang : "de";
       }
 
@@ -1266,6 +1604,13 @@
           const el = document.getElementById(id);
           if (el) el.textContent = val;
         };
+
+        setTxt("ktDemoBannerText", d.demoBannerText);
+        const headerWaBtn = document.getElementById("ktHeaderWaBtn");
+        if (headerWaBtn) {
+          headerWaBtn.textContent = d.demoWaBtn;
+          headerWaBtn.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(d.demoWaText)}`;
+        }
 
         setTxt("caretorLinkBtn", d.caretorBtn);
         setTxt("energyLinkBtn", d.energyBtn);
@@ -1301,6 +1646,11 @@
         setTxt("solarModeCharge", d.solarCharge);
         setTxt("solarModeEco", d.solarEco);
 
+        setTxt("appliancesCardHeading", d.appliancesHeading);
+        if (typeof window.ktRefreshAppliancesUI === "function") {
+          window.ktRefreshAppliancesUI();
+        }
+
         setTxt("promoTitle", d.promoTitle);
         setTxt("promoBadge", d.promoBadge);
         setTxt("promoLead", d.promoLead);
@@ -1327,6 +1677,16 @@
           adCta.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(d.adWaText)}`;
         }
 
+        setTxt("timersCardHeading", d.timersHeading);
+        setTxt("timerBtnLight15", d.timerLight15);
+        setTxt("timerBtnLight30", d.timerLight30);
+        setTxt("timerBtnVent10", d.timerVent10);
+        setTxt("timerBtnSleep45", d.timerSleep45);
+        setTxt("timerStopBtn", d.timersStopBtn);
+        if (typeof window.ktRefreshTimersUI === "function") {
+          window.ktRefreshTimersUI();
+        }
+
         setTxt("addonModalHint", d.modalHint);
         setTxt("addonCodeError", d.modalErr);
         setTxt("confirmAddonCodeBtn", d.modalConfirm);
@@ -1348,6 +1708,21 @@
       window.addEventListener("DOMContentLoaded", () => {
         setTimeout(window.applyExtraTranslations, 60);
       });
+    })();
+  </script>
+
+  <!-- АВТОСКРЫТИЕ DEMO-БАННЕРА ПРИ ПЕРЕКЛЮЧЕНИИ РЕЖИМА -->
+  <script>
+    (function () {
+      const banner = document.getElementById("ktDemoBanner");
+      const badge = document.getElementById("connectionBadge");
+      if (!banner || !badge) return;
+      const syncBanner = () => {
+        const isDemo = badge.classList.contains("demo");
+        banner.style.display = isDemo ? "flex" : "none";
+      };
+      syncBanner();
+      new MutationObserver(syncBanner).observe(badge, { attributes: true, attributeFilter: ["class"] });
     })();
   </script>
 
@@ -1428,7 +1803,7 @@
 
           card.classList.add("module-locked");
           const title = (d.modules && d.modules[mod]) || "Add-on Module";
-          const waText = encodeURIComponent(`KlimaTor Pro: ${title}`);
+          const waText = encodeURIComponent(`KlimaTorPro: ${title}`);
 
           if (existingOverlay) {
             existingOverlay.querySelector(".module-lock-title").textContent = title;
@@ -1564,7 +1939,7 @@
       ];
 
       const DEFAULTS = {
-        brandName: "KlimaTor",
+        brandName: "KlimaTorPro",
         tariff: 0.35,
         mode: "demo",
         url: "",
@@ -1643,6 +2018,17 @@
       const solarBatFill = document.getElementById("solarBatFill");
       const solarTodayKwh = document.getElementById("solarTodayKwh");
       const solarSavedEur = document.getElementById("solarSavedEur");
+
+      const appliancesListContainer = document.getElementById("appliancesListContainer");
+      const appliancesTotalPower = document.getElementById("appliancesTotalPower");
+
+      const timersHeaderBadge = document.getElementById("timersHeaderBadge");
+      const timersPresetsGroup = document.getElementById("timersPresetsGroup");
+      const timerTaskName = document.getElementById("timerTaskName");
+      const timerTaskSub = document.getElementById("timerTaskSub");
+      const timerCountdownDisplay = document.getElementById("timerCountdownDisplay");
+      const timerNoticeBox = document.getElementById("timerNoticeBox");
+      const timerStopBtn = document.getElementById("timerStopBtn");
 
       const haExtSection = document.getElementById("ha-extended-section");
       const haExtStatus = document.getElementById("haExtStatus");
@@ -1791,6 +2177,548 @@
           addLog(`☀️ Solar Mode: ${btn.dataset.solarMode.toUpperCase()}`);
         });
       });
+
+      /* ПОТРЕБИТЕЛИ И УМНЫЕ РОЗЕТКИ */
+      const demoAppliances = [
+        {
+          id: "washer",
+          icon: "🫧",
+          nameKey: "applianceWasher",
+          fallbackName: "Waschmaschine",
+          on: true,
+          status: "running",
+          offStatus: "done",
+          activeWatts: 1450,
+          watts: 1450
+        },
+        {
+          id: "dishwasher",
+          icon: "🍽️",
+          nameKey: "applianceDishwasher",
+          fallbackName: "Geschirrspüler",
+          on: false,
+          status: "done",
+          offStatus: "done",
+          activeWatts: 1180,
+          watts: 0
+        },
+        {
+          id: "boiler",
+          icon: "🔥",
+          nameKey: "applianceBoiler",
+          fallbackName: "Boiler / Heizung",
+          on: true,
+          status: "running",
+          offStatus: "standby",
+          activeWatts: 1850,
+          watts: 1850
+        },
+        {
+          id: "fridge_coffee",
+          icon: "☕",
+          nameKey: "applianceFridgeCoffee",
+          fallbackName: "Kühlschrank / Kaffeemaschine",
+          on: false,
+          status: "standby",
+          offStatus: "standby",
+          activeWatts: 1100,
+          watts: 0
+        }
+      ];
+
+      function normalizeApplianceKey(entityId) {
+        return String(entityId || "")
+          .replace(/^(switch|sensor)\./, "")
+          .toLowerCase()
+          .replace(/_(switch|socket|plug|relay|outlet|power|watt|watts|consumption|current_consumption|load|energy)$/g, "")
+          .replace(/_(power|watt|watts|consumption|switch|plug|socket)$/g, "");
+      }
+
+      function guessApplianceIcon(text) {
+        const t = String(text || "").toLowerCase();
+        if (/wash|wasch|стир|laundry/.test(t)) return "🫧";
+        if (/dish|geschirr|spul|spül|посуд/.test(t)) return "🍽️";
+        if (/boil|heat|heiz|water|бойлер|подогрев|нагрев/.test(t)) return "🔥";
+        if (/coffee|kaffee|кофе|espresso/.test(t)) return "☕";
+        if (/fridge|kuhl|kühl|холод|freezer/.test(t)) return "🧊";
+        return "🔌";
+      }
+
+      function getApplianceDict() {
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {};
+        return {
+          running: d.applianceStatusRunning || "Läuft",
+          standby: d.applianceStatusStandby || "Standby",
+          done: d.applianceStatusDone || "Fertig",
+          on: d.applianceOn || "ON",
+          off: d.applianceOff || "OFF",
+          dict: d
+        };
+      }
+
+      function getHaAppliancesFromCache() {
+        if (!Array.isArray(lastHAStatesCache) || lastHAStatesCache.length === 0) return [];
+
+        const haSwitches = lastHAStatesCache.filter(s =>
+          s.entity_id.startsWith("switch.") &&
+          !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id) &&
+          s.state !== "unavailable"
+        );
+
+        const haPowerSensors = lastHAStatesCache.filter(s =>
+          s.entity_id.startsWith("sensor.") &&
+          s.attributes?.unit_of_measurement === "W" &&
+          !EXT_IGNORE_RE.test(s.entity_id) &&
+          !/solar|pv|inverter|sun/i.test(s.entity_id) &&
+          !isNaN(parseFloat(s.state))
+        );
+
+        const usedSensorIds = new Set();
+        const items = [];
+
+        haSwitches.forEach(sw => {
+          const swKey = normalizeApplianceKey(sw.entity_id);
+          const swName = sw.attributes?.friendly_name || sw.entity_id;
+          const swTokens = swKey.split("_").filter(tok => tok.length > 2);
+
+          let matchedSensor = haPowerSensors.find(sen =>
+            !usedSensorIds.has(sen.entity_id) &&
+            normalizeApplianceKey(sen.entity_id) === swKey
+          );
+
+          if (!matchedSensor && swTokens.length > 0) {
+            matchedSensor = haPowerSensors.find(sen => {
+              if (usedSensorIds.has(sen.entity_id)) return false;
+              const senKey = normalizeApplianceKey(sen.entity_id);
+              return swTokens.some(tok => senKey.includes(tok));
+            });
+          }
+
+          let watts = 0;
+          let powerEntityId = "";
+          if (matchedSensor) {
+            usedSensorIds.add(matchedSensor.entity_id);
+            watts = Math.max(0, Math.round(parseFloat(matchedSensor.state) || 0));
+            powerEntityId = matchedSensor.entity_id;
+          }
+
+          const isOn = sw.state === "on";
+          let status = "standby";
+          if (isOn) {
+            status = (!matchedSensor || watts > 5) ? "running" : "standby";
+          } else {
+            status = "done";
+          }
+
+          items.push({
+            isHa: true,
+            entityId: sw.entity_id,
+            powerEntityId,
+            icon: guessApplianceIcon(`${swName} ${sw.entity_id}`),
+            name: swName,
+            on: isOn,
+            hasSwitch: true,
+            status,
+            watts: isOn ? watts : 0
+          });
+        });
+
+        haPowerSensors.forEach(sen => {
+          if (usedSensorIds.has(sen.entity_id)) return;
+          const watts = Math.max(0, Math.round(parseFloat(sen.state) || 0));
+          const senName = sen.attributes?.friendly_name || sen.entity_id;
+          const isRunning = watts > 5;
+          items.push({
+            isHa: true,
+            entityId: sen.entity_id,
+            powerEntityId: sen.entity_id,
+            icon: guessApplianceIcon(`${senName} ${sen.entity_id}`),
+            name: senName,
+            on: isRunning,
+            hasSwitch: false,
+            status: isRunning ? "running" : "standby",
+            watts
+          });
+        });
+
+        return items;
+      }
+
+      function renderAppliancesCard() {
+        if (!appliancesListContainer) return;
+
+        const ad = getApplianceDict();
+        const isHaMode = state.mode === "local" || state.mode === "cloud";
+        const haItems = isHaMode ? getHaAppliancesFromCache() : [];
+        const useHa = isHaMode && haItems.length > 0;
+
+        const list = useHa
+          ? haItems
+          : demoAppliances.map(item => ({
+              isHa: false,
+              id: item.id,
+              icon: item.icon,
+              name: ad.dict[item.nameKey] || item.fallbackName,
+              on: item.on,
+              hasSwitch: true,
+              status: item.status,
+              watts: item.on ? item.watts : 0
+            }));
+
+        const totalWatts = list.reduce((sum, item) => sum + (item.on ? Math.max(0, Math.round(item.watts || 0)) : 0), 0);
+        if (appliancesTotalPower) {
+          appliancesTotalPower.textContent = `${totalWatts.toLocaleString("de-DE")} W`;
+          appliancesTotalPower.classList.toggle("secure", totalWatts > 0);
+        }
+
+        appliancesListContainer.innerHTML = "";
+
+        list.forEach((item, idx) => {
+          const statusLabel = item.status === "running"
+            ? ad.running
+            : (item.status === "done" ? ad.done : ad.standby);
+          const powerVal = item.on ? Math.max(0, Math.round(item.watts || 0)) : 0;
+          const subEntity = item.isHa
+            ? `<span class="lamp-sub">${escapeAttr(item.powerEntityId || item.entityId)}</span>`
+            : "";
+
+          const row = document.createElement("div");
+          row.className = "lamp-item";
+          row.innerHTML = `
+            <div class="lamp-item-top appliance-item-top">
+              <div class="appliance-left">
+                <span class="appliance-icon">${item.icon}</span>
+                <div class="appliance-info">
+                  <div class="lamp-title">${escapeAttr(item.name)}</div>
+                  <div class="appliance-meta">
+                    <span class="appliance-status ${escapeAttr(item.status)}">${escapeAttr(statusLabel)}</span>
+                    ${subEntity}
+                  </div>
+                </div>
+              </div>
+              <div class="appliance-right">
+                <span class="appliance-power ${powerVal === 0 ? "zero" : ""}">${powerVal.toLocaleString("de-DE")} W</span>
+                ${item.hasSwitch ? `
+                <label class="switch">
+                  <input type="checkbox" class="appliance-switch-cb" data-app-idx="${idx}" ${item.on ? "checked" : ""} />
+                  <span class="switch-slider"></span>
+                </label>` : ""}
+              </div>
+            </div>
+          `;
+          appliancesListContainer.appendChild(row);
+        });
+
+        appliancesListContainer.querySelectorAll(".appliance-switch-cb").forEach(cb => {
+          cb.addEventListener("change", (e) => {
+            const idx = parseInt(e.target.dataset.appIdx, 10);
+            const turnOn = e.target.checked;
+
+            if (useHa) {
+              const target = haItems[idx];
+              if (!target) return;
+              const cached = lastHAStatesCache.find(s => s.entity_id === target.entityId);
+              if (cached) cached.state = turnOn ? "on" : "off";
+              renderAppliancesCard();
+              sendHACommand(target.entityId, turnOn, null, target.name).then(() => {
+                setTimeout(() => syncHomeAssistantDevices(false, true), 500);
+              });
+              return;
+            }
+
+            const app = demoAppliances[idx];
+            if (!app) return;
+            app.on = turnOn;
+            app.status = turnOn ? "running" : app.offStatus;
+            app.watts = turnOn ? app.activeWatts : 0;
+
+            const curAd = getApplianceDict();
+            const appName = curAd.dict[app.nameKey] || app.fallbackName;
+            const totalAfter = demoAppliances.reduce((sum, a) => sum + (a.on ? a.watts : 0), 0);
+            addLog(`🔌 ${appName}: ${turnOn ? curAd.on : curAd.off} (${app.watts} W • Σ ${totalAfter} W)`);
+            renderAppliancesCard();
+          });
+        });
+      }
+
+      window.ktRefreshAppliancesUI = renderAppliancesCard;
+
+      /* ТАЙМЕРЫ И БЫСТРЫЕ СЦЕНАРИИ */
+      const TIMER_PRESETS = {
+        light15: {
+          seconds: 15 * 60,
+          nameKey: "timerLight15",
+          descKey: "timerLightDesc",
+          fallbackName: "💡 Licht 15 Min",
+          fallbackDesc: "Lichter nach Ablauf ausschalten"
+        },
+        light30: {
+          seconds: 30 * 60,
+          nameKey: "timerLight30",
+          descKey: "timerLightDesc",
+          fallbackName: "💡 Licht 30 Min",
+          fallbackDesc: "Lichter nach Ablauf ausschalten"
+        },
+        vent10: {
+          seconds: 10 * 60,
+          nameKey: "timerVent10",
+          descKey: "timerVentDesc",
+          fallbackName: "🌬️ Lüften 10 Min",
+          fallbackDesc: "Lüftung / Schalter nach Ablauf aus"
+        },
+        sleep45: {
+          seconds: 45 * 60,
+          nameKey: "timerSleep45",
+          descKey: "timerSleepDesc",
+          fallbackName: "🌙 Schlaf 45 Min",
+          fallbackDesc: "Radio aus + Licht dimmen"
+        }
+      };
+
+      let activeTimerPresetKey = null;
+      let timerRemainingSec = 0;
+      let timerIntervalId = null;
+      let timerNoticeTimeoutId = null;
+      let lastTimerNoticeText = "";
+
+      function formatTimerHHMMSS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec || 0));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatTimerMMSS(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec || 0));
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function getTimerDict() {
+        const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {};
+        return {
+          ready: d.timersReady || "Bereit",
+          idleTask: d.timersIdleTask || "Kein aktiver Timer",
+          idleSub: d.timersIdleSub || "Schnell-Timer oben auswählen",
+          stopBtn: d.timersStopBtn || "✕ Abbrechen / Stopp",
+          donePrefix: d.timersDonePrefix || "✅ Fertig:",
+          startedLog: d.timersStartedLog || "Timer gestartet",
+          cancelledLog: d.timersCancelledLog || "Timer abgebrochen",
+          finishedLog: d.timersFinishedLog || "Timer abgelaufen",
+          dict: d
+        };
+      }
+
+      function getTimerPresetLabel(presetKey) {
+        const preset = TIMER_PRESETS[presetKey];
+        if (!preset) return "";
+        const td = getTimerDict();
+        return td.dict[preset.nameKey] || preset.fallbackName;
+      }
+
+      function getTimerPresetDesc(presetKey) {
+        const preset = TIMER_PRESETS[presetKey];
+        if (!preset) return "";
+        const td = getTimerDict();
+        return td.dict[preset.descKey] || preset.fallbackDesc;
+      }
+
+      function renderTimersUI() {
+        const td = getTimerDict();
+        const isActive = Boolean(activeTimerPresetKey && timerRemainingSec > 0);
+
+        if (timersHeaderBadge) {
+          timersHeaderBadge.textContent = isActive ? formatTimerHHMMSS(timerRemainingSec) : td.ready;
+          timersHeaderBadge.classList.toggle("secure", isActive);
+        }
+
+        if (timerCountdownDisplay) {
+          timerCountdownDisplay.textContent = isActive ? formatTimerMMSS(timerRemainingSec) : "00:00";
+          timerCountdownDisplay.classList.toggle("idle", !isActive);
+        }
+
+        if (timerTaskName) {
+          timerTaskName.textContent = isActive ? getTimerPresetLabel(activeTimerPresetKey) : td.idleTask;
+        }
+
+        if (timerTaskSub) {
+          timerTaskSub.textContent = isActive ? getTimerPresetDesc(activeTimerPresetKey) : td.idleSub;
+        }
+
+        if (timerStopBtn) {
+          timerStopBtn.textContent = td.stopBtn;
+          timerStopBtn.disabled = !isActive;
+        }
+
+        if (timersPresetsGroup) {
+          timersPresetsGroup.querySelectorAll("[data-timer-preset]").forEach(btn => {
+            btn.classList.toggle("active", isActive && btn.dataset.timerPreset === activeTimerPresetKey);
+          });
+        }
+
+        if (timerNoticeBox) {
+          const showNotice = Boolean(lastTimerNoticeText);
+          timerNoticeBox.textContent = lastTimerNoticeText;
+          timerNoticeBox.classList.toggle("hidden", !showNotice);
+          timerNoticeBox.style.display = showNotice ? "block" : "none";
+        }
+      }
+
+      function executeTimerCompletion(presetKey) {
+        const td = getTimerDict();
+        const label = getTimerPresetLabel(presetKey);
+        const isHaMode = state.mode === "local" || state.mode === "cloud";
+
+        addLog(`⏱️ ${td.finishedLog}: ${label}`);
+
+        if (presetKey === "sleep45") {
+          stopAllAudioOnLeave();
+
+          const dimSlider = document.getElementById("dimmerSlider");
+          const dimVal = document.getElementById("dimmerVal");
+          if (dimSlider) dimSlider.value = "20";
+          if (dimVal) dimVal.textContent = "20%";
+
+          if (isHaMode) {
+            const activeLights = lastHAStatesCache.filter(s => s.entity_id.startsWith("light.") && s.state === "on");
+            activeLights.forEach(l => sendHACommand(l.entity_id, true, 20, l.attributes?.friendly_name || l.entity_id));
+            const activeSwitches = lastHAStatesCache.filter(s =>
+              s.entity_id.startsWith("switch.") &&
+              s.state === "on" &&
+              !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id)
+            );
+            activeSwitches.forEach(sw => sendHACommand(sw.entity_id, false, null, sw.attributes?.friendly_name || sw.entity_id));
+            if (activeLights.length > 0 || activeSwitches.length > 0) {
+              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
+            }
+          } else {
+            const activeList = getActiveLampList();
+            let changed = false;
+            activeList.forEach(l => {
+              if (l.on) {
+                l.brightness = 20;
+                changed = true;
+              }
+            });
+            if (changed) {
+              saveState();
+              renderDashboardLamps();
+            }
+          }
+        } else if (presetKey === "light15" || presetKey === "light30") {
+          if (isHaMode) {
+            const activeLights = lastHAStatesCache.filter(s => s.entity_id.startsWith("light.") && s.state === "on");
+            const targets = new Map();
+            activeLights.forEach(l => targets.set(l.entity_id, l.attributes?.friendly_name || l.entity_id));
+            state.haLamps.filter(l => l.on && l.entity_id).forEach(l => targets.set(l.entity_id, l.name));
+            targets.forEach((name, entityId) => sendHACommand(entityId, false, null, name));
+            if (targets.size > 0) {
+              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
+            }
+          } else {
+            const activeList = getActiveLampList();
+            let changed = false;
+            activeList.forEach(l => {
+              if (l.on) {
+                l.on = false;
+                changed = true;
+              }
+            });
+            if (changed) {
+              saveState();
+              renderDashboardLamps();
+            }
+          }
+        } else if (presetKey === "vent10") {
+          if (isHaMode) {
+            const activeSwitches = lastHAStatesCache.filter(s =>
+              s.entity_id.startsWith("switch.") &&
+              s.state === "on" &&
+              !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id)
+            );
+            activeSwitches.forEach(sw => sendHACommand(sw.entity_id, false, null, sw.attributes?.friendly_name || sw.entity_id));
+            if (activeSwitches.length > 0) {
+              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
+            }
+          }
+        }
+
+        lastTimerNoticeText = `${td.donePrefix} ${label}`;
+        renderTimersUI();
+
+        if (timerNoticeTimeoutId) clearTimeout(timerNoticeTimeoutId);
+        timerNoticeTimeoutId = setTimeout(() => {
+          lastTimerNoticeText = "";
+          timerNoticeTimeoutId = null;
+          renderTimersUI();
+        }, 6000);
+      }
+
+      function startQuickTimer(presetKey) {
+        const preset = TIMER_PRESETS[presetKey];
+        if (!preset) return;
+
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+        if (timerNoticeTimeoutId) {
+          clearTimeout(timerNoticeTimeoutId);
+          timerNoticeTimeoutId = null;
+        }
+
+        activeTimerPresetKey = presetKey;
+        timerRemainingSec = preset.seconds;
+        lastTimerNoticeText = "";
+
+        const td = getTimerDict();
+        const label = getTimerPresetLabel(presetKey);
+        addLog(`⏱️ ${td.startedLog}: ${label} (${formatTimerMMSS(timerRemainingSec)})`);
+        renderTimersUI();
+
+        timerIntervalId = setInterval(() => {
+          timerRemainingSec -= 1;
+          if (timerRemainingSec <= 0) {
+            clearInterval(timerIntervalId);
+            timerIntervalId = null;
+            const finishedKey = activeTimerPresetKey;
+            activeTimerPresetKey = null;
+            timerRemainingSec = 0;
+            executeTimerCompletion(finishedKey);
+          } else {
+            renderTimersUI();
+          }
+        }, 1000);
+      }
+
+      function stopQuickTimer() {
+        if (!activeTimerPresetKey) return;
+        const td = getTimerDict();
+        const label = getTimerPresetLabel(activeTimerPresetKey);
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+        activeTimerPresetKey = null;
+        timerRemainingSec = 0;
+        lastTimerNoticeText = "";
+        addLog(`⏹️ ${td.cancelledLog}: ${label}`);
+        renderTimersUI();
+      }
+
+      if (timersPresetsGroup) {
+        timersPresetsGroup.querySelectorAll("[data-timer-preset]").forEach(btn => {
+          btn.addEventListener("click", () => startQuickTimer(btn.dataset.timerPreset));
+        });
+      }
+
+      if (timerStopBtn) {
+        timerStopBtn.addEventListener("click", stopQuickTimer);
+      }
+
+      window.ktRefreshTimersUI = renderTimersUI;
 
       /* МУЗЫКА И АУДИО */
       function updateAudioUI(playing, titleOverride = null, subOverride = null) {
@@ -2606,6 +3534,7 @@
           renderCamerasGrid();
           syncMediaPlayersFromHA();
           updateSolarCardFromHA();
+          renderAppliancesCard();
           return;
         }
         try {
@@ -2651,6 +3580,7 @@
           renderCamerasGrid();
           syncMediaPlayersFromHA();
           updateSolarCardFromHA();
+          renderAppliancesCard();
 
           const extEntities = allStates.filter(s => {
             if (!EXT_PREFIXES.some(prefix => s.entity_id.startsWith(prefix))) return false;
@@ -3212,6 +4142,7 @@
         renderDashboardLamps();
         renderCamerasGrid();
         updateSolarCardFromHA();
+        renderAppliancesCard();
         updateHeaderStatus();
         addLog(`Settings saved (${state.mode.toUpperCase()})`);
 
@@ -3365,6 +4296,8 @@
         updateLockUI(false);
         updateAudioUI(false);
         updateSolarCardFromHA();
+        renderAppliancesCard();
+        renderTimersUI();
         syncModeVisibility();
         renderSettingsHaLamps();
         renderSettingsCameras();
