@@ -1039,25 +1039,20 @@
         </a>
       </article>
 
-      <!-- 9b. TIMERS & QUICK SCENES -->
+      <!-- 9b. TIMERS & QUICK SCENES (авто-заполнение скриптами HA) -->
       <article class="card" data-module="timers">
         <div class="card-header">
           <h2>⏱️ <span id="timersCardHeading">Timer & Kurzszenarien</span></h2>
           <span class="badge-pill" id="timersHeaderBadge">Bereit</span>
         </div>
 
-        <div class="mode-group timers-presets" id="timersPresetsGroup">
-          <button type="button" class="mini-btn" data-timer-preset="light15" id="timerBtnLight15">💡 Licht 15 Min</button>
-          <button type="button" class="mini-btn" data-timer-preset="light30" id="timerBtnLight30">💡 Licht 30 Min</button>
-          <button type="button" class="mini-btn" data-timer-preset="vent10" id="timerBtnVent10">🌬️ Lüften 10 Min</button>
-          <button type="button" class="mini-btn" data-timer-preset="sleep45" id="timerBtnSleep45">🌙 Schlaf 45 Min</button>
-        </div>
+        <div class="mode-group timers-presets" id="timersPresetsGroup"></div>
 
         <div class="timer-active-box">
           <div class="timer-active-top">
             <div>
               <div class="timer-task-name" id="timerTaskName">Kein aktiver Timer</div>
-              <div class="timer-task-sub" id="timerTaskSub">Schnell-Timer oben auswählen</div>
+              <div class="timer-task-sub" id="timerTaskSub">Skript in Einstellungen hinzufügen</div>
             </div>
             <div class="timer-countdown-big idle" id="timerCountdownDisplay">00:00</div>
           </div>
@@ -1358,19 +1353,12 @@
           timersHeading: "Timer & Kurzszenarien",
           timersReady: "Bereit",
           timersIdleTask: "Kein aktiver Timer",
-          timersIdleSub: "Schnell-Timer oben auswählen",
+          timersIdleSub: "Skript in Einstellungen hinzufügen",
           timersStopBtn: "✕ Abbrechen / Stopp",
           timersDonePrefix: "✅ Fertig:",
           timersStartedLog: "Timer gestartet",
           timersCancelledLog: "Timer abgebrochen",
           timersFinishedLog: "Timer abgelaufen",
-          timerLight15: "💡 Licht 15 Min",
-          timerLight30: "💡 Licht 30 Min",
-          timerVent10: "🌬️ Lüften 10 Min",
-          timerSleep45: "🌙 Schlaf 45 Min",
-          timerLightDesc: "Lichter nach Ablauf ausschalten",
-          timerVentDesc: "Lüftung / Schalter nach Ablauf aus",
-          timerSleepDesc: "Radio aus + Licht dimmen",
           lockDesc: "Optionale Erweiterung. Bestellen Sie die Freischaltung oder geben Sie Ihren Code ein.",
           lockWaBtn: "💬 Per WhatsApp bestellen",
           lockCodeBtn: "🔑 Code eingeben",
@@ -1459,19 +1447,12 @@
           timersHeading: "Timers & Quick Scenes",
           timersReady: "Ready",
           timersIdleTask: "No active timer",
-          timersIdleSub: "Select a quick timer above",
+          timersIdleSub: "Add a script in settings",
           timersStopBtn: "✕ Cancel / Stop",
           timersDonePrefix: "✅ Completed:",
           timersStartedLog: "Timer started",
           timersCancelledLog: "Timer cancelled",
           timersFinishedLog: "Timer finished",
-          timerLight15: "💡 Light 15 min",
-          timerLight30: "💡 Light 30 min",
-          timerVent10: "🌬️ Vent 10 min",
-          timerSleep45: "🌙 Sleep 45 min",
-          timerLightDesc: "Turn off lights when finished",
-          timerVentDesc: "Turn off ventilation / plug when finished",
-          timerSleepDesc: "Pause radio + dim lights",
           lockDesc: "Optional paid add-on. Order activation or enter your unlock code.",
           lockWaBtn: "💬 Order via WhatsApp",
           lockCodeBtn: "🔑 Enter Code",
@@ -1560,19 +1541,12 @@
           timersHeading: "Таймеры и быстрые сценарии",
           timersReady: "Готово",
           timersIdleTask: "Нет активного таймера",
-          timersIdleSub: "Выберите быстрый таймер выше",
+          timersIdleSub: "Добавьте скрипт в настройках",
           timersStopBtn: "✕ Отмена / Стоп",
           timersDonePrefix: "✅ Завершено:",
-          timersStartedLog: "Таймер запущен",
+          timersStartedLog: "Timer started",
           timersCancelledLog: "Таймер отменён",
           timersFinishedLog: "Таймер завершён",
-          timerLight15: "💡 Свет 15 мин",
-          timerLight30: "💡 Свет 30 мин",
-          timerVent10: "🌬️ Проветривание 10 мин",
-          timerSleep45: "🌙 Сон 45 мин",
-          timerLightDesc: "Выключение света по истечении таймера",
-          timerVentDesc: "Отключение вентиляции / розетки по таймеру",
-          timerSleepDesc: "Выключение радио + приглушение света",
           lockDesc: "Опция доступна за дополнительную плату. Закажите подключение или введите код активации.",
           lockWaBtn: "💬 Заказать в WhatsApp",
           lockCodeBtn: "🔑 Ввести код",
@@ -1678,10 +1652,6 @@
         }
 
         setTxt("timersCardHeading", d.timersHeading);
-        setTxt("timerBtnLight15", d.timerLight15);
-        setTxt("timerBtnLight30", d.timerLight30);
-        setTxt("timerBtnVent10", d.timerVent10);
-        setTxt("timerBtnSleep45", d.timerSleep45);
         setTxt("timerStopBtn", d.timersStopBtn);
         if (typeof window.ktRefreshTimersUI === "function") {
           window.ktRefreshTimersUI();
@@ -2407,15 +2377,7 @@
 
       window.ktRefreshAppliancesUI = renderAppliancesCard;
 
-      /* ТАЙМЕРЫ, БЫСТРЫЕ СЦЕНАРИИ И АВТО-СКРИПТЫ HA */
-      const TIMER_PRESETS = {
-        light15: { seconds: 15 * 60, nameKey: "timerLight15", descKey: "timerLightDesc", fallbackName: "💡 Licht 15 Min", fallbackDesc: "Lichter nach Ablauf ausschalten" },
-        light30: { seconds: 30 * 60, nameKey: "timerLight30", descKey: "timerLightDesc", fallbackName: "💡 Licht 30 Min", fallbackDesc: "Lichter nach Ablauf ausschalten" },
-        vent10: { seconds: 10 * 60, nameKey: "timerVent10", descKey: "timerVentDesc", fallbackName: "🌬️ Lüften 10 Min", fallbackDesc: "Lüftung / Schalter nach Ablauf aus" },
-        sleep45: { seconds: 45 * 60, nameKey: "timerSleep45", descKey: "timerSleepDesc", fallbackName: "🌙 Schlaf 45 Min", fallbackDesc: "Radio aus + Licht dimmen" }
-      };
-
-      let activeTimerPresetKey = null;
+      /* ТАЙМЕРЫ И АВТО-СКРИПТЫ HA */
       let activeHaScriptId = null;
       let activeHaScriptName = "";
       let timerRemainingSec = 0;
@@ -2438,33 +2400,25 @@
         return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
 
+      function extractMinutesFromScript(title, entityId) {
+        const match = `${title || ""} ${entityId || ""}`.match(/(\d+)/);
+        if (!match) return 0;
+        const mins = parseInt(match[1], 10);
+        return mins > 0 && mins <= 720 ? mins : 0;
+      }
+
       function getTimerDict() {
         const d = typeof window.getKtExtraDict === "function" ? window.getKtExtraDict() : {};
         return {
           ready: d.timersReady || "Bereit",
           idleTask: d.timersIdleTask || "Kein aktiver Timer",
-          idleSub: d.timersIdleSub || "Schnell-Timer oben auswählen",
+          idleSub: d.timersIdleSub || "Skript in Einstellungen hinzufügen",
           stopBtn: d.timersStopBtn || "✕ Abbrechen / Stopp",
           donePrefix: d.timersDonePrefix || "✅ Fertig:",
           startedLog: d.timersStartedLog || "Timer gestartet",
           cancelledLog: d.timersCancelledLog || "Timer abgebrochen",
-          finishedLog: d.timersFinishedLog || "Timer abgelaufen",
-          dict: d
+          finishedLog: d.timersFinishedLog || "Timer abgelaufen"
         };
-      }
-
-      function getTimerPresetLabel(presetKey) {
-        const preset = TIMER_PRESETS[presetKey];
-        if (!preset) return "";
-        const td = getTimerDict();
-        return td.dict[preset.nameKey] || preset.fallbackName;
-      }
-
-      function getTimerPresetDesc(presetKey) {
-        const preset = TIMER_PRESETS[presetKey];
-        if (!preset) return "";
-        const td = getTimerDict();
-        return td.dict[preset.descKey] || preset.fallbackDesc;
       }
 
       async function callHAScriptService(scriptEntityId, action = "turn_on") {
@@ -2491,7 +2445,7 @@
       function renderHaScriptsInTimers() {
         if (!timersPresetsGroup) return;
 
-        timersPresetsGroup.querySelectorAll("[data-ha-script-btn]").forEach(el => el.remove());
+        timersPresetsGroup.innerHTML = "";
 
         const scripts = (state.haLamps || []).filter(l => isScriptEntity(l.entity_id));
         scripts.forEach(scr => {
@@ -2512,13 +2466,45 @@
               clearInterval(timerIntervalId);
               timerIntervalId = null;
             }
-            activeTimerPresetKey = null;
-            timerRemainingSec = 0;
+            if (timerNoticeTimeoutId) {
+              clearTimeout(timerNoticeTimeoutId);
+              timerNoticeTimeoutId = null;
+            }
+
+            const td = getTimerDict();
+            const mins = extractMinutesFromScript(title, entityId);
 
             activeHaScriptId = entityId;
             activeHaScriptName = title;
+            timerRemainingSec = mins > 0 ? mins * 60 : 0;
             lastTimerNoticeText = "";
             renderTimersUI();
+
+            addLog(`⏱️ ${td.startedLog}: ${title}${timerRemainingSec > 0 ? ` (${formatTimerMMSS(timerRemainingSec)})` : ""}`);
+
+            if (timerRemainingSec > 0) {
+              timerIntervalId = setInterval(() => {
+                timerRemainingSec -= 1;
+                if (timerRemainingSec <= 0) {
+                  clearInterval(timerIntervalId);
+                  timerIntervalId = null;
+                  const finishedName = activeHaScriptName || entityId;
+                  activeHaScriptId = null;
+                  activeHaScriptName = "";
+                  timerRemainingSec = 0;
+                  lastTimerNoticeText = `${td.donePrefix} ${finishedName}`;
+                  addLog(`⏱️ ${td.finishedLog}: ${finishedName}`);
+                  renderTimersUI();
+                  timerNoticeTimeoutId = setTimeout(() => {
+                    lastTimerNoticeText = "";
+                    timerNoticeTimeoutId = null;
+                    renderTimersUI();
+                  }, 6000);
+                } else {
+                  renderTimersUI();
+                }
+              }, 1000);
+            }
 
             try {
               await callHAScriptService(entityId, "turn_on");
@@ -2533,12 +2519,12 @@
 
       function renderTimersUI() {
         const td = getTimerDict();
-        const isPresetActive = Boolean(activeTimerPresetKey && timerRemainingSec > 0);
+        const isCountdownActive = timerRemainingSec > 0;
         const isScriptActive = Boolean(activeHaScriptId);
-        const isAnyActive = isPresetActive || isScriptActive;
+        const isAnyActive = isCountdownActive || isScriptActive;
 
         if (timersHeaderBadge) {
-          if (isPresetActive) {
+          if (isCountdownActive) {
             timersHeaderBadge.textContent = formatTimerHHMMSS(timerRemainingSec);
           } else if (isScriptActive) {
             timersHeaderBadge.textContent = "HA SCRIPT";
@@ -2549,28 +2535,16 @@
         }
 
         if (timerCountdownDisplay) {
-          timerCountdownDisplay.textContent = isPresetActive ? formatTimerMMSS(timerRemainingSec) : "00:00";
-          timerCountdownDisplay.classList.toggle("idle", !isPresetActive);
+          timerCountdownDisplay.textContent = isCountdownActive ? formatTimerMMSS(timerRemainingSec) : "00:00";
+          timerCountdownDisplay.classList.toggle("idle", !isCountdownActive);
         }
 
         if (timerTaskName) {
-          if (isPresetActive) {
-            timerTaskName.textContent = getTimerPresetLabel(activeTimerPresetKey);
-          } else if (isScriptActive) {
-            timerTaskName.textContent = activeHaScriptName || activeHaScriptId;
-          } else {
-            timerTaskName.textContent = td.idleTask;
-          }
+          timerTaskName.textContent = isScriptActive ? (activeHaScriptName || activeHaScriptId) : td.idleTask;
         }
 
         if (timerTaskSub) {
-          if (isPresetActive) {
-            timerTaskSub.textContent = getTimerPresetDesc(activeTimerPresetKey);
-          } else if (isScriptActive) {
-            timerTaskSub.textContent = `HA Script: ${activeHaScriptId}`;
-          } else {
-            timerTaskSub.textContent = td.idleSub;
-          }
+          timerTaskSub.textContent = isScriptActive ? `HA Script: ${activeHaScriptId}` : td.idleSub;
         }
 
         if (timerStopBtn) {
@@ -2579,9 +2553,6 @@
         }
 
         if (timersPresetsGroup) {
-          timersPresetsGroup.querySelectorAll("[data-timer-preset]").forEach(btn => {
-            btn.classList.toggle("active", isPresetActive && btn.dataset.timerPreset === activeTimerPresetKey);
-          });
           timersPresetsGroup.querySelectorAll("[data-ha-script-btn]").forEach(btn => {
             btn.classList.toggle("active", isScriptActive && btn.dataset.haScriptBtn === activeHaScriptId);
           });
@@ -2595,172 +2566,29 @@
         }
       }
 
-      function executeTimerCompletion(presetKey) {
+      function stopQuickTimer() {
         const td = getTimerDict();
-        const label = getTimerPresetLabel(presetKey);
-        const isHaMode = state.mode === "local" || state.mode === "cloud";
+        const stopId = activeHaScriptId;
+        const stopName = activeHaScriptName || stopId;
 
-        addLog(`⏱️ ${td.finishedLog}: ${label}`);
-
-        if (presetKey === "sleep45") {
-          stopAllAudioOnLeave();
-
-          const dimSlider = document.getElementById("dimmerSlider");
-          const dimVal = document.getElementById("dimmerVal");
-          if (dimSlider) dimSlider.value = "20";
-          if (dimVal) dimVal.textContent = "20%";
-
-          if (isHaMode) {
-            const activeLights = lastHAStatesCache.filter(s => s.entity_id.startsWith("light.") && s.state === "on");
-            activeLights.forEach(l => sendHACommand(l.entity_id, true, 20, l.attributes?.friendly_name || l.entity_id));
-            const activeSwitches = lastHAStatesCache.filter(s =>
-              s.entity_id.startsWith("switch.") &&
-              s.state === "on" &&
-              !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id)
-            );
-            activeSwitches.forEach(sw => sendHACommand(sw.entity_id, false, null, sw.attributes?.friendly_name || sw.entity_id));
-            if (activeLights.length > 0 || activeSwitches.length > 0) {
-              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
-            }
-          } else {
-            const activeList = getActiveLampList();
-            let changed = false;
-            activeList.forEach(l => {
-              if (l.on) {
-                l.brightness = 20;
-                changed = true;
-              }
-            });
-            if (changed) {
-              saveState();
-              renderDashboardLamps();
-            }
-          }
-        } else if (presetKey === "light15" || presetKey === "light30") {
-          if (isHaMode) {
-            const activeLights = lastHAStatesCache.filter(s => s.entity_id.startsWith("light.") && s.state === "on");
-            const targets = new Map();
-            activeLights.forEach(l => targets.set(l.entity_id, l.attributes?.friendly_name || l.entity_id));
-            state.haLamps.filter(l => !isScriptEntity(l.entity_id) && l.on && l.entity_id).forEach(l => targets.set(l.entity_id, l.name));
-            targets.forEach((name, entityId) => sendHACommand(entityId, false, null, name));
-            if (targets.size > 0) {
-              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
-            }
-          } else {
-            const activeList = getActiveLampList();
-            let changed = false;
-            activeList.forEach(l => {
-              if (l.on) {
-                l.on = false;
-                changed = true;
-              }
-            });
-            if (changed) {
-              saveState();
-              renderDashboardLamps();
-            }
-          }
-        } else if (presetKey === "vent10") {
-          if (isHaMode) {
-            const activeSwitches = lastHAStatesCache.filter(s =>
-              s.entity_id.startsWith("switch.") &&
-              s.state === "on" &&
-              !CAMERA_SWITCH_IGNORE_RE.test(s.entity_id)
-            );
-            activeSwitches.forEach(sw => sendHACommand(sw.entity_id, false, null, sw.attributes?.friendly_name || sw.entity_id));
-            if (activeSwitches.length > 0) {
-              setTimeout(() => syncHomeAssistantDevices(false, true), 500);
-            }
-          }
-        }
-
-        lastTimerNoticeText = `${td.donePrefix} ${label}`;
-        renderTimersUI();
-
-        if (timerNoticeTimeoutId) clearTimeout(timerNoticeTimeoutId);
-        timerNoticeTimeoutId = setTimeout(() => {
-          lastTimerNoticeText = "";
-          timerNoticeTimeoutId = null;
-          renderTimersUI();
-        }, 6000);
-      }
-
-      function startQuickTimer(presetKey) {
-        const preset = TIMER_PRESETS[presetKey];
-        if (!preset) return;
+        if (!stopId && timerRemainingSec <= 0) return;
 
         if (timerIntervalId) {
           clearInterval(timerIntervalId);
           timerIntervalId = null;
         }
-        if (timerNoticeTimeoutId) {
-          clearTimeout(timerNoticeTimeoutId);
-          timerNoticeTimeoutId = null;
-        }
-
         activeHaScriptId = null;
         activeHaScriptName = "";
-        activeTimerPresetKey = presetKey;
-        timerRemainingSec = preset.seconds;
+        timerRemainingSec = 0;
         lastTimerNoticeText = "";
 
-        const td = getTimerDict();
-        const label = getTimerPresetLabel(presetKey);
-        addLog(`⏱️ ${td.startedLog}: ${label} (${formatTimerMMSS(timerRemainingSec)})`);
-        renderTimersUI();
-
-        timerIntervalId = setInterval(() => {
-          timerRemainingSec -= 1;
-          if (timerRemainingSec <= 0) {
-            clearInterval(timerIntervalId);
-            timerIntervalId = null;
-            const finishedKey = activeTimerPresetKey;
-            activeTimerPresetKey = null;
-            timerRemainingSec = 0;
-            executeTimerCompletion(finishedKey);
-          } else {
-            renderTimersUI();
-          }
-        }, 1000);
-      }
-
-      function stopQuickTimer() {
-        const td = getTimerDict();
-        let didStop = false;
-
-        if (activeHaScriptId) {
-          const stopId = activeHaScriptId;
-          const stopName = activeHaScriptName || stopId;
-          activeHaScriptId = null;
-          activeHaScriptName = "";
-          didStop = true;
+        if (stopId) {
           callHAScriptService(stopId, "turn_off").catch(err => {
             addLog(`❌ Stop ${stopId}: ${err.message}`);
           });
           addLog(`⏹️ ${td.cancelledLog}: ${stopName}`);
         }
-
-        if (activeTimerPresetKey) {
-          const label = getTimerPresetLabel(activeTimerPresetKey);
-          if (timerIntervalId) {
-            clearInterval(timerIntervalId);
-            timerIntervalId = null;
-          }
-          activeTimerPresetKey = null;
-          timerRemainingSec = 0;
-          didStop = true;
-          addLog(`⏹️ ${td.cancelledLog}: ${label}`);
-        }
-
-        if (!didStop) return;
-        lastTimerNoticeText = "";
         renderTimersUI();
-      }
-
-      if (timersPresetsGroup) {
-        timersPresetsGroup.querySelectorAll("[data-timer-preset]").forEach(btn => {
-          btn.addEventListener("click", () => startQuickTimer(btn.dataset.timerPreset));
-        });
       }
 
       if (timerStopBtn) {
