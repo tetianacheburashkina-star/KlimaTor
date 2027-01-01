@@ -173,7 +173,7 @@
   <section id="packages" class="py-16 bg-white px-4">
     <div class="container mx-auto max-w-6xl text-center">
       <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Choose Your Smart Home Package</h2>
-      <p class="text-slate-600 max-w-2xl mx-auto mb-12">Flexible configurations tailored to your home — pay only for the devices you actually need.</p>
+      <p class="text-slate-600 max-w-2xl mx-auto mb-12">Flexible configurations tailored to your home — assembled to order with only the devices you actually need.</p>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <!-- PACKAGE 1: APARTMENT -->
         <div class="bg-slate-50 p-8 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
@@ -189,8 +189,7 @@
             </ul>
           </div>
           <div>
-            <p class="text-4xl font-extrabold text-slate-900 mb-6">from €1</p>
-            <a href="#contact" class="block bg-primary hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-full transition">Order for Apartment</a>
+            <a href="#contact" data-package="Apartment Comfort" class="order-pkg-btn block bg-primary hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-full transition">Order for Apartment</a>
             <a href="panel-apartment.html" target="_blank" class="block mt-3 text-sm font-semibold text-primary hover:underline">Preview Apartment Panel ↗</a>
           </div>
         </div>
@@ -210,8 +209,7 @@
             </ul>
           </div>
           <div>
-            <p class="text-4xl font-extrabold text-slate-900 mb-6">from €1</p>
-            <a href="#contact" class="block bg-secondary hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-full transition">Order for House</a>
+            <a href="#contact" data-package="House & Climate" class="order-pkg-btn block bg-secondary hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-full transition">Order for House</a>
             <a href="panel-house.html" target="_blank" class="block mt-3 text-sm font-semibold text-secondary hover:underline">Preview House Panel ↗</a>
           </div>
         </div>
@@ -231,8 +229,7 @@
             </ul>
           </div>
           <div>
-            <p class="text-4xl font-extrabold text-slate-900 mb-6">from €1</p>
-            <a href="#contact" class="block bg-primary hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-full transition">Order Full Package</a>
+            <a href="#contact" data-package="Full Smart Home" class="order-pkg-btn block bg-primary hover:bg-sky-600 text-white font-bold py-3 px-6 rounded-full transition">Order Full Package</a>
             <a href="panel.html" target="_blank" class="block mt-3 text-sm font-semibold text-primary hover:underline">Preview Full Panel ↗</a>
           </div>
         </div>
@@ -285,12 +282,21 @@
     </div>
   </section>
 
-  <!-- CONTACT -->
+  <!-- CONTACT / ORDER FORM -->
   <section id="contact" class="py-16 bg-white px-4">
     <div class="container mx-auto max-w-2xl text-center">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4">Start Living Smarter Today</h2>
-      <p class="text-slate-600 mb-8">Leave a request for a free consultation or white-label license inquiry.</p>
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">Order KlimaTor / Request Consultation</h2>
+      <p class="text-slate-600 mb-8">Leave your details to order a package, request a custom kit, or ask about licensing.</p>
       <form id="contact-form" class="bg-slate-50 p-8 rounded-2xl shadow-md border border-slate-200 text-left space-y-4">
+        <div>
+          <label class="block text-sm font-bold mb-1">Package</label>
+          <select id="client-package" class="w-full border border-slate-300 rounded-xl py-3 px-4 bg-white focus:outline-none focus:border-primary">
+            <option value="Apartment Comfort">Apartment Comfort</option>
+            <option value="House & Climate">House & Climate</option>
+            <option value="Full Smart Home">Full Smart Home</option>
+            <option value="Custom Kit / Consultation">Custom Kit / Consultation</option>
+          </select>
+        </div>
         <div>
           <label class="block text-sm font-bold mb-1">Your Name</label>
           <input id="client-name" type="text" required class="w-full border border-slate-300 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="Max Mustermann" />
@@ -304,11 +310,11 @@
           <textarea id="client-message" rows="3" class="w-full border border-slate-300 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="Apartment / house, heating control, shutters, security..."></textarea>
         </div>
         <button type="submit" class="w-full bg-secondary hover:bg-emerald-600 text-white font-bold py-3.5 px-8 rounded-full transition shadow-md">
-          💬 Send Request via WhatsApp
+          💬 Send Order via WhatsApp
         </button>
       </form>
       <div id="form-success-msg" class="hidden mt-4 p-4 bg-emerald-100 text-emerald-800 rounded-xl font-semibold">
-        Opening WhatsApp... Thank you! Your request has been prepared.
+        Opening WhatsApp... Thank you! Your order request has been prepared.
       </div>
     </div>
   </section>
@@ -371,17 +377,28 @@
       });
     });
 
-    // Contact form -> WhatsApp (+49 0176 61566343)
+    // Pre-select package when clicking Order buttons
+    document.querySelectorAll('.order-pkg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pkg = btn.getAttribute('data-package');
+        const select = document.getElementById('client-package');
+        if (pkg && select) select.value = pkg;
+      });
+    });
+
+    // Contact / Order form -> WhatsApp (+49 0176 61566343)
     document.getElementById('contact-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const pkg = document.getElementById('client-package').value;
       const name = document.getElementById('client-name').value.trim();
       const phone = document.getElementById('client-phone').value.trim();
       const message = document.getElementById('client-message').value.trim();
 
       const text = `Hello KlimaTor!%0A` +
+                   `📦 Package: ${encodeURIComponent(pkg)}%0A` +
                    `👤 Name: ${encodeURIComponent(name)}%0A` +
                    `📞 Phone: ${encodeURIComponent(phone)}%0A` +
-                   `💬 Request: ${encodeURIComponent(message || 'Free consultation')}`;
+                   `💬 Request: ${encodeURIComponent(message || 'Order / consultation')}`;
 
       window.open(`https://wa.me/4917661566343?text=${text}`, '_blank');
 
@@ -411,11 +428,11 @@
       }
 
       if (text.includes('blind') || text.includes('shutter') || text.includes('curtain') || text.includes('штор') || text.includes('roll') || text.includes('full') || text.includes('полн')) {
-        resText.innerHTML = "<strong>Full Smart Home (from €2,999)</strong> — Complete turnkey setup with motorized curtains/blinds, climate control, energy analytics, and remote access.";
+        resText.innerHTML = "<strong>Full Smart Home</strong> — Complete turnkey setup with motorized curtains/blinds, climate control, energy analytics, and remote access.";
       } else if (text.includes('heat') || text.includes('climate') || text.includes('отопл') || text.includes('климат') || text.includes('heiz') || text.includes('house') || text.includes('дом') || text.includes('leak')) {
-        resText.innerHTML = "<strong>House & Climate (from €1,499)</strong> — Ideal for houses and large flats with smart radiator heating, leak protection, and automated scenes.";
+        resText.innerHTML = "<strong>House & Climate</strong> — Ideal for houses and large flats with smart radiator heating, leak protection, and automated scenes.";
       } else {
-        resText.innerHTML = "<strong>Apartment Comfort (from €799)</strong> — Best for apartments without renovation: smart lighting, sockets, voice control, and KlimaTor dashboard.";
+        resText.innerHTML = "<strong>Apartment Comfort</strong> — Best for apartments without renovation: smart lighting, sockets, voice control, and KlimaTor dashboard.";
       }
     });
   </script>
